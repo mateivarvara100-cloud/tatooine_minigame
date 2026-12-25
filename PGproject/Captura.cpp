@@ -14,6 +14,6 @@ bool salveazaCadrul(const std::string& fisier, int latime, int inaltime) {
 	std::vector<unsigned char> pixeli((size_t)latime * inaltime * 3);
 	glPixelStorei(GL_PACK_ALIGNMENT, 1);
 	glReadPixels(0, 0, latime, inaltime, GL_RGB, GL_UNSIGNED_BYTE, pixeli.data());
-	stbi_flip_vertically_on_write(1);   // OpenGL incepe de jos, .png de sus
+	stbi_flip_vertically_on_write(1);
 	return stbi_write_png(fisier.c_str(), latime, inaltime, 3, pixeli.data(), latime * 3) != 0;
 }

@@ -29,7 +29,6 @@ static bool areResurse(const fs::path& p) {
 
 bool gasesteResursele() {
 	if (areResurse(fs::current_path())) return true;
-	// exe-ul e in build/Release, in x64/Release sau chiar langa resurse: urcam din folder in folder
 	for (fs::path p = folderExe(); ; p = p.parent_path()) {
 		const fs::path locuri[] = { p, p / "PGproject" };
 		for (const fs::path& loc : locuri)

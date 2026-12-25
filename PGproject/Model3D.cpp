@@ -24,7 +24,6 @@ namespace gps {
 		}
 	}
 
-	// Draw each mesh from the model
 	void Model3D::Draw(gps::Shader& shaderProgram, bool doarAdancime) {
 
 		for (int i = 0; i < meshes.size(); i++)
@@ -37,7 +36,6 @@ namespace gps {
 				mesh.Draw(shader);
 	}
 
-	// Does the parsing of the .obj file and fills in the data structure
 	void Model3D::ReadOBJ(std::string fileName, std::string basePath) {
 
         std::cout << "Loading : " << fileName << std::endl;
@@ -51,7 +49,6 @@ namespace gps {
 
 		if (!err.empty()) {
 
-			// `err` may contain warning message.
 			std::cerr << err << std::endl;
 		}
 
@@ -60,9 +57,6 @@ namespace gps {
 			exit(1);
 		}
 
-		// ---- scheletul (optional): fisierul .skin are aceleasi varfuri ca .obj ----
-		// linia 1: skin <nr oase> <nr varfuri>; apoi "b <os> <parinte> x y z" pentru fiecare os;
-		// apoi pentru fiecare varf din .obj (in ordine): <os A> <os B> <greutatea lui A>
 		std::vector<glm::vec4> skinVarf;
 		{
 			std::string fisSkin = fileName.substr(0, fileName.find_last_of('.')) + ".skin";
@@ -86,13 +80,10 @@ namespace gps {
 		std::cout << "# of shapes    : " << shapes.size() << std::endl;
 		std::cout << "# of materials : " << materials.size() << std::endl;
 
-		// ---- optimizare: bucatile (shapes) cu acelasi material se unesc intr-un singur Mesh ----
-		// (baza.obj are ~800 de obiecte, dar doar ~140 de materiale: in loc de 800 de desenari avem 140)
-		std::vector<int> grupMaterial;                       // materialul fiecarui grup
+		std::vector<int> grupMaterial;
 		std::vector<std::vector<gps::Vertex> > grupVarfuri;
 		std::vector<std::vector<GLuint> > grupIndici;
 
-		// Loop over shapes
 		for (size_t s = 0; s < shapes.size(); s++) {
 
 			int mat = shapes[s].mesh.material_ids.empty() ? -1 : shapes[s].mesh.material_ids[0];
@@ -107,16 +98,13 @@ namespace gps {
 			std::vector<gps::Vertex>& vertices = grupVarfuri[g];
 			std::vector<GLuint>& indices = grupIndici[g];
 
-			// Loop over faces(polygon)
 			size_t index_offset = 0;
 			for (size_t f = 0; f < shapes[s].mesh.num_face_vertices.size(); f++) {
 
 				int fv = shapes[s].mesh.num_face_vertices[f];
 
-				// Loop over vertices in the face.
 				for (size_t v = 0; v < fv; v++) {
 
-					// access to vertex
 					tinyobj::index_t idx = shapes[s].mesh.indices[index_offset + v];
 
 					float vx = attrib.vertices[3 * idx.vertex_index + 0];
@@ -154,7 +142,6 @@ namespace gps {
 			}
 		}
 
-		// cate un Mesh pentru fiecare material, cu texturile lui
 		for (size_t g = 0; g < grupMaterial.size(); g++) {
 
 			std::vector<gps::Texture> textures;
@@ -169,7 +156,6 @@ namespace gps {
 					currentMaterial.diffuse = glm::vec3(materials[materialId].diffuse[0], materials[materialId].diffuse[1], materials[materialId].diffuse[2]);
 					currentMaterial.specular = glm::vec3(materials[materialId].specular[0], materials[materialId].specular[1], materials[materialId].specular[2]);
 
-					//ambient texture
 					std::string ambientTexturePath = materials[materialId].ambient_texname;
 
 					if (!ambientTexturePath.empty()) {
@@ -179,7 +165,6 @@ namespace gps {
 						textures.push_back(currentTexture);
 					}
 
-					//diffuse texture
 					std::string diffuseTexturePath = materials[materialId].diffuse_texname;
 
 					if (!diffuseTexturePath.empty()) {
@@ -189,7 +174,6 @@ namespace gps {
 						textures.push_back(currentTexture);
 					}
 
-					//specular texture
 					std::string specularTexturePath = materials[materialId].specular_texname;
 
 					if (!specularTexturePath.empty()) {
@@ -209,14 +193,12 @@ namespace gps {
 		}
 	}
 
-	// Retrieves a texture associated with the object - by its name and type
 	gps::Texture Model3D::LoadTexture(std::string path, std::string type) {
 
 			for (int i = 0; i < loadedTextures.size(); i++) {
 
 				if (loadedTextures[i].path == path)	{
 
-					//already loaded texture
 					return loadedTextures[i];
 				}
 			}
@@ -231,7 +213,6 @@ namespace gps {
 			return currentTexture;
 		}
 
-	// Reads the pixel data from an image file and loads it into the video memory
 	GLuint Model3D::ReadTextureFromFile(const char* file_name) {
 
 		int x, y, n;
@@ -242,7 +223,6 @@ namespace gps {
 			fprintf(stderr, "ERROR: could not load %s\n", file_name);
 			return false;
 		}
-		// NPOT check
 		if ((x & (x - 1)) != 0 || (y & (y - 1)) != 0) {
 			fprintf(
 				stderr, "WARNING: texture %s is not power-of-2 dimensions\n", file_name
@@ -284,7 +264,7 @@ namespace gps {
 			GL_UNSIGNED_BYTE,
 			image_data
 		);
-		stbi_image_free(image_data);  // imaginea a fost copiata in memoria placii video
+		stbi_image_free(image_data);
 		glGenerateMipmap(GL_TEXTURE_2D);
 
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);

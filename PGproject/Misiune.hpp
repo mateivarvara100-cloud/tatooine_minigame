@@ -1,15 +1,13 @@
 #pragma once
-// Misiune - etapele misiunii "Semnal pierdut". Nu stie nimic despre desen sau taste,
-// deci poate fi testata separat (tests/test_misiune.cpp).
 
 enum class Etapa { Curier, Releu, Predare, Final };
 enum class Eveniment { CurierAscultat, MemorieLuata, MemoriePredata };
 
 class Misiune {
 public:
-	void incepe();                       // runda noua, de la zero
-	bool primeste(Eveniment e);          // false = evenimentul nu are sens acum si nu schimba nimic
-	void actualizeaza(float dt);         // cronometrul merge doar cat timp misiunea e in desfasurare
+	void incepe();
+	bool primeste(Eveniment e);
+	void actualizeaza(float dt);
 
 	void focTras() { if (!terminata()) focuri_++; }
 	void folosesteSpeeder() { if (!terminata()) cuSpeeder_ = true; }
@@ -23,7 +21,7 @@ public:
 
 private:
 	Etapa etapa_ = Etapa::Curier;
-	double timp_ = 0.0;                  // secunde
+	double timp_ = 0.0;
 	int focuri_ = 0;
 	bool cuSpeeder_ = false;
 };

@@ -5,9 +5,8 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 	set(CMAKE_BUILD_TYPE Release)
 endif()
 
-# ---- biblioteci: se descarca singure la prima configurare, cu versiuni fixe ----
 include(FetchContent)
-set(CMAKE_POLICY_VERSION_MINIMUM 3.5)   # glew cere o versiune veche, pe care CMake 4 n-o mai accepta altfel
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
 set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -40,7 +39,6 @@ if(MSVC)
 	set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT PGproject)
 endif()
 
-# ---- teste care nu au nevoie de placa video: ctest --test-dir build -C Release ----
 enable_testing()
 add_executable(test_misiune tests/test_misiune.cpp PGproject/Misiune.cpp)
 target_compile_features(test_misiune PRIVATE cxx_std_20)

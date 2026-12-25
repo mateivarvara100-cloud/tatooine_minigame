@@ -1,9 +1,8 @@
 #version 410 core
-// harta de umbre: doar adancimea, vazuta din lumina lunii
 
 layout(location = 0) in vec3 vertexPosition;
 
-layout(location = 3) in vec4 skin; // doi indici, ponderea primului os si indicator de animatie
+layout(location = 3) in vec4 skin;
 uniform mat4 oase[10];
 uniform mat4 model;
 uniform mat4 lightSpace;

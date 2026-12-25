@@ -10,5 +10,4 @@ void main() {
         vec3 l = (usaInv * vec4(fPos, 1.0)).xyz;
         if (abs(l.x) > 0.5) discard;
     }
-    // adancimea se scrie automat
 }

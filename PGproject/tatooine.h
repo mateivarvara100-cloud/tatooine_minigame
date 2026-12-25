@@ -1,63 +1,55 @@
-﻿// ===================================================================================
-// Tatooine: satul de langa baza imperiala, desertul din jur si locuitorii lor.
-// Fiecare TIP de obiect are modelul lui in objects/<fisier>/<fisier>.obj si variabila lui gps::Model3D in main.cpp.
-// Tabelele de mai jos spun unde se deseneaza fiecare copie: tip, x, y, z, unghi in jurul axei Y (grade).
-// Desenarea: model = translate(x, y, z) * rotate(unghi, Y)  (functia deseneazaPlasari din main.cpp).
-// ===================================================================================
-#pragma once
+﻿#pragma once
 
-// tipurile de obiecte (aceeasi ordine ca in vectorul modeleTatooine din main.cpp)
 enum TipObiect {
-	ARCADA,        // arcada.obj - arcada de la intrarile in sat
-	CASA1A,        // casa1a.obj - casa cu cupola (varianta 1)
-	CASA1B,        // casa1b.obj - casa cu cupola (varianta 2)
-	CASA2,         // casa2.obj - casa dreptunghiulara cu terasa
-	CASA3,         // casa3.obj - casa mare cu doua cupole
-	CILINDRU,      // cilindru.obj - turn rotund
-	COLIBA,        // coliba.obj - coliba mica
-	CORT,          // cort.obj - cort de piata
-	HALA,          // hala.obj - hala / depozit
-	LAZI,          // lazi.obj - gramada de lazi
-	MARE,          // mare.obj - cladirea mare (hangar)
-	REZERVOR,      // rezervor.obj - rezervor de apa
-	TARABA,        // taraba.obj - taraba de piata
-	TURN,          // turn.obj - turnul de paza
-	VAPORATOR,     // vap.obj - vaporator de umezeala
-	CASA_V2,       // casa_v2.obj - casa de ferma (Tatooine house V2)
-	CANTINA,       // cantina.obj - cantina din Mos Eisley
-	LARS,          // lars.obj - casa familiei Lars
-	SANDCRAWLER,   // sandcrawler.obj - sandcrawler-ul jawa
-	STALP,         // stalp.obj - stalp electric
-	FALEZA,        // faleza.obj - faleza de stanca
-	PIATRA_MARE1,  // piatra_mare1.obj - stanca mare 1
-	PIATRA_MARE2,  // piatra_mare2.obj - stanca mare 2
-	PIATRA_MARE3,  // piatra_mare3.obj - stanca mare 3
-	PIATRA_MEDIE1, // piatra_medie1.obj - piatra medie 1
-	PIATRA_MEDIE2, // piatra_medie2.obj - piatra medie 2
-	PIATRA_MEDIE3, // piatra_medie3.obj - piatra medie 3
-	PIATRA_MICA1,  // piatra_mica1.obj - piatra mica 1
-	PIATRA_MICA2,  // piatra_mica2.obj - piatra mica 2
-	JAWA,          // jawa.obj - jawa
-	TUSKEN,        // tusken.obj - tusken raider (ghemuit, cu pusca)
-	RODIAN,        // rodian.obj - rodian
-	TWILEK_F,      // twilek_f.obj - twi'lek femeie
-	TWILEK_M,      // twilek_m.obj - twi'lek barbat
-	EOPIE,         // eopie.obj - eopie (animal de povara)
-	DEWBACK,       // dewback.obj - dewback (soparla de calarit)
-	DROID,         // droid.obj - droid de ferma
-	X34,           // x34.obj - landspeeder X-34
-	SPEEDER,       // speeder.obj - speeder bike imperial
-	ATST,          // atst.obj - AT-ST imperial
-	TRANSPORT,     // transport.obj - transport de trupe imperial
-	RODIAN_SEZAND,  // rodian_sezand.obj - rodian asezat (cantina)
-	TWILEK_F_SEZAND, // twilek_f_sezand.obj - twi'lek femeie asezata (cantina)
-	TWILEK_M_SEZAND, // twilek_m_sezand.obj - twi'lek barbat asezat (cantina)
+	ARCADA,
+	CASA1A,
+	CASA1B,
+	CASA2,
+	CASA3,
+	CILINDRU,
+	COLIBA,
+	CORT,
+	HALA,
+	LAZI,
+	MARE,
+	REZERVOR,
+	TARABA,
+	TURN,
+	VAPORATOR,
+	CASA_V2,
+	CANTINA,
+	LARS,
+	SANDCRAWLER,
+	STALP,
+	FALEZA,
+	PIATRA_MARE1,
+	PIATRA_MARE2,
+	PIATRA_MARE3,
+	PIATRA_MEDIE1,
+	PIATRA_MEDIE2,
+	PIATRA_MEDIE3,
+	PIATRA_MICA1,
+	PIATRA_MICA2,
+	JAWA,
+	TUSKEN,
+	RODIAN,
+	TWILEK_F,
+	TWILEK_M,
+	EOPIE,
+	DEWBACK,
+	DROID,
+	X34,
+	SPEEDER,
+	ATST,
+	TRANSPORT,
+	RODIAN_SEZAND,
+	TWILEK_F_SEZAND,
+	TWILEK_M_SEZAND,
 	NR_TIPURI_OBIECTE
 };
 
 struct Plasare { TipObiect tip; float x, y, z, unghi; };
 
-// ---- satul: case, turnuri, arcade la intrari, tarabe si corturi in piete, vaporatoare ----
 static const Plasare cladiriSat[] = {
 	{ ARCADA,         505.00f,   -0.83f,  -330.00f,    90.0f },
 	{ ARCADA,        1190.00f,    2.37f,  -330.00f,    90.0f },
@@ -275,7 +267,6 @@ static const Plasare cladiriSat[] = {
 };
 const int NR_CLADIRI_SAT = sizeof(cladiriSat) / sizeof(cladiriSat[0]);
 
-// ---- locuitorii satului: pietoni, grupuri de jawa, clientii cantinei, animale, tuskeni pe dune ----
 static const Plasare locuitoriSat[] = {
 	{ JAWA,           840.36f,    3.87f,  -339.60f,  -161.2f },
 	{ JAWA,           837.03f,    4.09f,  -342.87f,   161.0f },
@@ -353,7 +344,6 @@ static const Plasare locuitoriSat[] = {
 };
 const int NR_LOCUITORI_SAT = sizeof(locuitoriSat) / sizeof(locuitoriSat[0]);
 
-// ---- catunele din desert ----
 static const Plasare catune[] = {
 	{ CASA1A,        2312.78f,   -0.30f,  -402.09f,   173.7f },
 	{ CILINDRU,      2296.25f,   -0.30f,  -358.40f,   105.1f },
@@ -421,7 +411,6 @@ static const Plasare catune[] = {
 };
 const int NR_CATUNE = sizeof(catune) / sizeof(catune[0]);
 
-// ---- desertul: ferme de umezeala, casa Lars, tabara de tuskeni, sandcrawler-ul, faleze, pietre, stalpi electrici ----
 static const Plasare desert[] = {
 	{ CORT,          -232.04f,   -0.36f,   661.18f,   -93.8f },
 	{ CORT,          -247.42f,   -0.09f,   677.81f,  -171.8f },
@@ -753,7 +742,6 @@ static const Plasare desert[] = {
 };
 const int NR_DESERT = sizeof(desert) / sizeof(desert[0]);
 
-// ---- oamenii si masinile din desert: fermieri, droizi, landspeedere, tuskeni de paza, caravana jawa ----
 static const Plasare locuitoriDesert[] = {
 	{ JAWA,           975.00f,    0.00f, -1696.38f,   160.8f },
 	{ JAWA,           980.60f,    0.00f, -1696.45f,   163.9f },
@@ -832,7 +820,6 @@ static const Plasare locuitoriDesert[] = {
 };
 const int NR_LOCUITORI_DESERT = sizeof(locuitoriDesert) / sizeof(locuitoriDesert[0]);
 
-// ---- vehiculele imperiale: AT-ST, transporturi de trupe pe platforma de langa buncare, speeder bikes la poarta si parcate in oras ----
 static const Plasare bazaImperiala[] = {
 	{ TRANSPORT,      300.00f,    0.12f,  -520.00f,     0.0f },
 	{ TRANSPORT,      322.00f,    0.12f,  -520.00f,     0.0f },
@@ -840,7 +827,6 @@ static const Plasare bazaImperiala[] = {
 };
 const int NR_BAZA_IMPERIALA = sizeof(bazaImperiala) / sizeof(bazaImperiala[0]);
 
-// ---- clientii cantinei: asezati pe canapele la mese, cu bratele spre pahare, si cativa jawa la tejghea ----
 static const Plasare clientiCantina[] = {
 	{ RODIAN_SEZAND,      537.36f,    2.58f,  -356.48f,   -90.0f },
 	{ TWILEK_F_SEZAND,    531.89f,    2.58f,  -356.57f,    90.0f },
@@ -859,53 +845,37 @@ static const Plasare clientiCantina[] = {
 	{ JAWA,               531.87f,    2.58f,  -370.70f,  -180.0f },
 };
 const int NR_CLIENTI_CANTINA = sizeof(clientiCantina) / sizeof(clientiCantina[0]);
-// barmanul: in spatele tejghelei de nord (tejgheaua e la z -372, el sta intre ea si aparatul din mijloc)
 static const Plasare barman = { TWILEK_M, 521.00f, 2.58f, -374.20f, 0.0f };
 
-// ---- garzile bazei: stormtroopers in grupe de 2-4 (poarta, AT-ST-uri, transporturi, platforme, fortareata, ziduri) ----
-// x, y, z = pozitia pe sol, unghi = rotatia in jurul lui Y in grade (desenati cu modelul trooper, scalat 0.39)
 struct Garda { float x, y, z, unghi; };
 static const Garda garziBaza[] = {
-	// poarta
 	{   358.00f,   0.00f,  -341.00f,    90.0f },
 	{   358.00f,   0.00f,  -337.00f,    90.0f },
 	{   358.00f,   0.00f,  -319.00f,    90.0f },
 	{   358.00f,   0.00f,  -323.00f,    90.0f },
-	// transporturi
 	{   318.00f,   0.11f,  -500.00f,     0.0f },
 	{   322.00f,   0.11f,  -500.00f,     0.0f },
 	{   326.00f,   0.11f,  -500.00f,     0.0f },
-	// atst1
 	{   255.00f,  -0.00f,  -240.00f,    90.0f },
 	{   259.00f,   0.00f,  -240.00f,    90.0f },
 	{   257.00f,   0.00f,  -236.00f,    90.0f },
-	// hub
 	{   -10.00f,   1.31f,  -228.00f,     0.0f },
 	{    -6.00f,   1.31f,  -228.00f,     0.0f },
 	{     8.00f,   1.31f,  -252.00f,   180.0f },
 	{    12.00f,   1.31f,  -252.00f,   180.0f },
-	// hex
 	{   145.00f,   4.91f,  -150.00f,    45.0f },
 	{   149.00f,   4.91f,  -152.00f,    45.0f },
 	{  -137.00f,   4.91f,  -292.00f,   180.0f },
 	{  -133.00f,   4.91f,  -292.00f,   180.0f },
-	// fortareata
 	{    -8.00f,   0.11f,  -440.00f,     0.0f },
 	{     8.00f,   0.11f,  -440.00f,     0.0f },
-	// punte pe stalpi stanga
 	{  -386.00f,  29.72f,  -711.00f,     0.0f },
-	// punte pe stalpi mijloc
 	{  -286.00f,  29.72f,  -711.00f,     0.0f },
-	// punte pe stalpi dreapta
 	{  -192.00f,  29.72f,  -709.00f,     0.0f },
-	// armuraria mare (in spatele usii de pe puntea de pe deal)
 	{  -421.00f,  29.72f,  -671.00f,   -90.0f },
 	{  -421.00f,  29.72f,  -649.00f,   -90.0f },
-	// Garzi fixe in interior, pe lateralele intrarilor.
-	// Coridorul dormitoarelor, cu fata spre usa estica.
 	{ -332.00f, 0.914f, -449.65f, 90.0f },
 	{ -332.00f, 0.914f, -437.95f, 90.0f },
-	// Pe coridorul de la sala turbinelor, de o parte si de alta a celor doua intrari.
 	{ 227.00f, -42.52f, -585.80f, 180.0f },
 	{ 238.40f, -42.52f, -585.80f, 180.0f },
 	{ 293.07f, -42.52f, -585.80f, 180.0f },
@@ -913,13 +883,9 @@ static const Garda garziBaza[] = {
 };
 const int NR_GARZI_BAZA = sizeof(garziBaza) / sizeof(garziBaza[0]);
 
-// ---- decorul interior al bazei (piese din Death Star Assets Pack): intrerupatoare langa usi si panouri cu butoane pe pereti ----
-// x, y, z = punctul de jos-mijloc al piesei lipit de perete, unghi = rotatia in jurul lui Y (fata piesei se uita spre +Z inainte de rotatie), scala
 enum TipDecor { COMUTATOR_USA, PANOU_BUTOANE_A, PANOU_BUTOANE_B };
 struct PiesaDecor { TipDecor tip; float x, y, z, unghi, scala; };
 static const PiesaDecor decorBaza[] = {
-	// intrerupatoare de usa (cate unul langa fiecare usa, pe fiecare parte)
-	// panouri cu butoane (varianta A)
 	{ PANOU_BUTOANE_A,   236.39f,    1.51f,  -510.85f,    90.0f, 1.00f },
 	{ PANOU_BUTOANE_A,   -39.76f,   44.03f,  -810.00f,   -90.0f, 1.00f },
 	{ PANOU_BUTOANE_A,   236.39f,    1.51f,  -555.00f,    90.0f, 1.00f },
@@ -936,7 +902,6 @@ static const PiesaDecor decorBaza[] = {
 	{ PANOU_BUTOANE_A,   223.59f,  -41.92f,  -606.44f,    90.0f, 1.00f },
 	{ PANOU_BUTOANE_A,   258.22f,  -41.92f,  -655.11f,    90.0f, 1.00f },
 	{ PANOU_BUTOANE_A,   -68.04f,   44.03f,  -791.92f,    90.0f, 1.00f },
-	// panouri cu butoane (varianta B)
 	{ PANOU_BUTOANE_A,  -478.84f,    1.51f,  -413.67f,    90.0f, 1.00f },
 	{ PANOU_BUTOANE_A,  -355.17f,    1.51f,  -412.45f,    90.0f, 1.00f },
 	{ PANOU_BUTOANE_A,  -450.55f,    1.51f,  -410.00f,   -90.0f, 1.00f },
@@ -954,7 +919,6 @@ static const PiesaDecor decorBaza[] = {
 	{ PANOU_BUTOANE_A,   287.31f,  -41.92f,  -640.00f,   -90.0f, 1.00f },
 	{ PANOU_BUTOANE_A,    26.19f,   44.03f,  -697.05f,   -90.0f, 1.00f },
 	{ PANOU_BUTOANE_A,   260.00f,    1.51f,  -528.75f,   180.0f, 1.00f },
-	// dormitoarele: in fiecare camera cate un panou pe fiecare perete lateral (ca in camera de la x -402.86)
 	{ PANOU_BUTOANE_A,   -355.16f,    1.51f,   -469.76f,    90.0f, 1.00f },
 	{ PANOU_BUTOANE_A,   -326.88f,    1.51f,   -469.76f,   -90.0f, 1.00f },
 	{ PANOU_BUTOANE_A,   -386.08f,    1.51f,   -469.76f,    90.0f, 1.00f },
@@ -971,12 +935,9 @@ static const PiesaDecor decorBaza[] = {
 };
 const int NR_DECOR_BAZA = sizeof(decorBaza) / sizeof(decorBaza[0]);
 
-// ---- mobilierul bazei: paturi supraetajate in dormitoarele stormtrooperilor + rastele cu blastere E-11 in camera cu arme ----
-// x, y, z = pozitia pe podea, unghi = rotatia in jurul lui Y in grade
 enum TipMobilier { PAT_SUPRAETAJAT, RASTEL_ARME };
 struct PiesaMobilier { TipMobilier tip; float x, y, z, unghi; };
 static const PiesaMobilier mobilierBaza[] = {
-	// dormitoarele de pe coridorul de vest (10 camere, cate 2 paturi supraetajate)
 	{ PAT_SUPRAETAJAT,  -348.55f,   0.91f,  -402.11f,  180.0f },
 	{ PAT_SUPRAETAJAT,  -333.55f,   0.91f,  -402.11f,  180.0f },
 	{ PAT_SUPRAETAJAT,  -348.55f,   0.91f,  -485.48f,    0.0f },
@@ -997,12 +958,9 @@ static const PiesaMobilier mobilierBaza[] = {
 	{ PAT_SUPRAETAJAT,  -457.20f,   0.91f,  -402.11f,  180.0f },
 	{ PAT_SUPRAETAJAT,  -472.20f,   0.91f,  -485.48f,    0.0f },
 	{ PAT_SUPRAETAJAT,  -457.20f,   0.91f,  -485.48f,    0.0f },
-	// camera cu arme de pe puntea cu stalpi (ghereta cu usa)
 };
 const int NR_MOBILIER_BAZA = sizeof(mobilierBaza) / sizeof(mobilierBaza[0]);
 
-// ---- armuraria mare: camera x -490..-416.2, z -695..-625, podea y 29.72 (in spatele usii de pe puntea de pe deal) ----
-// unghi: fata modelului e +Z; 90 = spre +X, -90 = spre -X, 180 = spre -Z
 enum TipArmament { ARM_RASTEL_E11, ARM_PANOU_PISTOALE, ARM_LANSATOARE, ARM_TUN_EWEB, ARM_LAZI_MUNITIE, ARM_RAFT_DETONATOARE, ARM_MASA_ARMURIER };
 struct PiesaArmament { TipArmament tip; float x, y, z, unghi; };
 static const PiesaArmament armurerie[] = {
@@ -1037,8 +995,6 @@ static const PiesaArmament armurerie[] = {
 };
 const int NR_ARMURERIE = sizeof(armurerie) / sizeof(armurerie[0]);
 
-// camera generatorului de putere si caldura (turbinele din subsolul din dreapta, x 172..359, z -584..-480)
-// podeaua turbinelor e la y -42.52, podeaua de jos la y -79; unghi 0 = fata modelului spre +Z
 enum TipGenerator { GEN_GENERATOR, GEN_CONSOLA, GEN_TEHNICIAN_TASTAND, GEN_TEHNICIAN_STAND };
 struct PiesaGenerator { TipGenerator tip; float x, y, z, unghi; };
 static const PiesaGenerator cameraGenerator[] = {
@@ -1052,7 +1008,6 @@ static const PiesaGenerator cameraGenerator[] = {
 };
 static const int NR_CAMERA_GENERATOR = sizeof(cameraGenerator) / sizeof(cameraGenerator[0]);
 
-// main control (x -26..26, z -738..-696): Thrawn pe platforma rotunda (y 44.35), tehnicieni in groapa din fata geamului (y 38.63) si la panourile laterale
 enum TipMainControl { MC_THRAWN, MC_TEHNICIAN_TASTAND, MC_TEHNICIAN_STAND };
 struct PiesaMainControl { TipMainControl tip; float x, y, z, unghi; };
 static const PiesaMainControl mainControl[] = {
@@ -1066,7 +1021,6 @@ static const PiesaMainControl mainControl[] = {
 };
 static const int NR_MAIN_CONTROL = sizeof(mainControl) / sizeof(mainControl[0]);
 
-// sala de operatii = camera C2 de pe puntea cu stalpi (x -453..-393, z -624..-561, podea y 29.72): masa de operatie + droid in subcamera de sud (z -581..-562), medicamente/echipament + droid in subcamera de nord (z -623..-605), rezervoare bacta in hol
 enum TipInfirmerie { INF_PAT_OPERATIE, INF_DROID_MEDICAL, INF_REZERVOR_BACTA, INF_MASUTA_INSTRUMENTE };
 struct PiesaInfirmerie { TipInfirmerie tip; float x, y, z, unghi; };
 static const PiesaInfirmerie infirmerie[] = {
@@ -1081,11 +1035,7 @@ static const PiesaInfirmerie infirmerie[] = {
 };
 static const int NR_INFIRMERIE = sizeof(infirmerie) / sizeof(infirmerie[0]);
 
-// ---- usile imperiale ale bazei (animate in cod: se deschid lateral cu E) ----
-// x, y, z = mijlocul de jos al usii; unghi = rotatia in jurul lui Y (0 = usa in planul XY); latime, inaltime, grosime;
-// seDeschide = 0 pentru usile fara pasaj in spate (raman inchise)
 struct UsaImperiala { float x, y, z, unghi, latime, inaltime, grosime; int seDeschide; };
-// usile turnului mic din curte (x -9..9, z -695..-680) au fost scoase: acolo e zid acum
 static const UsaImperiala usiImperiale[] = {
 	{   -183.51f,   29.72f,   -720.00f,  90.0f,  19.00f,  11.50f,  0.30f, 1 },
 	{   -393.25f,   29.72f,   -660.16f,  90.0f,  15.17f,   7.80f,  0.30f, 1 },
@@ -1109,9 +1059,7 @@ static const UsaImperiala usiImperiale[] = {
 };
 const int NR_USI_IMPERIALE = sizeof(usiImperiale) / sizeof(usiImperiale[0]);
 
-// ---- lumini punctuale (lampile bazei, cantina, bacta, generatoare); in shader intra cele mai apropiate 8 ----
 struct LuminaPunct { float x, y, z, r, g, b, raza; };
-// Surse calde sub bolti, in ordinea celor 8 vederi din harta de umbre.
 static const LuminaPunct luminiCantina[8] = {
 	{489.0f, 12.25f, -359.0f, 1.45f, 1.04f, 0.66f, 24.0f},
 	{489.0f, 12.25f, -377.0f, 1.60f, 1.12f, 0.72f, 25.0f},
@@ -1124,450 +1072,447 @@ static const LuminaPunct luminiCantina[8] = {
 };
 
 static const LuminaPunct luminiPunct[] = {
-	{   -303.2f,   36.0f,   -392.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -303.2f,   36.0f,   -496.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -108.9f,    7.9f,   -503.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -118.0f,    4.7f,   -501.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -163.9f,    8.3f,   -559.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -193.3f,    5.3f,   -709.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -272.0f,    5.3f,   -709.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -350.6f,    5.3f,   -709.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -163.9f,   57.9f,   -588.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -162.4f,   30.8f,   -572.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -165.3f,   22.6f,   -567.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    254.4f,   67.9f,   -782.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    254.4f,   67.9f,   -753.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    254.1f,   67.5f,   -710.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    255.8f,   67.9f,   -730.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    310.5f,   67.9f,   -782.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    310.5f,   67.9f,   -753.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    310.3f,   67.5f,   -710.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    312.0f,   67.9f,   -730.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    254.4f,   40.3f,   -689.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    253.5f,   46.4f,   -687.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    310.5f,   40.3f,   -689.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    313.0f,   46.7f,   -687.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    230.4f,   37.8f,   -753.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    231.8f,   37.8f,   -729.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    229.0f,   37.8f,   -720.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    230.4f,   37.8f,   -696.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    230.4f,   38.9f,   -644.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    230.4f,   37.8f,   -668.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    334.5f,   37.8f,   -753.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    335.9f,   37.8f,   -729.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    333.1f,   37.8f,   -720.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    334.5f,   37.8f,   -696.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    334.5f,   38.9f,   -644.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    334.5f,   37.8f,   -668.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    229.9f,   10.3f,   -627.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    231.8f,   27.8f,   -637.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    334.0f,   10.3f,   -627.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    335.9f,   27.8f,   -637.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -112.6f,   98.1f,   -796.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -116.9f,   98.1f,   -787.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -114.7f,   98.1f,   -763.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -114.7f,   98.1f,   -735.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -112.6f,   98.1f,   -711.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -114.7f,   98.1f,   -692.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -116.9f,   98.1f,   -673.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -114.7f,   98.1f,   -650.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -114.7f,   98.1f,   -621.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -116.8f,   95.6f,   -557.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -112.6f,   98.1f,   -598.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -116.9f,   98.1f,   -588.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    112.1f,   98.1f,   -800.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    113.6f,   98.1f,   -782.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    114.3f,   98.1f,   -758.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    114.3f,   98.1f,   -735.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    116.4f,   98.1f,   -711.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    114.3f,   98.1f,   -692.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    112.1f,   98.1f,   -673.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    114.3f,   98.1f,   -650.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    114.3f,   98.1f,   -621.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    114.3f,   96.3f,   -558.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    116.4f,   98.1f,   -598.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    112.1f,   98.1f,   -588.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -116.8f,   80.9f,   -545.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -114.7f,   60.4f,   -533.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -115.0f,   16.5f,   -508.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -108.8f,   14.2f,   -506.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -114.7f,   35.9f,   -519.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    116.4f,   80.8f,   -545.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    114.3f,   60.4f,   -533.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    112.1f,    7.8f,   -503.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    116.4f,   15.7f,   -507.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    114.3f,   35.8f,   -519.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     66.6f,   59.8f,   -589.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     63.7f,   56.0f,   -587.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     63.7f,    9.6f,   -559.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     66.6f,    4.8f,   -557.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     66.6f,   30.8f,   -572.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     63.7f,   22.6f,   -567.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{      2.0f,  111.0f,   -870.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     -2.3f,  111.0f,   -871.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{      2.0f,  111.0f,   -845.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     -2.3f,  111.0f,   -835.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{      2.0f,  111.0f,   -817.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     -2.3f,  111.0f,   -807.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{      2.0f,  111.0f,   -766.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     -2.3f,  110.7f,   -761.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{      2.0f,  111.0f,   -788.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     -2.3f,  111.0f,   -779.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{      2.0f,   82.5f,   -742.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     -2.3f,   80.3f,   -740.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{      2.0f,  105.4f,   -755.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     -2.3f,   92.8f,   -747.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -64.1f,   59.8f,   -589.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -67.0f,   56.0f,   -587.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -64.1f,    9.6f,   -559.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -67.0f,    5.6f,   -557.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -64.1f,   30.8f,   -572.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -67.0f,   22.6f,   -567.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    163.4f,   57.9f,   -588.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    163.4f,    7.2f,   -558.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    164.9f,   30.8f,   -572.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    162.0f,   22.6f,   -567.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -412.8f,   39.0f,   -393.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -422.3f,   39.0f,   -390.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -389.2f,   39.0f,   -391.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -360.8f,   39.0f,   -391.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -317.9f,   39.0f,   -391.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -337.2f,   39.0f,   -393.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -412.8f,   39.0f,   -497.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -422.3f,   39.0f,   -494.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -389.2f,   39.0f,   -495.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -360.8f,   39.0f,   -495.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -317.9f,   39.0f,   -495.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -337.2f,   39.0f,   -497.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -62.5f,   61.9f,   -717.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -61.4f,   59.7f,   -733.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -71.2f,   56.8f,   -727.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -67.0f,   65.4f,   -753.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -64.1f,   65.4f,   -762.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     58.1f,   59.7f,   -731.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     66.6f,   65.4f,   -726.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     66.6f,   65.4f,   -759.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     63.7f,   65.4f,   -755.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    164.9f,   65.4f,   -718.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    162.0f,   65.4f,   -728.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    163.4f,   65.4f,   -695.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    163.4f,   65.4f,   -666.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    162.0f,   65.4f,   -633.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    164.9f,   65.4f,   -643.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    163.4f,   65.4f,   -602.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -67.0f,   65.4f,   -697.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -64.1f,   65.4f,   -679.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -67.0f,   65.4f,   -669.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -64.1f,   65.4f,   -650.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -67.0f,   65.4f,   -641.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -64.1f,   65.4f,   -600.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -67.0f,   65.4f,   -605.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -64.1f,   65.4f,   -622.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     66.6f,   65.4f,   -707.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     63.7f,   65.4f,   -697.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     66.6f,   65.4f,   -679.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     63.7f,   65.4f,   -669.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     66.6f,   65.4f,   -650.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     63.7f,   65.4f,   -641.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     66.6f,   65.4f,   -600.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     63.7f,   65.4f,   -605.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     66.6f,   65.4f,   -622.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -162.4f,   65.4f,   -697.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -164.8f,   65.4f,   -716.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -163.9f,   65.4f,   -674.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -163.9f,   65.4f,   -645.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -164.3f,   65.4f,   -603.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -162.4f,   65.4f,   -622.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{      0.6f,   22.1f,   -690.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     -0.8f,   22.1f,   -685.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{      0.6f,   22.1f,   -672.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     -0.8f,   22.1f,   -665.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -164.7f,   65.4f,   -730.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{      0.6f,   22.1f,   -658.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     -0.8f,   22.1f,   -657.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{      0.6f,   15.1f,   -652.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     -0.8f,   12.9f,   -650.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -369.8f,    0.0f,   -683.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -369.9f,    5.2f,   -681.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -377.3f,    9.5f,   -683.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -394.4f,    0.0f,   -681.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -369.4f,    4.0f,   -603.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -381.7f,    7.0f,   -604.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -349.9f,    0.0f,   -703.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -351.3f,    0.0f,   -728.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -271.3f,    0.0f,   -703.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -272.7f,    0.0f,   -728.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -192.6f,    0.0f,   -703.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -194.1f,    0.0f,   -728.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     -0.8f,    0.0f,   -665.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{      0.6f,    0.0f,   -672.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -305.5f,   44.9f,   -472.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -305.5f,   44.9f,   -430.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -347.0f,   51.0f,   -413.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -305.6f,   44.9f,   -412.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -346.1f,   48.5f,   -455.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -305.6f,   44.9f,   -455.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -470.6f,   64.6f,   -414.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -346.4f,   48.9f,   -430.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -347.1f,   50.7f,   -472.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -56.2f,  130.9f,   -832.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -56.2f,  131.0f,   -775.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -82.5f,  130.9f,   -775.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     82.1f,  130.9f,   -832.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     82.1f,  131.0f,   -775.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     55.8f,  130.9f,   -775.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -145.9f,  128.5f,   -850.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -147.8f,  128.3f,   -741.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -204.0f,  128.3f,   -741.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    271.0f,   44.9f,   -684.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    271.1f,   44.9f,   -645.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    252.9f,   44.9f,   -644.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    313.6f,   44.9f,   -645.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    295.4f,   44.9f,   -644.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    205.6f,  128.5f,   -850.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    203.6f,  128.3f,   -741.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    147.4f,  128.3f,   -741.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    205.7f,  128.3f,   -759.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    205.7f,  129.0f,   -783.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    205.7f,  128.3f,   -802.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    205.7f,  127.7f,   -821.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    314.3f,   44.8f,   -673.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    271.8f,   44.8f,   -673.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -145.7f,  128.3f,   -759.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -145.7f,  129.0f,   -783.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -145.7f,  128.3f,   -802.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -145.7f,  127.7f,   -821.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     84.1f,  130.6f,   -804.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -54.2f,  130.6f,   -804.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    270.9f,   19.5f,   -534.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    270.5f,   19.5f,   -555.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -27.9f,   47.3f,   -719.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -26.2f,   43.7f,   -717.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -26.2f,   47.8f,   -702.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -562.9f,  277.8f,   -869.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    270.7f,   19.5f,   -488.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    270.5f,   19.5f,   -511.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    216.5f,   19.5f,   -534.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    216.6f,   19.5f,   -488.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    299.3f,  -30.9f,   -520.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    232.8f,  -30.9f,   -520.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -378.9f,   25.4f,   -603.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -379.6f,   24.3f,   -681.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -378.3f,   26.5f,   -683.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -473.2f,   64.3f,   -425.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -470.9f,   64.5f,   -472.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -82.5f,  131.0f,   -832.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     55.8f,  131.0f,   -832.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -205.9f,  128.6f,   -853.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -148.9f,  128.2f,   -859.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    295.9f,   44.9f,   -685.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    145.5f,  128.6f,   -853.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    202.5f,  128.2f,   -859.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    145.3f,  128.3f,   -825.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    145.3f,  127.7f,   -806.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    145.3f,  128.3f,   -757.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    145.3f,  128.3f,   -783.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    293.1f,   44.9f,   -669.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    250.6f,   44.9f,   -669.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -206.2f,  128.3f,   -825.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -206.2f,  127.7f,   -806.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -206.2f,  128.3f,   -757.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -206.2f,  128.3f,   -783.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     53.8f,  130.6f,   -803.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -84.5f,  130.6f,   -803.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -473.2f,   64.5f,   -454.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    216.8f,   19.5f,   -555.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     26.6f,   47.4f,   -719.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     25.9f,   43.7f,   -717.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     25.9f,   47.8f,   -702.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -560.0f,  277.8f,   -886.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    216.8f,   19.5f,   -511.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    299.3f,  -31.0f,   -530.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    232.7f,  -31.0f,   -530.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -356.9f,   64.9f,   -474.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -202.9f,  128.2f,   -859.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    148.5f,  128.2f,   -859.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -190.6f,   26.6f,   -712.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -272.0f,   24.4f,   -710.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -350.6f,   24.4f,   -710.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -190.1f,  128.3f,   -860.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -166.1f,  128.3f,   -860.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    161.3f,  128.3f,   -860.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    185.3f,  128.3f,   -860.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -384.4f,   64.5f,   -474.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -403.3f,   63.9f,   -474.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -453.8f,   64.5f,   -474.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -426.9f,   64.5f,   -474.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -321.3f,   44.9f,   -475.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -321.3f,   44.9f,   -433.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    256.5f,   19.5f,   -556.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    231.6f,   19.5f,   -556.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -547.7f,  277.8f,   -883.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -546.5f,  277.8f,   -874.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    256.5f,   19.5f,   -512.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    231.6f,   19.5f,   -512.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    263.6f,  -36.3f,   -515.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    265.5f,  -36.3f,   -515.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -359.9f,   64.4f,   -413.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -161.7f,  128.3f,   -739.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -185.7f,  128.3f,   -739.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    189.7f,  128.3f,   -739.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    165.7f,  128.3f,   -739.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -452.4f,   64.5f,   -412.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -424.1f,   64.5f,   -412.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -400.4f,   65.2f,   -412.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -391.0f,   63.9f,   -412.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -316.7f,   44.8f,   -454.5f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -316.7f,   44.8f,   -411.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     16.8f,   48.2f,   -737.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -17.2f,   48.2f,   -737.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    256.5f,   19.5f,   -529.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    256.5f,   19.5f,   -484.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    231.6f,   19.5f,   -529.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    231.6f,   19.5f,   -484.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -289.4f,   12.5f,   -391.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -288.9f,   11.6f,   -495.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    107.9f,   97.5f,   -555.3f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -330.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -270.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -210.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -150.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -90.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -30.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     30.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{     90.0f,   15.1f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    150.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    210.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    270.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    330.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    365.9f,   15.0f,     50.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    365.9f,   15.0f,    -10.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    365.9f,   15.0f,    -70.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    365.9f,   15.0f,   -130.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    365.9f,   15.0f,   -190.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    365.9f,   15.0f,   -250.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    365.9f,   15.0f,   -310.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    365.9f,   15.0f,   -370.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    365.9f,   15.0f,   -430.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    365.9f,   15.0f,   -490.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    365.9f,   15.0f,   -550.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    365.9f,   15.0f,   -610.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    365.9f,   15.0f,   -670.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    365.9f,   15.0f,   -730.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    374.1f,   25.0f,   -325.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -487.1f,   36.9f,   -690.6f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -487.9f,   36.9f,   -672.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -487.9f,   36.9f,   -648.0f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -487.1f,   36.9f,   -628.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -470.0f,   36.9f,   -692.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -470.0f,   36.9f,   -627.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -429.2f,   36.9f,   -692.9f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -429.2f,   36.9f,   -627.1f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -75.5f,   48.2f,   -723.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    -38.0f,   48.2f,   -727.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    209.5f,  -12.6f,   -727.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    209.5f,  -12.6f,   -723.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    247.0f,  -12.6f,   -727.2f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{    247.0f,  -12.6f,   -723.4f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -396.2f,   34.1f,   -597.8f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{   -396.2f,   34.1f,   -587.7f,  0.85f, 0.88f, 0.95f,  32.0f },   // panou
-	{      0.0f,   49.5f,   -717.0f,  1.00f, 1.00f, 1.05f,  38.0f },   // main control
-	{   -461.2f,    8.0f,   -444.0f,  1.00f, 1.00f, 1.05f,  38.0f },   // coridor dormitoare
-	{   -423.8f,    8.0f,   -444.0f,  1.00f, 1.00f, 1.05f,  38.0f },   // coridor dormitoare
-	{   -386.2f,    8.0f,   -444.0f,  1.00f, 1.00f, 1.05f,  38.0f },   // coridor dormitoare
-	{   -348.8f,    8.0f,   -444.0f,  1.00f, 1.00f, 1.05f,  38.0f },   // coridor dormitoare
-	{   -438.0f,   36.5f,   -608.5f,  1.00f, 1.00f, 1.05f,  38.0f },   // C2 infirmerie
-	{   -438.0f,   36.5f,   -577.5f,  1.00f, 1.00f, 1.05f,  38.0f },   // C2 infirmerie
-	{   -408.0f,   36.5f,   -608.5f,  1.00f, 1.00f, 1.05f,  38.0f },   // C2 infirmerie
-	{   -408.0f,   36.5f,   -577.5f,  1.00f, 1.00f, 1.05f,  38.0f },   // C2 infirmerie
-	{   -471.8f,   41.0f,   -677.8f,  1.00f, 1.00f, 1.05f,  38.0f },   // armurerie
-	{   -471.8f,   41.0f,   -643.2f,  1.00f, 1.00f, 1.05f,  38.0f },   // armurerie
-	{   -435.2f,   41.0f,   -677.8f,  1.00f, 1.00f, 1.05f,  38.0f },   // armurerie
-	{   -435.2f,   41.0f,   -643.2f,  1.00f, 1.00f, 1.05f,  38.0f },   // armurerie
-	{    190.7f,  -37.0f,   -566.7f,  1.00f, 1.00f, 1.05f,  38.0f },   // sala generator
-	{    190.7f,  -37.0f,   -532.0f,  1.00f, 1.00f, 1.05f,  38.0f },   // sala generator
-	{    190.7f,  -37.0f,   -497.3f,  1.00f, 1.00f, 1.05f,  38.0f },   // sala generator
-	{    228.1f,  -37.0f,   -566.7f,  1.00f, 1.00f, 1.05f,  38.0f },   // sala generator
-	{    228.1f,  -37.0f,   -532.0f,  1.00f, 1.00f, 1.05f,  38.0f },   // sala generator
-	{    228.1f,  -37.0f,   -497.3f,  1.00f, 1.00f, 1.05f,  38.0f },   // sala generator
-	{    265.5f,  -37.0f,   -566.7f,  1.00f, 1.00f, 1.05f,  38.0f },   // sala generator
-	{    265.5f,  -37.0f,   -532.0f,  1.00f, 1.00f, 1.05f,  38.0f },   // sala generator
-	{    265.5f,  -37.0f,   -497.3f,  1.00f, 1.00f, 1.05f,  38.0f },   // sala generator
-	{    302.9f,  -37.0f,   -566.7f,  1.00f, 1.00f, 1.05f,  38.0f },   // sala generator
-	{    302.9f,  -37.0f,   -532.0f,  1.00f, 1.00f, 1.05f,  38.0f },   // sala generator
-	{    302.9f,  -37.0f,   -497.3f,  1.00f, 1.00f, 1.05f,  38.0f },   // sala generator
-	{    340.3f,  -37.0f,   -566.7f,  1.00f, 1.00f, 1.05f,  38.0f },   // sala generator
-	{    340.3f,  -37.0f,   -532.0f,  1.00f, 1.00f, 1.05f,  38.0f },   // sala generator
-	{    340.3f,  -37.0f,   -497.3f,  1.00f, 1.00f, 1.05f,  38.0f },   // sala generator
-	{   -446.0f,   33.0f,   -598.5f,  0.25f, 0.85f, 0.70f,  14.0f },   // bacta
-	{   -446.0f,   33.0f,   -587.0f,  0.25f, 0.85f, 0.70f,  14.0f },   // bacta
-	{    204.0f,  -70.0f,   -537.0f,  1.00f, 0.55f, 0.25f,  40.0f },   // generator
-	{    327.0f,  -70.0f,   -537.0f,  1.00f, 0.55f, 0.25f,  40.0f },   // generator
-	{    265.0f,  -70.0f,   -545.0f,  1.00f, 0.55f, 0.25f,  40.0f },   // generator
-	{   -341.02f,    8.9f,   -418.0f,  1.00f, 1.00f, 1.05f,  22.0f },   // dormitor
-	{   -341.02f,    8.9f,   -469.0f,  1.00f, 1.00f, 1.05f,  22.0f },   // dormitor
-	{   -371.94f,    8.9f,   -418.0f,  1.00f, 1.00f, 1.05f,  22.0f },   // dormitor
-	{   -371.94f,    8.9f,   -469.0f,  1.00f, 1.00f, 1.05f,  22.0f },   // dormitor
-	{   -402.86f,    8.9f,   -418.0f,  1.00f, 1.00f, 1.05f,  22.0f },   // dormitor
-	{   -402.86f,    8.9f,   -469.0f,  1.00f, 1.00f, 1.05f,  22.0f },   // dormitor
-	{   -433.78f,    8.9f,   -418.0f,  1.00f, 1.00f, 1.05f,  22.0f },   // dormitor
-	{   -433.78f,    8.9f,   -469.0f,  1.00f, 1.00f, 1.05f,  22.0f },   // dormitor
-	{   -464.69f,    8.9f,   -418.0f,  1.00f, 1.00f, 1.05f,  22.0f },   // dormitor
-	{   -464.69f,    8.9f,   -469.0f,  1.00f, 1.00f, 1.05f,  22.0f },   // dormitor
+	{   -303.2f,   36.0f,   -392.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -303.2f,   36.0f,   -496.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -108.9f,    7.9f,   -503.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -118.0f,    4.7f,   -501.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -163.9f,    8.3f,   -559.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -193.3f,    5.3f,   -709.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -272.0f,    5.3f,   -709.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -350.6f,    5.3f,   -709.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -163.9f,   57.9f,   -588.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -162.4f,   30.8f,   -572.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -165.3f,   22.6f,   -567.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    254.4f,   67.9f,   -782.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    254.4f,   67.9f,   -753.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    254.1f,   67.5f,   -710.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    255.8f,   67.9f,   -730.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    310.5f,   67.9f,   -782.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    310.5f,   67.9f,   -753.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    310.3f,   67.5f,   -710.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    312.0f,   67.9f,   -730.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    254.4f,   40.3f,   -689.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    253.5f,   46.4f,   -687.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    310.5f,   40.3f,   -689.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    313.0f,   46.7f,   -687.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    230.4f,   37.8f,   -753.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    231.8f,   37.8f,   -729.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    229.0f,   37.8f,   -720.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    230.4f,   37.8f,   -696.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    230.4f,   38.9f,   -644.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    230.4f,   37.8f,   -668.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    334.5f,   37.8f,   -753.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    335.9f,   37.8f,   -729.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    333.1f,   37.8f,   -720.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    334.5f,   37.8f,   -696.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    334.5f,   38.9f,   -644.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    334.5f,   37.8f,   -668.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    229.9f,   10.3f,   -627.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    231.8f,   27.8f,   -637.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    334.0f,   10.3f,   -627.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    335.9f,   27.8f,   -637.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -112.6f,   98.1f,   -796.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -116.9f,   98.1f,   -787.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -114.7f,   98.1f,   -763.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -114.7f,   98.1f,   -735.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -112.6f,   98.1f,   -711.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -114.7f,   98.1f,   -692.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -116.9f,   98.1f,   -673.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -114.7f,   98.1f,   -650.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -114.7f,   98.1f,   -621.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -116.8f,   95.6f,   -557.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -112.6f,   98.1f,   -598.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -116.9f,   98.1f,   -588.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    112.1f,   98.1f,   -800.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    113.6f,   98.1f,   -782.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    114.3f,   98.1f,   -758.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    114.3f,   98.1f,   -735.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    116.4f,   98.1f,   -711.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    114.3f,   98.1f,   -692.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    112.1f,   98.1f,   -673.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    114.3f,   98.1f,   -650.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    114.3f,   98.1f,   -621.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    114.3f,   96.3f,   -558.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    116.4f,   98.1f,   -598.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    112.1f,   98.1f,   -588.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -116.8f,   80.9f,   -545.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -114.7f,   60.4f,   -533.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -115.0f,   16.5f,   -508.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -108.8f,   14.2f,   -506.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -114.7f,   35.9f,   -519.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    116.4f,   80.8f,   -545.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    114.3f,   60.4f,   -533.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    112.1f,    7.8f,   -503.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    116.4f,   15.7f,   -507.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    114.3f,   35.8f,   -519.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     66.6f,   59.8f,   -589.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     63.7f,   56.0f,   -587.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     63.7f,    9.6f,   -559.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     66.6f,    4.8f,   -557.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     66.6f,   30.8f,   -572.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     63.7f,   22.6f,   -567.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{      2.0f,  111.0f,   -870.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     -2.3f,  111.0f,   -871.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{      2.0f,  111.0f,   -845.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     -2.3f,  111.0f,   -835.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{      2.0f,  111.0f,   -817.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     -2.3f,  111.0f,   -807.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{      2.0f,  111.0f,   -766.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     -2.3f,  110.7f,   -761.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{      2.0f,  111.0f,   -788.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     -2.3f,  111.0f,   -779.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{      2.0f,   82.5f,   -742.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     -2.3f,   80.3f,   -740.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{      2.0f,  105.4f,   -755.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     -2.3f,   92.8f,   -747.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -64.1f,   59.8f,   -589.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -67.0f,   56.0f,   -587.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -64.1f,    9.6f,   -559.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -67.0f,    5.6f,   -557.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -64.1f,   30.8f,   -572.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -67.0f,   22.6f,   -567.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    163.4f,   57.9f,   -588.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    163.4f,    7.2f,   -558.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    164.9f,   30.8f,   -572.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    162.0f,   22.6f,   -567.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -412.8f,   39.0f,   -393.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -422.3f,   39.0f,   -390.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -389.2f,   39.0f,   -391.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -360.8f,   39.0f,   -391.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -317.9f,   39.0f,   -391.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -337.2f,   39.0f,   -393.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -412.8f,   39.0f,   -497.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -422.3f,   39.0f,   -494.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -389.2f,   39.0f,   -495.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -360.8f,   39.0f,   -495.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -317.9f,   39.0f,   -495.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -337.2f,   39.0f,   -497.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -62.5f,   61.9f,   -717.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -61.4f,   59.7f,   -733.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -71.2f,   56.8f,   -727.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -67.0f,   65.4f,   -753.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -64.1f,   65.4f,   -762.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     58.1f,   59.7f,   -731.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     66.6f,   65.4f,   -726.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     66.6f,   65.4f,   -759.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     63.7f,   65.4f,   -755.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    164.9f,   65.4f,   -718.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    162.0f,   65.4f,   -728.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    163.4f,   65.4f,   -695.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    163.4f,   65.4f,   -666.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    162.0f,   65.4f,   -633.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    164.9f,   65.4f,   -643.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    163.4f,   65.4f,   -602.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -67.0f,   65.4f,   -697.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -64.1f,   65.4f,   -679.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -67.0f,   65.4f,   -669.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -64.1f,   65.4f,   -650.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -67.0f,   65.4f,   -641.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -64.1f,   65.4f,   -600.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -67.0f,   65.4f,   -605.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -64.1f,   65.4f,   -622.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     66.6f,   65.4f,   -707.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     63.7f,   65.4f,   -697.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     66.6f,   65.4f,   -679.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     63.7f,   65.4f,   -669.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     66.6f,   65.4f,   -650.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     63.7f,   65.4f,   -641.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     66.6f,   65.4f,   -600.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     63.7f,   65.4f,   -605.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     66.6f,   65.4f,   -622.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -162.4f,   65.4f,   -697.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -164.8f,   65.4f,   -716.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -163.9f,   65.4f,   -674.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -163.9f,   65.4f,   -645.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -164.3f,   65.4f,   -603.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -162.4f,   65.4f,   -622.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{      0.6f,   22.1f,   -690.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     -0.8f,   22.1f,   -685.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{      0.6f,   22.1f,   -672.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     -0.8f,   22.1f,   -665.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -164.7f,   65.4f,   -730.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{      0.6f,   22.1f,   -658.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     -0.8f,   22.1f,   -657.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{      0.6f,   15.1f,   -652.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     -0.8f,   12.9f,   -650.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -369.8f,    0.0f,   -683.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -369.9f,    5.2f,   -681.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -377.3f,    9.5f,   -683.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -394.4f,    0.0f,   -681.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -369.4f,    4.0f,   -603.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -381.7f,    7.0f,   -604.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -349.9f,    0.0f,   -703.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -351.3f,    0.0f,   -728.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -271.3f,    0.0f,   -703.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -272.7f,    0.0f,   -728.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -192.6f,    0.0f,   -703.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -194.1f,    0.0f,   -728.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     -0.8f,    0.0f,   -665.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{      0.6f,    0.0f,   -672.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -305.5f,   44.9f,   -472.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -305.5f,   44.9f,   -430.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -347.0f,   51.0f,   -413.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -305.6f,   44.9f,   -412.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -346.1f,   48.5f,   -455.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -305.6f,   44.9f,   -455.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -470.6f,   64.6f,   -414.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -346.4f,   48.9f,   -430.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -347.1f,   50.7f,   -472.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -56.2f,  130.9f,   -832.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -56.2f,  131.0f,   -775.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -82.5f,  130.9f,   -775.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     82.1f,  130.9f,   -832.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     82.1f,  131.0f,   -775.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     55.8f,  130.9f,   -775.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -145.9f,  128.5f,   -850.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -147.8f,  128.3f,   -741.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -204.0f,  128.3f,   -741.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    271.0f,   44.9f,   -684.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    271.1f,   44.9f,   -645.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    252.9f,   44.9f,   -644.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    313.6f,   44.9f,   -645.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    295.4f,   44.9f,   -644.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    205.6f,  128.5f,   -850.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    203.6f,  128.3f,   -741.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    147.4f,  128.3f,   -741.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    205.7f,  128.3f,   -759.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    205.7f,  129.0f,   -783.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    205.7f,  128.3f,   -802.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    205.7f,  127.7f,   -821.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    314.3f,   44.8f,   -673.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    271.8f,   44.8f,   -673.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -145.7f,  128.3f,   -759.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -145.7f,  129.0f,   -783.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -145.7f,  128.3f,   -802.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -145.7f,  127.7f,   -821.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     84.1f,  130.6f,   -804.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -54.2f,  130.6f,   -804.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    270.9f,   19.5f,   -534.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    270.5f,   19.5f,   -555.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -27.9f,   47.3f,   -719.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -26.2f,   43.7f,   -717.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -26.2f,   47.8f,   -702.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -562.9f,  277.8f,   -869.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    270.7f,   19.5f,   -488.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    270.5f,   19.5f,   -511.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    216.5f,   19.5f,   -534.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    216.6f,   19.5f,   -488.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    299.3f,  -30.9f,   -520.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    232.8f,  -30.9f,   -520.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -378.9f,   25.4f,   -603.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -379.6f,   24.3f,   -681.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -378.3f,   26.5f,   -683.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -473.2f,   64.3f,   -425.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -470.9f,   64.5f,   -472.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -82.5f,  131.0f,   -832.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     55.8f,  131.0f,   -832.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -205.9f,  128.6f,   -853.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -148.9f,  128.2f,   -859.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    295.9f,   44.9f,   -685.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    145.5f,  128.6f,   -853.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    202.5f,  128.2f,   -859.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    145.3f,  128.3f,   -825.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    145.3f,  127.7f,   -806.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    145.3f,  128.3f,   -757.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    145.3f,  128.3f,   -783.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    293.1f,   44.9f,   -669.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    250.6f,   44.9f,   -669.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -206.2f,  128.3f,   -825.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -206.2f,  127.7f,   -806.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -206.2f,  128.3f,   -757.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -206.2f,  128.3f,   -783.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     53.8f,  130.6f,   -803.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -84.5f,  130.6f,   -803.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -473.2f,   64.5f,   -454.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    216.8f,   19.5f,   -555.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     26.6f,   47.4f,   -719.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     25.9f,   43.7f,   -717.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     25.9f,   47.8f,   -702.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -560.0f,  277.8f,   -886.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    216.8f,   19.5f,   -511.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    299.3f,  -31.0f,   -530.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    232.7f,  -31.0f,   -530.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -356.9f,   64.9f,   -474.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -202.9f,  128.2f,   -859.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    148.5f,  128.2f,   -859.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -190.6f,   26.6f,   -712.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -272.0f,   24.4f,   -710.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -350.6f,   24.4f,   -710.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -190.1f,  128.3f,   -860.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -166.1f,  128.3f,   -860.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    161.3f,  128.3f,   -860.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    185.3f,  128.3f,   -860.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -384.4f,   64.5f,   -474.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -403.3f,   63.9f,   -474.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -453.8f,   64.5f,   -474.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -426.9f,   64.5f,   -474.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -321.3f,   44.9f,   -475.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -321.3f,   44.9f,   -433.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    256.5f,   19.5f,   -556.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    231.6f,   19.5f,   -556.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -547.7f,  277.8f,   -883.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -546.5f,  277.8f,   -874.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    256.5f,   19.5f,   -512.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    231.6f,   19.5f,   -512.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    263.6f,  -36.3f,   -515.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    265.5f,  -36.3f,   -515.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -359.9f,   64.4f,   -413.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -161.7f,  128.3f,   -739.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -185.7f,  128.3f,   -739.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    189.7f,  128.3f,   -739.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    165.7f,  128.3f,   -739.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -452.4f,   64.5f,   -412.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -424.1f,   64.5f,   -412.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -400.4f,   65.2f,   -412.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -391.0f,   63.9f,   -412.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -316.7f,   44.8f,   -454.5f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -316.7f,   44.8f,   -411.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     16.8f,   48.2f,   -737.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -17.2f,   48.2f,   -737.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    256.5f,   19.5f,   -529.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    256.5f,   19.5f,   -484.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    231.6f,   19.5f,   -529.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    231.6f,   19.5f,   -484.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -289.4f,   12.5f,   -391.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -288.9f,   11.6f,   -495.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    107.9f,   97.5f,   -555.3f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -330.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -270.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -210.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -150.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -90.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -30.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     30.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{     90.0f,   15.1f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    150.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    210.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    270.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    330.0f,   15.0f,     75.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    365.9f,   15.0f,     50.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    365.9f,   15.0f,    -10.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    365.9f,   15.0f,    -70.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    365.9f,   15.0f,   -130.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    365.9f,   15.0f,   -190.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    365.9f,   15.0f,   -250.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    365.9f,   15.0f,   -310.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    365.9f,   15.0f,   -370.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    365.9f,   15.0f,   -430.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    365.9f,   15.0f,   -490.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    365.9f,   15.0f,   -550.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    365.9f,   15.0f,   -610.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    365.9f,   15.0f,   -670.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    365.9f,   15.0f,   -730.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    374.1f,   25.0f,   -325.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -487.1f,   36.9f,   -690.6f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -487.9f,   36.9f,   -672.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -487.9f,   36.9f,   -648.0f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -487.1f,   36.9f,   -628.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -470.0f,   36.9f,   -692.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -470.0f,   36.9f,   -627.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -429.2f,   36.9f,   -692.9f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -429.2f,   36.9f,   -627.1f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -75.5f,   48.2f,   -723.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    -38.0f,   48.2f,   -727.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    209.5f,  -12.6f,   -727.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    209.5f,  -12.6f,   -723.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    247.0f,  -12.6f,   -727.2f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{    247.0f,  -12.6f,   -723.4f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -396.2f,   34.1f,   -597.8f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{   -396.2f,   34.1f,   -587.7f,  0.85f, 0.88f, 0.95f,  32.0f },
+	{      0.0f,   49.5f,   -717.0f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{   -461.2f,    8.0f,   -444.0f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{   -423.8f,    8.0f,   -444.0f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{   -386.2f,    8.0f,   -444.0f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{   -348.8f,    8.0f,   -444.0f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{   -438.0f,   36.5f,   -608.5f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{   -438.0f,   36.5f,   -577.5f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{   -408.0f,   36.5f,   -608.5f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{   -408.0f,   36.5f,   -577.5f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{   -471.8f,   41.0f,   -677.8f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{   -471.8f,   41.0f,   -643.2f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{   -435.2f,   41.0f,   -677.8f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{   -435.2f,   41.0f,   -643.2f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{    190.7f,  -37.0f,   -566.7f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{    190.7f,  -37.0f,   -532.0f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{    190.7f,  -37.0f,   -497.3f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{    228.1f,  -37.0f,   -566.7f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{    228.1f,  -37.0f,   -532.0f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{    228.1f,  -37.0f,   -497.3f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{    265.5f,  -37.0f,   -566.7f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{    265.5f,  -37.0f,   -532.0f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{    265.5f,  -37.0f,   -497.3f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{    302.9f,  -37.0f,   -566.7f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{    302.9f,  -37.0f,   -532.0f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{    302.9f,  -37.0f,   -497.3f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{    340.3f,  -37.0f,   -566.7f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{    340.3f,  -37.0f,   -532.0f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{    340.3f,  -37.0f,   -497.3f,  1.00f, 1.00f, 1.05f,  38.0f },
+	{   -446.0f,   33.0f,   -598.5f,  0.25f, 0.85f, 0.70f,  14.0f },
+	{   -446.0f,   33.0f,   -587.0f,  0.25f, 0.85f, 0.70f,  14.0f },
+	{    204.0f,  -70.0f,   -537.0f,  1.00f, 0.55f, 0.25f,  40.0f },
+	{    327.0f,  -70.0f,   -537.0f,  1.00f, 0.55f, 0.25f,  40.0f },
+	{    265.0f,  -70.0f,   -545.0f,  1.00f, 0.55f, 0.25f,  40.0f },
+	{   -341.02f,    8.9f,   -418.0f,  1.00f, 1.00f, 1.05f,  22.0f },
+	{   -341.02f,    8.9f,   -469.0f,  1.00f, 1.00f, 1.05f,  22.0f },
+	{   -371.94f,    8.9f,   -418.0f,  1.00f, 1.00f, 1.05f,  22.0f },
+	{   -371.94f,    8.9f,   -469.0f,  1.00f, 1.00f, 1.05f,  22.0f },
+	{   -402.86f,    8.9f,   -418.0f,  1.00f, 1.00f, 1.05f,  22.0f },
+	{   -402.86f,    8.9f,   -469.0f,  1.00f, 1.00f, 1.05f,  22.0f },
+	{   -433.78f,    8.9f,   -418.0f,  1.00f, 1.00f, 1.05f,  22.0f },
+	{   -433.78f,    8.9f,   -469.0f,  1.00f, 1.00f, 1.05f,  22.0f },
+	{   -464.69f,    8.9f,   -418.0f,  1.00f, 1.00f, 1.05f,  22.0f },
+	{   -464.69f,    8.9f,   -469.0f,  1.00f, 1.00f, 1.05f,  22.0f },
 };
 const int NR_LUMINI_PUNCT = sizeof(luminiPunct) / sizeof(luminiPunct[0]);
 
-// Centrul fetei de sus a lampii, la inaltimea tavanului din model.
 struct LampaTavan { float x, y, z; };
 static const LampaTavan lampiTavan[] = {
-	{     0.00f,  52.120f,  -717.00f },   // main control
-	{  -461.20f,   8.687f,  -444.00f },   // coridor dormitoare
-	{  -423.80f,   8.687f,  -444.00f },   // coridor dormitoare
-	{  -386.20f,   8.687f,  -444.00f },   // coridor dormitoare
-	{  -348.80f,   8.687f,  -444.00f },   // coridor dormitoare
-	{  -438.00f,  38.400f,  -608.50f },   // C2 infirmerie
-	{  -438.00f,  38.400f,  -577.50f },   // C2 infirmerie
-	{  -408.00f,  38.400f,  -608.50f },   // C2 infirmerie
-	{  -408.00f,  38.400f,  -577.50f },   // C2 infirmerie
-	{  -471.80f,  44.000f,  -677.80f },   // armurerie
-	{  -471.80f,  44.000f,  -643.20f },   // armurerie
-	{  -435.20f,  44.000f,  -677.80f },   // armurerie
-	{  -435.20f,  44.000f,  -643.20f },   // armurerie
-	{   190.70f,  -9.860f,  -566.70f },   // sala generator
-	{   190.70f,  -6.000f,  -532.00f },   // sala generator
-	{   190.70f,  -6.000f,  -497.30f },   // sala generator
-	{   228.10f,  -9.860f,  -566.70f },   // sala generator
-	{   228.10f,  -6.000f,  -532.00f },   // sala generator
-	{   228.10f,  -6.000f,  -497.30f },   // sala generator
-	{   265.50f,  -9.860f,  -566.70f },   // sala generator
-	{   265.50f,  -6.000f,  -532.00f },   // sala generator
-	{   265.50f,  -6.000f,  -497.30f },   // sala generator
-	{   302.90f,  -9.860f,  -566.70f },   // sala generator
-	{   302.90f,  -6.000f,  -532.00f },   // sala generator
-	{   302.90f,  -6.000f,  -497.30f },   // sala generator
-	{   340.30f,  -9.860f,  -566.70f },   // sala generator
-	{   340.30f,  -6.000f,  -532.00f },   // sala generator
-	{   340.30f,  -6.000f,  -497.30f },   // sala generator
-	{  -446.00f,  38.400f,  -598.50f },   // bacta
-	{  -446.00f,  38.400f,  -587.00f },   // bacta
-	{   204.00f,  -6.000f,  -537.00f },   // generator
-	{   327.00f,  -6.000f,  -537.00f },   // generator
-	{   265.00f,  -6.000f,  -545.00f },   // generator
-	{  -341.02f,   9.601f,  -418.00f },   // dormitor
-	{  -341.02f,   9.601f,  -469.00f },   // dormitor
-	{  -371.94f,   9.601f,  -418.00f },   // dormitor
-	{  -371.94f,   9.601f,  -469.00f },   // dormitor
-	{  -402.86f,   9.601f,  -418.00f },   // dormitor
-	{  -402.86f,   9.601f,  -469.00f },   // dormitor
-	{  -433.78f,   9.601f,  -418.00f },   // dormitor
-	{  -433.78f,   9.601f,  -469.00f },   // dormitor
-	{  -464.69f,   9.601f,  -418.00f },   // dormitor
-	{  -464.69f,   9.601f,  -469.00f },   // dormitor
+	{     0.00f,  52.120f,  -717.00f },
+	{  -461.20f,   8.687f,  -444.00f },
+	{  -423.80f,   8.687f,  -444.00f },
+	{  -386.20f,   8.687f,  -444.00f },
+	{  -348.80f,   8.687f,  -444.00f },
+	{  -438.00f,  38.400f,  -608.50f },
+	{  -438.00f,  38.400f,  -577.50f },
+	{  -408.00f,  38.400f,  -608.50f },
+	{  -408.00f,  38.400f,  -577.50f },
+	{  -471.80f,  44.000f,  -677.80f },
+	{  -471.80f,  44.000f,  -643.20f },
+	{  -435.20f,  44.000f,  -677.80f },
+	{  -435.20f,  44.000f,  -643.20f },
+	{   190.70f,  -9.860f,  -566.70f },
+	{   190.70f,  -6.000f,  -532.00f },
+	{   190.70f,  -6.000f,  -497.30f },
+	{   228.10f,  -9.860f,  -566.70f },
+	{   228.10f,  -6.000f,  -532.00f },
+	{   228.10f,  -6.000f,  -497.30f },
+	{   265.50f,  -9.860f,  -566.70f },
+	{   265.50f,  -6.000f,  -532.00f },
+	{   265.50f,  -6.000f,  -497.30f },
+	{   302.90f,  -9.860f,  -566.70f },
+	{   302.90f,  -6.000f,  -532.00f },
+	{   302.90f,  -6.000f,  -497.30f },
+	{   340.30f,  -9.860f,  -566.70f },
+	{   340.30f,  -6.000f,  -532.00f },
+	{   340.30f,  -6.000f,  -497.30f },
+	{  -446.00f,  38.400f,  -598.50f },
+	{  -446.00f,  38.400f,  -587.00f },
+	{   204.00f,  -6.000f,  -537.00f },
+	{   327.00f,  -6.000f,  -537.00f },
+	{   265.00f,  -6.000f,  -545.00f },
+	{  -341.02f,   9.601f,  -418.00f },
+	{  -341.02f,   9.601f,  -469.00f },
+	{  -371.94f,   9.601f,  -418.00f },
+	{  -371.94f,   9.601f,  -469.00f },
+	{  -402.86f,   9.601f,  -418.00f },
+	{  -402.86f,   9.601f,  -469.00f },
+	{  -433.78f,   9.601f,  -418.00f },
+	{  -433.78f,   9.601f,  -469.00f },
+	{  -464.69f,   9.601f,  -418.00f },
+	{  -464.69f,   9.601f,  -469.00f },
 };
 const int NR_LAMPI_TAVAN = sizeof(lampiTavan) / sizeof(lampiTavan[0]);
 
-
-// ---- cetatenii care se plimba prin sat (intre usile cladirilor); restul locuitorilor stau pe loc ----
 static const TipObiect tipuriCetateni[] = {
 	RODIAN, TWILEK_F, JAWA, TWILEK_M, RODIAN, TWILEK_F, JAWA, TWILEK_M,
 	RODIAN, TWILEK_F, JAWA, TWILEK_M, RODIAN, TWILEK_F, JAWA, TWILEK_M,
@@ -1580,33 +1525,26 @@ static const TipObiect tipuriCetateni[] = {
 };
 const int NR_CETATENI = sizeof(tipuriCetateni) / sizeof(tipuriCetateni[0]);
 
-// ---- usile glisante ale cladirilor din sat (scoase din hala/casa3/mare + usa noua la cantina) ----
-// x, y, z = mijlocul de jos al usii; unghi = rotatia in jurul lui Y (normala usii spre exterior); inclinare = rotatia in jurul
-// axei usii (unele usi sunt usor inclinate, ca peretele); gol = in spatele usii e un perete negru (cladirea nu are interior)
 struct UsaSat { int cladire; float x, y, z, unghi, latime, inaltime, inclinare; int gol; };
-// La hale si CASA3, pragurile urmeaza nisipul masurat la intrare. Soclul continua sub panta.
 static const UsaSat usiSat[] = {
-	{  0,    816.25f,    1.96f,   -704.09f,   129.5f,  3.60f,   6.80f,   0.0f, 1 },   // hala
-	{  0,    811.16f,    1.96f,   -710.26f,   129.5f,  3.60f,   6.80f,   0.0f, 1 },   // hala
-	{  1,   1085.42f,    0.17f,   -486.40f,   -44.4f,  3.60f,   6.80f,   0.0f, 1 },   // hala
-	{  1,   1091.14f,    0.17f,   -480.80f,   -44.4f,  3.60f,   6.80f,   0.0f, 1 },   // hala
-	{  2,    696.91f,   10.58f,   -234.28f,   -50.7f,  3.60f,   6.80f,   0.0f, 1 },   // hala
-	{  2,    701.98f,   10.58f,   -228.09f,   -50.7f,  3.60f,   6.80f,   0.0f, 1 },   // hala
-	{  3,    755.37f,    5.78f,   -872.08f,    -4.5f,  6.05f,  11.70f,  -5.3f, 1 },   // mare
-	{  4,    815.97f,    9.31f,   -440.97f,    94.5f,  6.05f,  11.70f,  -5.3f, 1 },   // mare
-	{  5,    737.64f,   11.73f,   -367.64f,     2.2f,  6.05f,  11.70f,  -5.3f, 1 },   // mare
-	{  6,   1037.52f,    1.17f,   -391.93f,    89.1f,  3.40f,   6.73f,  -5.2f, 1 },   // casa3
-	{  7,   1166.60f,   10.92f,   -671.54f,     3.7f,  3.40f,   6.73f,  -5.2f, 1 },   // casa3
-	{  8,    941.55f,    2.41f,    -58.16f,   178.0f,  3.40f,   6.73f,  -5.2f, 1 },   // casa3
-	{  9,    543.49f,    2.50f,   -739.04f,   153.6f,  3.40f,   6.73f,  -5.2f, 1 },   // casa3
-	{ 10,    946.48f,    2.05f,   -766.99f,   174.7f,  3.40f,   6.73f,  -5.2f, 1 },   // casa3
-	{ 11,    489.94f,    2.56f,   -348.63f,     0.0f,  5.78f,   6.99f,   0.0f, 0 },   // cantina
+	{  0,    816.25f,    1.96f,   -704.09f,   129.5f,  3.60f,   6.80f,   0.0f, 1 },
+	{  0,    811.16f,    1.96f,   -710.26f,   129.5f,  3.60f,   6.80f,   0.0f, 1 },
+	{  1,   1085.42f,    0.17f,   -486.40f,   -44.4f,  3.60f,   6.80f,   0.0f, 1 },
+	{  1,   1091.14f,    0.17f,   -480.80f,   -44.4f,  3.60f,   6.80f,   0.0f, 1 },
+	{  2,    696.91f,   10.58f,   -234.28f,   -50.7f,  3.60f,   6.80f,   0.0f, 1 },
+	{  2,    701.98f,   10.58f,   -228.09f,   -50.7f,  3.60f,   6.80f,   0.0f, 1 },
+	{  3,    755.37f,    5.78f,   -872.08f,    -4.5f,  6.05f,  11.70f,  -5.3f, 1 },
+	{  4,    815.97f,    9.31f,   -440.97f,    94.5f,  6.05f,  11.70f,  -5.3f, 1 },
+	{  5,    737.64f,   11.73f,   -367.64f,     2.2f,  6.05f,  11.70f,  -5.3f, 1 },
+	{  6,   1037.52f,    1.17f,   -391.93f,    89.1f,  3.40f,   6.73f,  -5.2f, 1 },
+	{  7,   1166.60f,   10.92f,   -671.54f,     3.7f,  3.40f,   6.73f,  -5.2f, 1 },
+	{  8,    941.55f,    2.41f,    -58.16f,   178.0f,  3.40f,   6.73f,  -5.2f, 1 },
+	{  9,    543.49f,    2.50f,   -739.04f,   153.6f,  3.40f,   6.73f,  -5.2f, 1 },
+	{ 10,    946.48f,    2.05f,   -766.99f,   174.7f,  3.40f,   6.73f,  -5.2f, 1 },
+	{ 11,    489.94f,    2.56f,   -348.63f,     0.0f,  5.78f,   6.99f,   0.0f, 0 },
 };
 const int NR_USI_SAT = sizeof(usiSat) / sizeof(usiSat[0]);
 
-// ---- traseele cetatenilor: calculate dinainte pe o grila (ocolesc casele, tarabele si oamenii care stau pe loc) ----
-// un traseu merge de la usa deLa la usa la (indici in usiSat; POARTA = poarta bazei imperiale)
-// x, y, z = punctele traseului (y = inaltimea solului acolo)
 const int POARTA = -1;
 struct PunctTraseu { float x, y, z; };
 struct Traseu { int deLa, la, inceput, nrPuncte; };
@@ -1709,7 +1647,6 @@ static const PunctTraseu puncteTrasee[] = {
 	{ 489.25f, 1.98f, -528.25f }, { 489.25f, 2.72f, -588.25f }, { 495.25f, 1.82f, -646.75f }, { 495.25f, 1.80f, -706.75f },
 	{ 528.25f, 6.75f, -756.25f }, { 544.75f, 3.46f, -742.75f }, { 489.25f, -0.50f, -343.75f }, { 487.75f, -0.09f, -342.25f },
 	{ 478.75f, -0.73f, -343.75f }, { 421.75f, 0.34f, -358.75f }, { 403.75f, 0.72f, -342.25f }, { 391.75f, 0.62f, -330.25f },
-	// Prin mijlocul portii pana in fata garzilor, apoi inapoi pe acelasi drum.
 	{ 368.0f, 0.0f, -330.0f }, { 368.0f, 0.0f, -330.0f },
 	{ 391.75f, 0.62f, -330.25f }, { 403.75f, 0.72f, -342.25f }, { 421.75f, 0.34f, -358.75f }, { 478.75f, -0.73f, -343.75f },
 	{ 487.75f, -0.09f, -342.25f }, { 489.25f, -0.50f, -343.75f },
@@ -1776,8 +1713,6 @@ static const Traseu traseeSat[] = {
 };
 const int NR_TRASEE_SAT = sizeof(traseeSat) / sizeof(traseeSat[0]);
 
-// ---- patrulele de stormtrooperi din baza: fiecare patrula (2 soldati) merge dus-intors pe un traseu ----
-// traseele sunt calculate dinainte pe o grila, ca sa ocoleasca peretii si obiectele bazei
 static const PunctTraseu punctePatrule[] = {
 	{ 351.00f, 0.11f, -459.00f }, { 291.00f, 0.00f, -423.00f }, { 291.00f, 0.00f, -343.00f }, { 307.00f, 0.00f, -265.00f },
 	{ 315.00f, 0.00f, -187.00f }, { 341.00f, -0.46f, -113.00f }, { 345.00f, -0.79f, -109.00f },
@@ -1790,7 +1725,6 @@ static const PunctTraseu punctePatrule[] = {
 	{ -337.00f, 0.91f, -443.00f }, { 1.00f, 0.11f, -389.00f }, { 1.00f, 1.26f, -309.00f }, { 35.00f, 1.31f, -237.00f },
 	{ 47.00f, 1.26f, -159.00f }, { 67.00f, 0.00f, -111.00f }, { 83.00f, 0.00f, -43.00f }, { 35.00f, 0.00f, 19.00f },
 	{ 1.00f, 0.00f, 41.00f },
-	// In spatele locului din care se vede duelul, pe partea libera a platoului.
 	{ -26, 0, 48 }, { 26, 0, 48 }, { 30, 0, 52 }, { 30, 0, 57 },
 	{ 26, 0, 61 }, { -26, 0, 61 }, { -30, 0, 57 }, { -30, 0, 52 }, { -26, 0, 48 },
 };
@@ -1806,7 +1740,6 @@ static const Patrula patrule[] = {
 };
 const int NR_PATRULE = sizeof(patrule) / sizeof(patrule[0]);
 
-// ---- AT-ST-urile care merg prin baza: dus-intors pe cate un traseu (calculat cu loc liber larg in jur) ----
 static const PunctTraseu puncteATST[] = {
 	{ 241.00f, 0.00f, -379.00f }, { 241.00f, 0.00f, -299.00f }, { 239.00f, 0.00f, -221.00f }, { 241.00f, 0.00f, -143.00f }, { 241.00f, 0.00f, -63.00f }, { 241.00f, 0.00f, -39.00f },
 	{ 151.00f, 0.31f, -469.00f }, { 71.00f, 0.04f, -469.00f }, { -9.00f, 0.11f, -469.00f }, { -89.00f, 0.06f, -469.00f }, { -119.00f, 0.50f, -469.00f },
@@ -1819,13 +1752,11 @@ static const Patrula traseeATST[] = {
 };
 const int NR_ATST_MERGATOARE = sizeof(traseeATST) / sizeof(traseeATST[0]);
 
-// ---- geamurile din baza (sticla transparenta in golurile ferestrelor) ----
-// x, y, z = mijlocul de jos al geamului; unghi = rotatia in jurul lui Y; latime x inaltime = marimea ferestrei
 struct Geam { float x, y, z, unghi, latime, inaltime; };
 static const Geam geamuri[] = {
-	{   -0.20f,  43.40f, -696.00f,   0.0f,  52.80f,  8.70f },   // main control
-	{  265.75f, -42.50f, -580.80f,   0.0f,  31.70f,  7.10f },   // camera tehnica (generatoarele)
-	{ -432.70f,  31.70f, -604.40f,   0.0f,  17.80f,  3.90f },   // sala de operatii C2, fereastra nord
-	{ -432.70f,  31.70f, -581.10f,   0.0f,  17.80f,  3.90f },   // sala de operatii C2, fereastra sud
+	{   -0.20f,  43.40f, -696.00f,   0.0f,  52.80f,  8.70f },
+	{  265.75f, -42.50f, -580.80f,   0.0f,  31.70f,  7.10f },
+	{ -432.70f,  31.70f, -604.40f,   0.0f,  17.80f,  3.90f },
+	{ -432.70f,  31.70f, -581.10f,   0.0f,  17.80f,  3.90f },
 };
 const int NR_GEAMURI = sizeof(geamuri) / sizeof(geamuri[0]);

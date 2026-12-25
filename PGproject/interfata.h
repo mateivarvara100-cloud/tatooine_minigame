@@ -1,18 +1,13 @@
 #pragma once
-// interfata.h - regulile misiunii (E, dialog, releu), inceputul unei runde, meniurile si HUD-ul.
-// Se include in main.cpp dupa functiile jucatorului si ale armei.
 
 Hud hud;
-glm::mat4 vedereCadru(1.0f);                  // view-ul ultimului cadru desenat, pentru marcajul obiectivului
+glm::mat4 vedereCadru(1.0f);
 
 const glm::vec4 ALB(0.93f, 0.95f, 0.98f, 1.0f), GRI(0.66f, 0.70f, 0.76f, 1.0f);
 const glm::vec4 PORTOCALIU(1.0f, 0.66f, 0.24f, 1.0f), NEGRU(0.02f, 0.03f, 0.05f, 1.0f);
-const float METRI_PE_UNITATE = 0.3f;          // un om are ~6 unitati inaltime
+const float METRI_PE_UNITATE = 0.3f;
 
 glm::vec4 cuAlfa(glm::vec4 c, float a) { c.a *= a; return c; }
-
-// ---------------------------------------------------------------------------------------------------
-// CE SE POATE FOLOSI CU E
 
 glm::vec3 ochiiJucatorului() { return jucPoz + glm::vec3(0.0f, ochiCurent, 0.0f); }
 
@@ -21,7 +16,6 @@ glm::vec3 directiaPrivirii() {
 	return glm::vec3(sinf(u) * cosf(p), sinf(p), cosf(u) * cosf(p));
 }
 
-// unghiul (grade) dintre privire si punct, sau -1 daca punctul e prea departe, in lateral ori dupa un perete
 float unghiSpre(glm::vec3 punct, float razaMaxima) {
 	glm::vec3 d = punct - ochiiJucatorului();
 	float l = glm::length(d);
@@ -33,7 +27,6 @@ float unghiSpre(glm::vec3 punct, float razaMaxima) {
 	return unghi;
 }
 
-// un singur obiect: cel mai aproape de centrul ecranului
 Tinta cautaTinta() {
 	Tinta t = { FARA_TINTA, -1, false };
 	if (!modJucator || peSpeeder || turOn) return t;
@@ -52,7 +45,6 @@ Tinta cautaTinta() {
 		}
 		if (u >= 0.0f) { t.tip = tip; t.inFata = true; unghi = u; }
 	}
-	// o usa trece in fata doar daca privim spre ea, iar obiectul misiunii e mai la margine
 	bool usaInFata = false;
 	int usa = usaApropiata(&usaInFata);
 	if (usa >= 0 && (t.tip == FARA_TINTA || (usaInFata && unghi > 12.0f))) t = { TINTA_USA, usa, usaInFata };
@@ -71,14 +63,14 @@ void etapaNoua() { timpObiectiv = 0.0f; }
 void avanseazaDialogul() {
 	if (!dialog) return;
 	const std::string text = tx(dialog->replici[replica].text);
-	if (litereAfisate < (float)text.size()) { litereAfisate = (float)text.size(); return; }   // intai se arata tot textul
+	if (litereAfisate < (float)text.size()) { litereAfisate = (float)text.size(); return; }
 	litereAfisate = 0.0f;
 	if (++replica < dialog->nr) return;
 	const Eveniment e = dialog->laFinal;
 	dialog = nullptr;
 	if (!misiune.primeste(e)) return;
 	etapaNoua();
-	if (e == Eveniment::CurierAscultat) { curierAsteapta = false; cetateni[0].timp = 0.8f; }   // lasa mainile jos si pleaca
+	if (e == Eveniment::CurierAscultat) { curierAsteapta = false; cetateni[0].timp = 0.8f; }
 	if (e == Eveniment::MemoriePredata) schimbaStarea(VICTORIE);
 }
 
@@ -97,7 +89,6 @@ void apasaE() {
 	}
 }
 
-// partea din misiune care curge cu timpul; un pas al simularii
 void actualizeazaMisiune(float dt) {
 	timpObiectiv += dt;
 	if (dialog) litereAfisate += 55.0f * dt;
@@ -106,7 +97,6 @@ void actualizeazaMisiune(float dt) {
 	misiune.actualizeaza(dt);
 	if (peSpeeder) misiune.folosesteSpeeder();
 
-	// memoria iese doar daca E ramane apasat; dupa ce a iesit, E trebuie ridicat inainte de alta actiune
 	eTinutLaReleu = eTinutLaReleu && pressedKeys[GLFW_KEY_E] && tinta.tip == TINTA_RELEU;
 	progresReleu = eTinutLaReleu ? progresReleu + dt / SECUNDE_LA_RELEU : 0.0f;
 	if (progresReleu >= 1.0f) {
@@ -115,9 +105,6 @@ void actualizeazaMisiune(float dt) {
 		if (misiune.primeste(Eveniment::MemorieLuata)) etapaNoua();
 	}
 }
-
-// ---------------------------------------------------------------------------------------------------
-// INCEPUTUL UNEI RUNDE: totul revine la pozitiile de start, deci nimic nu ramane din runda trecuta
 
 void incepeRunda(bool cuMisiune) {
 	modMisiune = cuMisiune;
@@ -135,7 +122,7 @@ void incepeRunda(bool cuMisiune) {
 	turOn = false;
 	jucPoz = START_JUCATOR;
 	jucPoz.y = lume.inaltimeSol(jucPoz.x, jucPoz.z, 1000.0f, 0.0f);
-	jucUnghi = cuMisiune ? 90.0f : -90.0f;    // misiunea incepe cu fata spre curier
+	jucUnghi = cuMisiune ? 90.0f : -90.0f;
 	jucPitch = cuMisiune ? -3.0f : -12.0f;
 	jucFaza = jucMers = jucVy = 0.0f;
 	ochiCurent = JUC_OCHI;
@@ -149,7 +136,7 @@ void incepeRunda(bool cuMisiune) {
 
 	for (int i = 0; i < NR_USI_IMPERIALE; i++) { usaDeschidere[i] = 0.0f; usaDeschisa[i] = false; }
 	for (int i = 0; i < NR_USI_SAT; i++) { usaSatDeschidere[i] = 0.0f; usaSatDeschisa[i] = false; usaSatCeruta[i] = false; }
-	if (cuMisiune) {                          // tastele grafice nu merg in misiune, deci pornim cu imaginea normala
+	if (cuMisiune) {
 		iluminareOn = umbreOn = sabiiOn = true;
 		ceataOn = flatOn = false;
 		modPoligon = GL_FILL;
@@ -160,15 +147,12 @@ void incepeRunda(bool cuMisiune) {
 	initPatrule();
 	initATST();
 	initAnimale();
-	if (cuMisiune) cetateni[0].distanta = std::max(0.0f, lungimeTraseu[cetateni[0].traseu] - 24.0f);   // ajunge la poarta in ~5 secunde
+	if (cuMisiune) cetateni[0].distanta = std::max(0.0f, lungimeTraseu[cetateni[0].traseu] - 24.0f);
 	stareVeche = stareaCurenta();
 }
 
-// ---------------------------------------------------------------------------------------------------
-// MENIURI
-
 int optiuneAleasa = 0;
-float timpEcran = 0.0f;                       // de cate secunde e deschis ecranul curent (timp real, si in pauza)
+float timpEcran = 0.0f;
 
 std::vector<Text> optiuni() {
 	switch (stareJoc) {
@@ -182,7 +166,6 @@ std::vector<Text> optiuni() {
 	return {};
 }
 
-// locul optiunii i pe ecran: x, y, latime, inaltime
 glm::vec4 zonaOptiunii(int i) {
 	float y = stareJoc == MENIU ? 500.0f : stareJoc == PAUZA ? 400.0f : 640.0f;
 	return glm::vec4(120.0f, y + 66.0f * i, 520.0f, 58.0f);
@@ -194,9 +177,9 @@ void schimbaStarea(StareJoc s) {
 	timpEcran = 0.0f;
 	focCerut = false;
 	eTinutLaReleu = false;
-	firstMouse = true;                        // fara saritura de camera cand mouse-ul revine in joc
+	firstMouse = true;
 	if (!faraFereastra) glfwSetInputMode(glWindow, GLFW_CURSOR, s == IN_JOC ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
-	if (s == MENIU) { incepeRunda(false); modJucator = false; }   // in spatele meniului lumea merge mai departe
+	if (s == MENIU) { incepeRunda(false); modJucator = false; }
 }
 
 void alegeOptiunea() {
@@ -221,7 +204,6 @@ void tastaInMeniu(int tasta) {
 	else if (tasta == GLFW_KEY_ESCAPE && stareJoc == PAUZA) schimbaStarea(IN_JOC);
 }
 
-// optiunea de sub cursor, sau -1
 int optiuneaDeSubMouse() {
 	double x, y;
 	int w, h;
@@ -247,12 +229,10 @@ void clickInMeniu() {
 	if (i >= 0) { optiuneAleasa = i; alegeOptiunea(); }
 }
 
-// fereastra a pierdut focusul: jocul nu merge mai departe singur
 void focusFereastra(GLFWwindow*, int are) {
 	if (!are && stareJoc == IN_JOC) schimbaStarea(PAUZA);
 }
 
-// camera din spatele meniului se misca incet prin poarta bazei
 void cameraMeniului() {
 	float t = timpEcran * 0.10f;
 	glm::vec3 poz(334.0f + 2.0f * cosf(t), 6.2f + 0.5f * sinf(t * 0.7f), -337.0f + 3.0f * sinf(t));
@@ -278,7 +258,7 @@ void deseneazaComenzile(float x, float y) {
 		{ "W A S D", T_C_MERS }, { "Shift", T_C_ALERGARE }, { tx(T_TASTA_SPATIU), T_C_SALT }, { tx(T_TASTA_CLICK), T_C_FOC },
 		{ "E", T_C_FOLOSESTE }, { "B", T_C_SPEEDER }, { "T", T_C_LANTERNA }, { "Esc", T_C_PAUZA }, { "F11", T_C_ECRAN }, { "Q, C", T_C_CAMERA },
 	};
-	const int nr = (stareJoc == PAUZA && modMisiune) ? 9 : 10;   // Q si C merg doar in explorare
+	const int nr = (stareJoc == PAUZA && modMisiune) ? 9 : 10;
 	hud.dreptunghi(x - 32.0f, y - 50.0f, 534.0f, 104.0f + 38.0f * nr, cuAlfa(NEGRU, 0.82f));
 	hud.text(x, y, 26.0f, tx(T_COMENZI), PORTOCALIU, Hud::STANGA, Hud::GROS, 3.0f);
 	hud.dreptunghi(x, y + 14.0f, 470.0f, 2.0f, cuAlfa(ALB, 0.25f));
@@ -334,10 +314,6 @@ void deseneazaMeniul() {
 	deseneazaOptiunile();
 }
 
-// ---------------------------------------------------------------------------------------------------
-// HUD IN JOC
-
-// o tasta intr-un patrat, apoi ce face; centrat la x
 void deseneazaTasta(float x, float y, const char* tasta, const char* text) {
 	const float lt = std::max(40.0f, hud.latimeText(30.0f, tasta, Hud::GROS) + 20.0f), l = hud.latimeText(32.0f, text);
 	x -= (lt + 16.0f + l) * 0.5f;
@@ -353,16 +329,15 @@ glm::vec3 loculObiectivului() {
 	return OFITER_POZ + glm::vec3(0.0f, 7.6f, 0.0f);
 }
 
-// rombul de deasupra obiectivului; daca obiectivul nu e in imagine, ramane la margine cu o sageata spre el
 void deseneazaMarcajul() {
-	if (tinta.tip != FARA_TINTA && tinta.tip != TINTA_USA) return;   // am ajuns: ramane doar mesajul de la E
+	if (tinta.tip != FARA_TINTA && tinta.tip != TINTA_USA) return;
 	const glm::vec3 loc = loculObiectivului();
 	const float distanta = glm::length(glm::vec2(loc.x - jucPoz.x, loc.z - jucPoz.z));
 	const glm::vec2 centru(hud.latime() * 0.5f, hud.inaltime() * 0.5f);
 	const glm::vec2 limita = centru - glm::vec2(90.0f, 110.0f);
 	const glm::vec4 c = projection * vedereCadru * glm::vec4(loc, 1.0f);
-	glm::vec2 d = glm::vec2(c.x, -c.y) / std::max(fabsf(c.w), 0.001f) * centru;   // fata de centrul ecranului
-	if (c.w < 0.0f) d = -d;                                                        // punct in spatele camerei: proiectia iese in oglinda
+	glm::vec2 d = glm::vec2(c.x, -c.y) / std::max(fabsf(c.w), 0.001f) * centru;
+	if (c.w < 0.0f) d = -d;
 	const bool afara = c.w <= 0.0f || fabsf(d.x) > limita.x || fabsf(d.y) > limita.y;
 	if (afara) {
 		if (c.w <= 0.0f) d.y = std::max(d.y, 0.0f) + 0.001f;
@@ -383,7 +358,7 @@ void deseneazaMarcajul() {
 
 void deseneazaObiectivul() {
 	const Text t = misiune.etapa() == Etapa::Curier ? T_O_CURIER : misiune.etapa() == Etapa::Releu ? T_O_RELEU : T_O_PREDARE;
-	const float nou = 1.0f - glm::smoothstep(2.5f, 3.5f, timpObiectiv);   // 1 cat timp obiectivul abia s-a schimbat
+	const float nou = 1.0f - glm::smoothstep(2.5f, 3.5f, timpObiectiv);
 	const float l = hud.latimeText(34.0f, tx(t)) + 90.0f;
 	hud.degrade(48.0f, 44.0f, l, 92.0f, cuAlfa(NEGRU, 0.62f), cuAlfa(NEGRU, 0.0f));
 	hud.degrade(48.0f, 44.0f, l, 92.0f, cuAlfa(PORTOCALIU, 0.45f * nou), cuAlfa(PORTOCALIU, 0.0f));
@@ -395,7 +370,7 @@ void deseneazaObiectivul() {
 
 void deseneazaTintaArmei() {
 	const glm::vec2 c(hud.latime() * 0.5f, hud.inaltime() * 0.5f);
-	const float d = 9.0f + 9.0f * glm::clamp(pauza / 0.18f, 0.0f, 1.0f);   // se deschide la fiecare foc
+	const float d = 9.0f + 9.0f * glm::clamp(pauza / 0.18f, 0.0f, 1.0f);
 	for (int trecere = 0; trecere < 2; trecere++) {
 		const float g = trecere == 0 ? 5.0f : 2.5f, m = trecere == 0 ? 1.5f : 0.0f;
 		const glm::vec4 cul = trecere == 0 ? cuAlfa(NEGRU, 0.45f) : cuAlfa(ALB, 0.9f);
@@ -413,7 +388,6 @@ void deseneazaDialogul() {
 	hud.dreptunghi(x, y, l, 200.0f, cuAlfa(NEGRU, 0.80f));
 	hud.dreptunghi(x, y, l, 3.0f, PORTOCALIU);
 	hud.text(x + 36.0f, y + 48.0f, 28.0f, tx(r.vorbitor), PORTOCALIU, Hud::STANGA, Hud::GROS, 3.0f);
-	// randurile se impart dupa textul intreg, ca un cuvant sa nu sara pe randul urmator in timp ce apare
 	size_t ramase = (size_t)litereAfisate;
 	const std::vector<std::string> randuri = hud.randuri(38.0f, text, l - 72.0f);
 	for (size_t i = 0; i < randuri.size() && ramase > 0; i++) {
@@ -433,7 +407,6 @@ void deseneazaHudJoc() {
 
 	const float x = hud.latime() * 0.5f, y = 660.0f;
 	if (peSpeeder) {
-		// langa obiectiv se coboara, pentru ca E merge doar pe jos
 		if (modMisiune && glm::distance(glm::vec2(jucPoz.x, jucPoz.z), glm::vec2(loculObiectivului().x, loculObiectivului().z)) < 40.0f)
 			deseneazaTasta(x, y, "B", tx(T_A_COBOARA));
 		return;

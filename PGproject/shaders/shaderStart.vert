@@ -4,19 +4,19 @@ layout(location = 0) in vec3 vertexPosition;
 layout(location = 1) in vec3 vertexNormal;
 layout(location = 2) in vec2 textcoord;
 
-out vec3 fPos;          // pozitia in lume
-out vec3 fNormal;       // normala in lume
+out vec3 fPos;
+out vec3 fNormal;
 out vec2 passTexture;
-out vec4 fPosLumina0;   // pozitia vazuta din lumina lunii: harta de umbre apropiata
-out vec4 fPosLumina1;   // si harta mare
+out vec4 fPosLumina0;
+out vec4 fPosLumina1;
 
-layout(location = 3) in vec4 skin; // doi indici, ponderea primului os si indicator de animatie
+layout(location = 3) in vec4 skin;
 uniform mat4 oase[10];
 uniform mat4 model;
 uniform mat4 view;
 uniform mat4 projection;
-uniform mat4 lightSpace0;       // proiectia * view-ul lunii (harta apropiata)
-uniform mat4 lightSpace1;       // (harta mare)
+uniform mat4 lightSpace0;
+uniform mat4 lightSpace1;
 
 void main() {
     mat4 transform = model;

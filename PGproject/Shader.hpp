@@ -22,7 +22,6 @@
 #include <sstream>
 #include <iostream>
 
-
 namespace gps {
     
     class Shader {
@@ -40,4 +39,4 @@ namespace gps {
     
 }
 
-#endif /* Shader_hpp */
+#endif

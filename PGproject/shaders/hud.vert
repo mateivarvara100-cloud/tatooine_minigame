@@ -1,13 +1,13 @@
 #version 410 core
 
 layout(location = 0) in vec2 vPoz;
-layout(location = 1) in vec2 vUv;        // x < 0 = forma plina, fara litera
+layout(location = 1) in vec2 vUv;
 layout(location = 2) in vec4 vCuloare;
 
 out vec2 fUv;
 out vec4 fCuloare;
 
-uniform vec2 ecran;                      // latimea si inaltimea in care sunt date pozitiile
+uniform vec2 ecran;
 
 void main() {
     fUv = vUv;

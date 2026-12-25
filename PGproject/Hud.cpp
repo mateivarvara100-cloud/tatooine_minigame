@@ -12,7 +12,6 @@
 #define STBTT_STATIC
 #include "stb_truetype.h"
 
-// Literele se pastreaza ca distanta pana la contur (SDF), nu ca pixeli: raman clare la orice marime.
 static const int LATURA_ATLAS = 1024;
 static const float MARIME_ATLAS = 52.0f;
 static const int MARGINE_SDF = 7;
@@ -37,12 +36,11 @@ bool Hud::incarcaFont(const std::string& fisier, Font f, std::vector<unsigned ch
 
 	std::vector<int> coduri;
 	for (int c = 32; c < 127; c++) coduri.push_back(c);
-	const std::string extra = "\xC4\x82\xC3\x82\xC3\x8E\xC8\x98\xC8\x9A\xC4\x83\xC3\xA2\xC3\xAE\xC8\x99\xC8\x9B\xC2\xB7\xE2\x80\x93\xE2\x80\xA6";   // Ă Â Î Ș Ț ă â î ș ț · – …
+	const std::string extra = "\xC4\x82\xC3\x82\xC3\x8E\xC8\x98\xC8\x9A\xC4\x83\xC3\xA2\xC3\xAE\xC8\x99\xC8\x9B\xC2\xB7\xE2\x80\x93\xE2\x80\xA6";
 	for (size_t i = 0; i < extra.size();) coduri.push_back(urmatorulCaracter(extra, i));
 
 	for (int cod : coduri) {
 		int glif = stbtt_FindGlyphIndex(&info, cod);
-		// fontul are ț desenat corect (cu virgula), dar la codul vechi, al lui t cu sedila
 		if (glif == 0 && cod == 0x21A) glif = stbtt_FindGlyphIndex(&info, 0x162);
 		if (glif == 0 && cod == 0x21B) glif = stbtt_FindGlyphIndex(&info, 0x163);
 		int avans, stanga, w = 0, h = 0, dx = 0, dy = 0;
@@ -69,7 +67,7 @@ bool Hud::incarcaFont(const std::string& fisier, Font f, std::vector<unsigned ch
 
 bool Hud::incarca(const std::string& fontNormal, const std::string& fontGros) {
 	std::vector<unsigned char> atlas((size_t)LATURA_ATLAS * LATURA_ATLAS, 0);
-	int x = 1, y = 1, rand = 0;   // un pixel liber la margine: uv.x negativ inseamna in shader "fara litera"
+	int x = 1, y = 1, rand = 0;
 	if (!incarcaFont(fontNormal, NORMAL, atlas, x, y, rand) || !incarcaFont(fontGros, GROS, atlas, x, y, rand)) return false;
 
 	glGenTextures(1, &textura_);

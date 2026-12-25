@@ -9,7 +9,6 @@
 #ifndef SkyBox_hpp
 #define SkyBox_hpp
 
-
 #include "Shader.hpp"
 #include "stb_image.h"
 
@@ -36,4 +35,4 @@ namespace gps {
     };
 }
 
-#endif /* SkyBox_hpp */
+#endif

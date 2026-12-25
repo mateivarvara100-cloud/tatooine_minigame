@@ -1,15 +1,11 @@
 #pragma once
-// proba.h - misiunea jucata automat, de trei ori la rand: PGproject --proba [folder pentru poze]
-// Proba apasa aceleasi taste ca un jucator si intoarce privirea ca mouse-ul; nu muta personajul si nu schimba misiunea direct.
-// Se opreste la primul lucru care nu merge si spune care e.
 
 #include <functional>
 
 bool probaPornita = false;
-std::string probaFolder;                      // gol = fara poze
-int rezultatProba = 1;                        // 0 = totul a mers
+std::string probaFolder;
+int rezultatProba = 1;
 
-// face() se cheama la fiecare cadru si intoarce true cand pasul e gata
 struct PasProba { std::string nume; std::function<bool()> face; float limita; };
 std::vector<PasProba> pasiProba;
 size_t pasulProbei = 0;
@@ -36,7 +32,6 @@ void verifica(const std::string& nume, std::function<bool()> conditie) {
 
 void poza(const std::string& nume) { adaugaPas("poza " + nume, [nume]() { pozaCeruta = nume; return true; }); }
 
-// roteste privirea spre punct cu cel mult atatea grade pe cadru; true = a ajuns
 bool intoarcePrivirea(glm::vec3 punct, float pas) {
 	const glm::vec3 d = punct - ochiiJucatorului();
 	const float unghi = fmodf(glm::degrees(atan2f(d.x, d.z)) - jucUnghi + 900.0f, 360.0f) - 180.0f;
@@ -63,7 +58,7 @@ void mergi(float x, float z, bool alearga = true, float raza = 2.5f) {
 	}, 25.0f);
 }
 
-const glm::vec2 DRUM_PROBA[] = {   // poarta -> piata, pe drumurile satului
+const glm::vec2 DRUM_PROBA[] = {
 	{ 392.0f, -330.0f }, { 404.0f, -342.0f }, { 422.0f, -359.0f }, { 472.0f, -351.0f }, { 477.0f, -410.0f }, { 489.0f, -468.0f },
 	{ 489.0f, -528.0f }, { 492.0f, -588.0f }, { 560.0f, -603.0f }, { 600.0f, -596.0f },
 };
@@ -103,7 +98,7 @@ void iaMemoria(const std::string& r) {
 	adaugaPas(r + ": E tinut apasat", [r]() {
 		if (timpPasProba == 0.0f) apasaTasta(GLFW_KEY_E, GLFW_PRESS);
 		if (r == "runda 1" && progresReleu > 0.6f && progresReleu < 0.62f) pozaCeruta = "releu";
-		if (timpPasProba < 2.5f) return false;           // mai mult decat trebuie: memoria se ia o singura data
+		if (timpPasProba < 2.5f) return false;
 		apasaTasta(GLFW_KEY_E, GLFW_RELEASE);
 		return true;
 	});
@@ -135,7 +130,6 @@ void scrieProba() {
 	poza("meniu");
 	tasta("Enter: incepe misiunea", GLFW_KEY_ENTER);
 
-	// runda 1: pe jos, dus-intors
 	rundaIncepe("runda 1");
 	for (int i = 0; i < NR_DRUM_PROBA; i++) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y);
 	poza("spre_piata");
@@ -146,7 +140,6 @@ void scrieProba() {
 	poza("rezultat");
 	tasta("Enter: joaca din nou", GLFW_KEY_ENTER);
 
-	// runda 2: pauza pe drum si tastele care nu au voie sa strice misiunea
 	rundaIncepe("runda 2");
 	for (int i = 0; i < 4; i++) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y);
 	for (int cod : { GLFW_KEY_Q, GLFW_KEY_C, GLFW_KEY_TAB, GLFW_KEY_2, GLFW_KEY_F, GLFW_KEY_I })
@@ -169,7 +162,6 @@ void scrieProba() {
 	for (int i = 4; i < NR_DRUM_PROBA; i++) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y);
 	iaMemoria("runda 2");
 
-	// restart la jumatatea misiunii, apoi runda 3 cu speederul
 	tasta("Esc: pauza", GLFW_KEY_ESCAPE);
 	tasta("Jos", GLFW_KEY_DOWN);
 	tasta("Enter: reia misiunea", GLFW_KEY_ENTER);
@@ -188,7 +180,6 @@ void scrieProba() {
 	preda("runda 3");
 	verifica("rezultatul tine minte speederul", []() { return misiune.cuSpeeder(); });
 
-	// limba, explorare, inapoi la meniu
 	tasta("Jos", GLFW_KEY_DOWN);
 	tasta("Enter: explorare libera", GLFW_KEY_ENTER);
 	verifica("explorarea nu are misiune", []() { return stareJoc == IN_JOC && !modMisiune; });
@@ -206,7 +197,6 @@ void scrieProba() {
 	poza("meniu_ro");
 }
 
-// inainte de fiecare cadru
 void pasProba() {
 	if (pasiProba.empty()) scrieProba();
 	if (pasulProbei >= pasiProba.size()) return;
@@ -214,7 +204,7 @@ void pasProba() {
 	const bool gata = p.face();
 	timpPasProba += (float)frameTime;
 	if (!probaPicata && !gata && timpPasProba <= p.limita) return;
-	if (!gata) probaPicata = true;                   // a depasit timpul
+	if (!gata) probaPicata = true;
 	if (probaPicata) {
 		printf("PROBA PICATA la: %s (jucator %.1f %.1f %.1f, etapa %d, ecran %d)\n", p.nume.c_str(), jucPoz.x, jucPoz.y, jucPoz.z, (int)misiune.etapa(), (int)stareJoc);
 		pozaCeruta = "picat";
@@ -228,7 +218,6 @@ void pasProba() {
 	pasulProbei = pasiProba.size();
 }
 
-// dupa ce cadrul e desenat
 void pozaProbei() {
 	if (pozaCeruta.empty()) return;
 	if (!probaFolder.empty()) {

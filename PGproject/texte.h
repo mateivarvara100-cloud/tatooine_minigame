@@ -1,5 +1,4 @@
 #pragma once
-// texte.h - toate textele jocului, in romana si engleza. Un text nou = un rand nou aici.
 
 #define TEXTELE(X) \
 	X(TITLU,            "SEMNAL PIERDUT",                      "LOST SIGNAL") \
@@ -73,5 +72,5 @@ static const char* const texte[NR_TEXTE][2] = {
 #undef X
 };
 
-int limba = 1;                        // 0 = romana, 1 = engleza (se schimba si din meniu)
+int limba = 1;
 const char* tx(Text t) { return texte[t][limba]; }

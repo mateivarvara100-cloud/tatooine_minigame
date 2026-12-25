@@ -1,11 +1,8 @@
 ﻿#pragma once
 
-// TARABA este copertina, iar CORT este masa de sub ea.
-// Indicii vin din cladiriSat si locuitoriSat. Folosim 28 de locuitori
-// din cele cinci piete si inca 4 copii pentru cele 16 perechi.
 struct Negociere {
 	int copertina, vanzator, client;
-	float yVanzator, yMasa, yClient;  // inaltimi masurate separat pe pavajul inclinat
+	float yVanzator, yMasa, yClient;
 };
 
 const Negociere negocieri[] = {
@@ -27,9 +24,8 @@ const Negociere negocieri[] = {
 	{ 35, 27,  1,  9.017f,  8.945f,  9.314f }
 };
 const int NR_NEGOCIERI = sizeof(negocieri) / sizeof(negocieri[0]);
-const int corturiMutate[6] = { 6, 10, 15, 21, 27, 33 };   // mesele vechi din cladiriSat (inlocuite de cele din piete)
+const int corturiMutate[6] = { 6, 10, 15, 21, 27, 33 };
 
-// Omit pozitiile vechi inclusiv la construirea coliziunilor.
 bool mutatLaPiata(const Plasare& p) {
 	if (p.tip == CORT) {
 		for (int i = 0; i < 6; i++)
@@ -47,7 +43,6 @@ void deseneazaPiete() {
 	for (int i = 0; i < NR_NEGOCIERI; i++) {
 		const Negociere& n = negocieri[i];
 		const Plasare& a = cladiriSat[n.copertina];
-		// Lucram in sistemul copertinei. Axa +Z arata spre centrul pietei.
 		glm::mat4 baza = glm::translate(glm::mat4(1.0f), glm::vec3(a.x, 0.0f, a.z));
 		baza = glm::rotate(baza, glm::radians(a.unghi), glm::vec3(0, 1, 0));
 		int vanzator = locuitoriSat[n.vanzator].tip, client = locuitoriSat[n.client].tip;
@@ -55,16 +50,14 @@ void deseneazaPiete() {
 		glm::mat4 masa = glm::translate(baza, glm::vec3(0, n.yMasa, 0));
 		deseneaza(cort, glm::scale(masa, glm::vec3(0.90f, scaraY, 0.58f)), true);
 
-		// Vasul de pe masa este marfa pe care o negociaza.
 		if (!colectezLume && !pasUmbraActiv) {
 			glm::mat4 vas = glm::translate(masa, glm::vec3(0, 3.37f * scaraY, 0));
 			deseneaza(paharCantina, glm::scale(vas, glm::vec3(1.8f)));
 		}
 
-		// Partenerii stau usor in diagonala si se privesc peste masa.
 		float lateral = n.copertina % 2 ? 0.42f : -0.42f;
 		float faza = t * (0.85f + 0.07f * (n.copertina % 5)) + n.copertina * 2.3f;
-		for (int parte = -1; parte <= 1; parte += 2) {   // -1 = vanzatorul, 1 = clientul
+		for (int parte = -1; parte <= 1; parte += 2) {
 			int tip = parte < 0 ? vanzator : client;
 			float y = parte < 0 ? n.yVanzator : n.yClient;
 			glm::mat4 m = glm::translate(baza, glm::vec3(parte * lateral, y, parte * 2.25f));
@@ -72,9 +65,8 @@ void deseneazaPiete() {
 			m = glm::rotate(m, unghi, glm::vec3(0, 1, 0));
 			gps::Model3D& om = *modeleTatooine[tip];
 			if (colectezLume) { adaugaCilindruPersonaj(om, m); continue; }
-			if (!vizibil(om, m)) continue;  // evitam calculul oaselor in afara imaginii
+			if (!vizibil(om, m)) continue;
 
-			// Pe o jumatate de ciclu vorbeste vanzatorul, pe cealalta raspunde clientul.
 			float rand = parte * sinf(faza);
 			float gest = std::max(0.0f, rand);
 			float asculta = std::max(0.0f, -rand);
