@@ -1,23 +1,32 @@
-# compilare
-/build/
-/PGproject/rezultate.txt
+# Build output
+/build*/
+/out/
 /x64/
 /PGproject/x64/
+CMakeUserPresets.json
 *.exe
 *.dll
 *.pdb
+*.ilk
+*.log
 
-# Visual Studio: solutia se genereaza cu CMake
+# IDE files (CMake generates the Visual Studio solution)
 .vs/
+.vscode/
+.idea/
 *.slnx
+*.sln
 *.vcxproj
 *.vcxproj.*
 
-# headerele bibliotecilor (GLFW, GLEW, GLM) le descarca CMake
+# CMake downloads GLFW, GLEW and GLM
 /PGproject/include/
 
-# Modelele: intra in repo DOAR cele proprii sau cu licenta CC0 / CC-BY, trecute in ASSETS.md.
-# Restul raman pe PC. Un model nou se adauga aici, cate un rand cu "!".
+# Written by the game
+/PGproject/rezultate.txt
+
+# Models: only my own work, CC0 or CC-BY goes in, each one listed in ASSETS.md.
+# To add a model, add a "!" line here and a row there.
 /PGproject/objects/*
 !/PGproject/objects/santinela/
 !/PGproject/objects/maini_fps/
@@ -28,5 +37,14 @@
 !/PGproject/objects/curier_rucsac/
 !/PGproject/objects/font_hud/
 
-# fisierele .blend pastreaza in ele calea de pe PC-ul pe care au fost salvate
+# Blender files store local paths from the PC they were saved on
 *.blend
+*.blend[0-9]*
+
+# Personal notes and leftovers
+/PLAN_JOC*.md
+*.bak
+*.tmp
+Thumbs.db
+Desktop.ini
+.DS_Store

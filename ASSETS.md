@@ -1,18 +1,27 @@
-# Resurse externe și proprii
+# Assets
 
-În repo intră doar resurse proprii sau cu licență CC0 / CC-BY. Fiecare are un rând aici.
+Only my own work and CC0, CC-BY or OFL files are in this repository. Each one has a row here.
 
-| Resursă | Folder | Autor | Licență | Sursă |
+| Asset | Folder | Author | License | Source |
 |---|---|---|---|---|
-| Santinelă | `PGproject/objects/santinela/` | autorul proiectului | proprie | făcută în Blender |
-| Droidul rapid | `PGproject/objects/droid_rapid/` | autorul proiectului | proprie | făcut în Blender |
-| Droidul greu | `PGproject/objects/droid_greu/` | autorul proiectului | proprie | făcut în Blender |
-| Mâinile la persoana întâi | `PGproject/objects/maini_fps/` | autorul proiectului | proprie | făcute în Blender |
-| Releul de comunicații | `PGproject/objects/releu/` | autorul proiectului | proprie | făcut în Blender |
-| Rucsacul curierului | `PGproject/objects/curier_rucsac/` | autorul proiectului | proprie | făcut în Blender |
-| Panoul rețelei de droizi | `PGproject/objects/panou_retea/` | autorul proiectului | proprie | făcut în Blender |
-| Sunete: arme, explozii, uși, pași, lovituri | `PGproject/sunete/` | Kenney | CC0 | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds), [Impact Sounds](https://kenney.nl/assets/impact-sounds) |
-| Sunete: vânt, furtună, murmur, zumzet, alarme, semnale, scut, Forță, sabie, respirație | `PGproject/sunete/` | autorul proiectului | proprie | generate prin sinteză |
-| Fontul Rajdhani | `PGproject/objects/font_hud/` | Indian Type Foundry | [SIL OFL 1.1](PGproject/objects/font_hud/OFL.txt) | [Google Fonts](https://fonts.google.com/specimen/Rajdhani) |
+| Sentinel droid | `PGproject/objects/santinela/` | project author | MIT | made in Blender |
+| Fast droid | `PGproject/objects/droid_rapid/` | project author | MIT | made in Blender |
+| Heavy droid | `PGproject/objects/droid_greu/` | project author | MIT | made in Blender |
+| First-person hands | `PGproject/objects/maini_fps/` | project author | MIT | made in Blender |
+| Communications relay | `PGproject/objects/releu/` | project author | MIT | made in Blender |
+| Courier's backpack | `PGproject/objects/curier_rucsac/` | project author | MIT | made in Blender |
+| Droid network panel | `PGproject/objects/panou_retea/` | project author | MIT | made in Blender |
+| Sounds: weapons, explosions, doors, footsteps, hits | `PGproject/sunete/` | Kenney | CC0 | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds), [Impact Sounds](https://kenney.nl/assets/impact-sounds) |
+| Sounds: wind, storm, crowd, hum, alarms, signals, shield, Force, saber, breathing | `PGproject/sunete/` | project author | MIT | synthesized |
+| Rajdhani font | `PGproject/objects/font_hud/` | Indian Type Foundry | [SIL OFL 1.1](PGproject/objects/font_hud/OFL.txt) | [Google Fonts](https://fonts.google.com/specimen/Rajdhani) |
 
-Biblioteci incluse în cod: [stb_image, stb_image_write și stb_truetype](https://github.com/nothings/stb) (MIT sau domeniu public), [tinyobjloader](https://github.com/tinyobjloader/tinyobjloader) (MIT), [miniaudio](https://miniaud.io) (MIT-0 sau domeniu public), [stb_vorbis](https://github.com/nothings/stb) (MIT sau domeniu public).
+## Third-party code in this repository
+
+| Code | Files | License |
+|---|---|---|
+| [stb](https://github.com/nothings/stb) | `stb_image.h`, `stb_image_write.h`, `stb_truetype.h`, `stb_vorbis.c` | MIT or public domain |
+| [tinyobjloader](https://github.com/tinyobjloader/tinyobjloader) | `tiny_obj_loader.h` | MIT |
+| [miniaudio](https://miniaud.io) | `miniaudio.h` | MIT-0 or public domain |
+| Lab skeleton from the CGIS computer graphics course | `Shader.*` and `SkyBox.*` (they keep the original copyright header); parts of `Camera.*`, `Mesh.*` and `Model3D.*` | © CGIS, not covered by the MIT license |
+
+CMake downloads [GLFW](https://github.com/glfw/glfw) (zlib), [GLM](https://github.com/g-truc/glm) (MIT) and [GLEW](https://github.com/Perlmint/glew-cmake) (BSD/MIT).

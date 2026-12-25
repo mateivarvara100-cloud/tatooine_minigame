@@ -34,13 +34,6 @@ namespace gps {
         std::string path;
     };
 
-    struct Material {
-
-        glm::vec3 ambient;
-        glm::vec3 diffuse;
-        glm::vec3 specular;
-    };
-
     struct Buffers {
         GLuint VAO;
         GLuint VBO;

@@ -50,7 +50,6 @@ public:
 	void impinge(glm::vec2 d, const Navigatie& harta);
 	void arunca(glm::vec3 viteza);
 	void lasaLaJucator(bool voie) { voie_ = voie; }
-	void amageste(bool spreJucator) { spreJucator_ = spreJucator; }
 
 	bool activa() const { return stare_ != StareSantinela::Oprita && !cazuta(); }
 	bool cazuta() const { return stare_ == StareSantinela::Cade || stare_ == StareSantinela::Distrusa; }

@@ -132,9 +132,4 @@ namespace gps {
         
         glBindVertexArray(0);
     }
-    
-    GLuint SkyBox::GetTextureId()
-    {
-        return cubemapTexture;
-    }
 }

@@ -1,14 +1,7 @@
 ﻿#include "Model3D.hpp"
 #include <fstream>
-#include <sstream>
 
 namespace gps {
-
-	void Model3D::LoadModel(std::string fileName) {
-
-        std::string basePath = fileName.substr(0, fileName.find_last_of('/')) + "/";
-		ReadOBJ(fileName, basePath);
-	}
 
     void Model3D::LoadModel(std::string fileName, std::string basePath)	{
 
@@ -150,11 +143,6 @@ namespace gps {
 			if (materials.size() > 0) {
 
 				if (materialId != -1) {
-
-					gps::Material currentMaterial;
-					currentMaterial.ambient = glm::vec3(materials[materialId].ambient[0], materials[materialId].ambient[1], materials[materialId].ambient[2]);
-					currentMaterial.diffuse = glm::vec3(materials[materialId].diffuse[0], materials[materialId].diffuse[1], materials[materialId].diffuse[2]);
-					currentMaterial.specular = glm::vec3(materials[materialId].specular[0], materials[materialId].specular[1], materials[materialId].specular[2]);
 
 					std::string ambientTexturePath = materials[materialId].ambient_texname;
 

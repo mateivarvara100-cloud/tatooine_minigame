@@ -23,13 +23,9 @@ struct Poza {
 };
 
 const float PI_F = 3.14159265f;
-#ifndef UNGHI_TINTIRE
-#define UNGHI_TINTIRE 31.4f
-#endif
-#ifndef UNGHI_BRAT_SUS
-#define UNGHI_BRAT_SUS 80.0f
-#define UNGHI_ANTEBRAT_SUS 100.0f
-#endif
+const float UNGHI_TINTIRE = 31.4f;
+const float UNGHI_BRAT_SUS = 80.0f;
+const float UNGHI_ANTEBRAT_SUS = 100.0f;
 
 inline glm::mat4 rotatieInJur(glm::vec3 pivot, float grade, glm::vec3 axa) {
 	return glm::translate(glm::mat4(1.0f), pivot) * glm::rotate(glm::mat4(1.0f), glm::radians(grade), axa) * glm::translate(glm::mat4(1.0f), -pivot);

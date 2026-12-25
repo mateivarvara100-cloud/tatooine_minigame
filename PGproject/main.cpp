@@ -93,7 +93,6 @@ gps::Model3D piatraMedie3;
 gps::Model3D piatraMica1;
 gps::Model3D piatraMica2;
 gps::Model3D jawa;
-gps::Model3D tusken;
 gps::Model3D rodian;
 gps::Model3D twilekFemeie;
 gps::Model3D twilekBarbat;
@@ -116,14 +115,13 @@ gps::Model3D* modeleTatooine[NR_TIPURI_OBIECTE] = {
 	&taraba, &turnPaza, &vaporator, &casaFerma, &cantina, &casaLars,
 	&sandcrawler, &stalpElectric, &faleza, &piatraMare1, &piatraMare2, &piatraMare3,
 	&piatraMedie1, &piatraMedie2, &piatraMedie3, &piatraMica1, &piatraMica2, &jawa,
-	&tusken, &rodian, &twilekFemeie, &twilekBarbat, &eopie, &dewback,
-	&droid, &landspeeder, &speederBike, &atst, &transportTrupe,
+	&rodian, &twilekFemeie, &twilekBarbat, &eopie, &dewback,
+	&droid, &landspeeder, &atst, &transportTrupe,
 	&rodianSezand, &twilekFemeieSezand, &twilekBarbatSezand,
 };
 
 gps::Model3D lampaTavan;
-gps::Model3D panouButoaneA;
-gps::Model3D panouButoaneB;
+gps::Model3D panouButoane;
 gps::Model3D patSupraetajat;
 gps::Model3D rastelArme;
 gps::Model3D panouPistoale;
@@ -651,7 +649,7 @@ void deseneazaPersonaj(gps::Model3D& obiect, const glm::mat4& m, const glm::mat4
 }
 
 bool estePersonaj(int tip) {
-	return tip == JAWA || tip == TUSKEN || tip == RODIAN || tip == TWILEK_F || tip == TWILEK_M || tip == EOPIE || tip == DEWBACK ||
+	return tip == JAWA || tip == RODIAN || tip == TWILEK_F || tip == TWILEK_M || tip == EOPIE || tip == DEWBACK ||
 		tip == DROID || tip == RODIAN_SEZAND || tip == TWILEK_F_SEZAND || tip == TWILEK_M_SEZAND;
 }
 
@@ -677,7 +675,7 @@ void deseneazaPlasari(const Plasare* plasari, int numar)
 			else
 				trimiteOase(oaseNeutre);
 		}
-		bool cutie = tip == VAPORATOR || tip == LAZI || tip == STALP || tip == X34 || tip == SPEEDER || tip == ATST || tip == TRANSPORT || tip == REZERVOR;
+		bool cutie = tip == VAPORATOR || tip == LAZI || tip == STALP || tip == X34 || tip == ATST || tip == TRANSPORT || tip == REZERVOR;
 		bool ambeleFete = tip == CANTINA && !pasUmbraActiv && !colectezLume;
 		if (ambeleFete) glDisable(GL_CULL_FACE);
 		deseneaza(*modeleTatooine[tip], m, cutie);
@@ -1175,14 +1173,12 @@ void deseneazaScena(bool pasUmbra)
 	for (int i = 0; i < NR_DECOR_BAZA; i++) {
 		model = pozitie(decorBaza[i].x, decorBaza[i].y, decorBaza[i].z, decorBaza[i].unghi);
 		model = glm::scale(model, glm::vec3(decorBaza[i].scala));
-		if (decorBaza[i].tip == PANOU_BUTOANE_A) deseneaza(panouButoaneA, model, true);
-		else deseneaza(panouButoaneB, model, true);
+		deseneaza(panouButoane, model, true);
 	}
 
 	for (int i = 0; i < NR_MOBILIER_BAZA; i++) {
 		model = pozitie(mobilierBaza[i].x, mobilierBaza[i].y, mobilierBaza[i].z, mobilierBaza[i].unghi);
-		if (mobilierBaza[i].tip == PAT_SUPRAETAJAT) deseneaza(patSupraetajat, model, true);
-		else deseneaza(rastelArme, model, true);
+		deseneaza(patSupraetajat, model, true);
 	}
 
 	for (int i = 0; i < NR_ARMURERIE; i++) {
@@ -1904,8 +1900,7 @@ int main(int argc, const char* argv[]) {
 	incarca(model3, "star_destroyer");
 	incarca(decor, "baza");
 	incarca(lampaTavan, "lampa_tavan");
-	incarca(panouButoaneA, "ds_buttonpanel_001_a");
-	incarca(panouButoaneB, "ds_buttonpanel_001_b");
+	incarca(panouButoane, "ds_buttonpanel_001_a");
 	incarca(patSupraetajat, "pat_supraetajat");
 	incarca(rastelArme, "rastel_e11");
 	incarca(panouPistoale, "panou_pistoale");
@@ -1956,7 +1951,6 @@ int main(int argc, const char* argv[]) {
 	incarca(piatraMica1, "piatra_mica1");
 	incarca(piatraMica2, "piatra_mica2");
 	incarca(jawa, "jawa");
-	incarca(tusken, "tusken");
 	incarca(rodian, "rodian");
 	incarca(twilekFemeie, "twilek_f");
 	incarca(twilekBarbat, "twilek_m");

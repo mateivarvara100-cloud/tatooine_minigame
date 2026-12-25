@@ -25,7 +25,6 @@ namespace gps {
         SkyBox();
         void Load(std::vector<const GLchar*> cubeMapFaces);
         void Draw(gps::Shader shader, glm::mat4 viewMatrix, glm::mat4 projectionMatrix);
-        GLuint GetTextureId();
     private:
         GLuint skyboxVAO;
         GLuint skyboxVBO;

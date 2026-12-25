@@ -6,7 +6,6 @@
 #include <cstdio>
 #include <fstream>
 #include <iterator>
-#include <glm/gtc/type_ptr.hpp>
 
 #define STB_TRUETYPE_IMPLEMENTATION
 #define STBTT_STATIC
