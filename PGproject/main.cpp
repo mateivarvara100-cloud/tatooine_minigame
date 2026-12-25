@@ -320,6 +320,7 @@ void windowResizeCallback(GLFWwindow* window, int width, int height) {
 
 int usaApropiata(bool* inFata = nullptr);
 int speederApropiat();
+void coboaraDePeSpeeder();
 
 void keyboardCallback(GLFWwindow* window, int key, int scancode, int action, int mode) {
 	if (key >= 0 && key < 1024) {
@@ -363,15 +364,10 @@ void keyboardCallback(GLFWwindow* window, int key, int scancode, int action, int
 		return;
 	}
 
+	if (!viata.inViata()) return;
 	if (key == GLFW_KEY_E) apasaE();
 	if (key == GLFW_KEY_B && modJucator) {
-		if (peSpeeder) {
-			peSpeeder = false;
-			speederViteza = 0.0f;
-			float u = glm::radians(unghiSpeedere[speederAles]);
-			jucPoz = speedere[speederAles] + glm::vec3(-cosf(u), 0.0f, sinf(u)) * 3.5f;
-			stareVeche = stareaCurenta();
-		}
+		if (peSpeeder) coboaraDePeSpeeder();
 		else {
 			int i = speederApropiat();
 			if (i >= 0) {
@@ -778,6 +774,15 @@ glm::mat4 pozitieUsaSat(int i) {
 
 const float UNGHI_CANAT_DESCHIS = 100.0f;
 
+glm::mat4 matriceCanat(int i, bool dreapta) {
+	const UsaSat& u = usiSat[i];
+	const float parte = dreapta ? 1.0f : -1.0f;
+	glm::mat4 m = glm::translate(pozitieUsaSat(i), glm::vec3(parte * u.latime * 0.5f, 0.0f, 0.0f));
+	m = glm::rotate(m, glm::radians(parte * UNGHI_CANAT_DESCHIS * usaSatDeschidere[i]), glm::vec3(0.0f, 1.0f, 0.0f));
+	m = glm::translate(m, glm::vec3(-parte * u.latime * 0.25f, 0.0f, 0.0f));
+	return glm::scale(m, glm::vec3(u.latime * 0.5f, u.inaltime, GROSIME_USA_SAT));
+}
+
 void deseneazaUsiSat() {
 	for (int i = 0; i < NR_USI_SAT; i++) {
 		const UsaSat& u = usiSat[i];
@@ -785,19 +790,8 @@ void deseneazaUsiSat() {
 		glm::mat4 m = glm::scale(baza, glm::vec3(u.latime, u.inaltime, GROSIME_USA_SAT));
 		if (u.gol) deseneaza(golUsa, m * glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.0f, -0.6f)));
 		if (colectezLume) continue;
-
-		float unghi = UNGHI_CANAT_DESCHIS * usaSatDeschidere[i];
-		glm::vec3 marimeCanat(u.latime * 0.5f, u.inaltime, GROSIME_USA_SAT);
-
-		glm::mat4 st = glm::translate(baza, glm::vec3(-u.latime * 0.5f, 0.0f, 0.0f));
-		st = glm::rotate(st, glm::radians(-unghi), glm::vec3(0.0f, 1.0f, 0.0f));
-		st = glm::translate(st, glm::vec3(u.latime * 0.25f, 0.0f, 0.0f));
-		deseneaza(canatStanga, glm::scale(st, marimeCanat));
-
-		glm::mat4 dr = glm::translate(baza, glm::vec3(u.latime * 0.5f, 0.0f, 0.0f));
-		dr = glm::rotate(dr, glm::radians(unghi), glm::vec3(0.0f, 1.0f, 0.0f));
-		dr = glm::translate(dr, glm::vec3(-u.latime * 0.25f, 0.0f, 0.0f));
-		deseneaza(canatDreapta, glm::scale(dr, marimeCanat));
+		deseneaza(canatStanga, matriceCanat(i, false));
+		deseneaza(canatDreapta, matriceCanat(i, true));
 	}
 }
 
@@ -865,6 +859,22 @@ glm::mat4 aliniaza(glm::vec3 a, glm::vec3 b) {
 	float unghi = acosf(glm::clamp(glm::dot(a, b), -1.0f, 1.0f));
 	return glm::rotate(glm::mat4(1), unghi, glm::normalize(axa));
 }
+
+bool inCantina(const glm::vec3& p) {
+	return p.x > 484.0f && p.x < 576.0f && p.z > -401.0f && (p.z < -345.0f ||
+		(p.z < -341.0f && p.x > 485.0f && p.x < 495.0f)) && p.y < 8.0f;
+}
+
+void coboaraDePeSpeeder() {
+	peSpeeder = false;
+	speederViteza = 0.0f;
+	float u = glm::radians(unghiSpeedere[speederAles]);
+	jucPoz = speedere[speederAles] + glm::vec3(-cosf(u), 0.0f, sinf(u)) * 3.5f;
+	stareVeche = stareaCurenta();
+}
+
+#include "lupta.h"
+#include "sunete.h"
 
 float etapa(float inceput, float sfarsit) {
 	float u = glm::clamp((timpDuel - inceput) / (sfarsit - inceput), 0.f, 1.f);
@@ -1016,11 +1026,13 @@ void deseneazaObiecteMisiune(bool normal) {
 	deseneazaPersonajFix(tehnicianStand, pozitie(OFITER_POZ.x, OFITER_POZ.y, OFITER_POZ.z, OFITER_UNGHI));
 	const glm::mat4 m = matriceReleu();
 	deseneaza(releu, m);
-	if (colectezLume) return;
+	if (colectezLume) { deseneaza(panouRetea, matricePanou(), true); return; }
 	deseneaza(releuAntena, glm::rotate(m, 0.35f * (float)timpJoc, glm::vec3(0.0f, 1.0f, 0.0f)));
 	if (!modMisiune || misiune.etapa() == Etapa::Curier || misiune.etapa() == Etapa::Releu)
 		deseneaza(releuMemorie, m * glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.407f, 0.914f) * (0.35f * progresReleu)));
 	if (normal) deseneazaLuminos(releulEActiv() ? releuRosu : releuAlbastru, m);
+	deseneaza(panouRetea, matricePanou());
+	if (normal) deseneazaLuminos(panoulEActiv() ? panouRosu : panouAlbastru, matricePanou());
 }
 
 void deseneazaScena(bool pasUmbra)
@@ -1075,9 +1087,11 @@ void deseneazaScena(bool pasUmbra)
 		float unghi = garziBaza[i].unghi;
 		Poza p;
 		if (i < 4) {
-			glm::vec3 spre = cetateni[0].poz - poz;
-			unghi = glm::mix(unghi, glm::degrees(atan2f(spre.x, spre.z)), garziTintesc);
-			aplicaTintire(p, trooper, garziTintesc);
+			const bool peDroizi = garziLupta > 0.0f;
+			const float cat = peDroizi ? garziLupta : garziTintesc;
+			glm::vec3 spre = (peDroizi ? tintaGarzilor : cetateni[0].poz) - poz;
+			unghi = glm::mix(unghi, glm::degrees(atan2f(spre.x, spre.z)), cat);
+			aplicaTintire(p, trooper, cat);
 		}
 		glm::mat4 oase[NR_OASE];
 		calculeazaOase(trooper, p, oase);
@@ -1086,6 +1100,7 @@ void deseneazaScena(bool pasUmbra)
 		deseneazaPersonaj(trooper, model, oase, true);
 	}
 
+	deseneazaSantinele(normal);
 	deseneazaCetateni();
 	deseneazaPatrule();
 	deseneazaATST();
@@ -1178,8 +1193,9 @@ void deseneazaScena(bool pasUmbra)
 	deseneazaUsi();
 	deseneazaUsiSat();
 
+	const bool mort = !viata.inViata();
 	bool langaJucator = glm::distance(camJucPoz, jucPoz + glm::vec3(0, 4, 0)) < 2.4f;
-	if (!colectezLume && (pasUmbraActiv || peSpeeder || (!modJucator && !langaJucator))) {
+	if (!colectezLume && ((pasUmbraActiv && !mort) || peSpeeder || (!modJucator && !langaJucator))) {
 		glm::mat4 oase[NR_OASE];
 		gps::Model3D& corp = peSpeeder ? trooperFaraArma : trooper;
 		calculeazaOase(corp, pozaJucator(), oase);
@@ -1211,6 +1227,7 @@ void construiesteLumea() {
 	deseneazaGeamuri();
 	colectezLume = false;
 	lume.construieste();
+	hartaPietei.construieste(lume, COLT_HARTA_0, COLT_HARTA_1, 1.8f, 6.5f);
 	printf("Lumea fizica: %d triunghiuri, grila %d x %d (%.1f s)\n", (int)lume.tri.size() / 3, lume.nx, lume.nz, glfwGetTime() - t0);
 }
 
@@ -1319,9 +1336,10 @@ void trimiteLumini(glm::vec3 centru) {
 		const LuminaPunct& l = inSala ? luminiCantina[k] : luminiPunct[alese[k]];
 		poz[k] = glm::vec3(l.x, l.y, l.z); cul[k] = glm::vec3(l.r, l.g, l.b); raza[k] = l.raza;
 	}
-	if (!inSala && glm::distance(centru, RELEU_POZ) < 150.0f) {
-		const int k = n < 8 ? n++ : 7;
-		poz[k] = glm::vec3(matriceReleu() * glm::vec4(0.0f, 5.0f, 2.6f, 1.0f)); cul[k] = luminaReleu(); raza[k] = 14.0f;
+	if (!inSala) {
+		const std::vector<LuminaDinamica> mobile = luminiDinamice(centru);
+		n = std::min(n, 8 - (int)mobile.size());
+		for (const LuminaDinamica& l : mobile) { poz[n] = l.poz; cul[n] = l.culoare; raza[n++] = l.raza; }
 	}
 	GLuint p = myCustomShader.shaderProgram;
 	glUniform1i(glGetUniformLocation(p, "nrLumini"), n);
@@ -1383,10 +1401,12 @@ float apropie(float valoare, float tinta, float pas) {
 void actualizeazaUsi(float dt) {
 	for (int i = 0; i < NR_USI_IMPERIALE; i++) {
 		float tinta = (usiImperiale[i].seDeschide && usaDeschisa[i]) ? 1.0f : 0.0f;
+		sunetUsa(usaDeschidere[i], tinta, glm::vec3(usiImperiale[i].x, usiImperiale[i].y + 4.0f, usiImperiale[i].z));
 		usaDeschidere[i] = apropie(usaDeschidere[i], tinta, dt * 1.8f);
 	}
 	for (int i = 0; i < NR_USI_SAT; i++) {
 		float tinta = (usaSatDeschisa[i] || usaSatCeruta[i]) ? 1.0f : 0.0f;
+		sunetUsa(usaSatDeschidere[i], tinta, glm::vec3(usiSat[i].x, usiSat[i].y + 3.0f, usiSat[i].z));
 		usaSatDeschidere[i] = apropie(usaSatDeschidere[i], tinta, dt * 1.5f);
 	}
 }
@@ -1424,13 +1444,9 @@ void ciocnireUsi(glm::vec3& p, float raza) {
 	}
 }
 
-bool inCantina(const glm::vec3& p) {
-	return p.x > 484.0f && p.x < 576.0f && p.z > -401.0f && (p.z < -345.0f ||
-		(p.z < -341.0f && p.x > 485.0f && p.x < 495.0f)) && p.y < 8.0f;
-}
-
 void ciocnesteJucator(glm::vec3& p) {
 	impingeDinCurier(p, JUC_RAZA);
+	impingeDinSantinele(p, JUC_RAZA);
 	if (inCantina(p)) {
 		for (int k = 0; k < 3; k++) {
 			glm::vec3 mijloc = p + glm::vec3(0.0f, 1.7f, 0.0f);
@@ -1468,7 +1484,7 @@ void conduceSpeeder(float dt) {
 	float& speederUnghi = unghiSpeedere[speederAles];
 	bool turbo = pressedKeys[GLFW_KEY_LEFT_SHIFT] || pressedKeys[GLFW_KEY_RIGHT_SHIFT];
 	float tinta = 0.0f;
-	if (modJucator) {
+	if (controlJucator()) {
 		if (pressedKeys[GLFW_KEY_A]) rotireTaste += 80.0f * dt;
 		if (pressedKeys[GLFW_KEY_D]) rotireTaste -= 80.0f * dt;
 		jucUnghi += rotireTaste;
@@ -1544,7 +1560,9 @@ void actualizeazaJucator(float dt) {
 	}
 	float dist = glm::length(glm::vec2(jucPoz.x - inainte.x, jucPoz.z - inainte.z));
 	float lungimePas = jucAlearga ? 15.0f : 6.5f;
+	const float fazaVeche = jucFaza;
 	jucFaza += dist / lungimePas * 2.0f * PI_F;
+	if (jucVy == 0.0f && floorf(jucFaza / PI_F) != floorf(fazaVeche / PI_F)) pasJucator();
 	float tintaMers = (merge && dist > 0.001f) ? 1.0f : 0.0f;
 	jucMers += (tintaMers - jucMers) * std::min(1.0f, dt * 8.0f);
 	float ochiTinta = inCantina(jucPoz) ? 3.9f : JUC_OCHI;
@@ -1561,11 +1579,19 @@ glm::mat4 vedereJucator() {
 		camJucPoz = ochi;
 		return glm::lookAt(ochi, tinta, glm::vec3(0.0f, 1.0f, 0.0f));
 	}
-	float legananare = pozaJucator().deplasare.y * JUC_SCALA;
-	glm::vec3 ochi = jucPoz + glm::vec3(0.0f, ochiCurent + legananare, 0.0f);
-	if (!inCantina(jucPoz)) ochi += glm::vec3(sinf(u), 0.0f, cosf(u)) * 0.35f;
+	glm::vec3 ochi = ochiiJucatorului();
+	glm::vec3 sus(0.0f, 1.0f, 0.0f);
+	const glm::vec3 dreapta = glm::normalize(glm::cross(camJucDir, sus));
+	if (!viata.inViata()) {
+		const float cazut = glm::smoothstep(0.0f, 0.75f, timpMoarte);
+		ochi.y -= (ochiCurent - 0.9f) * cazut;
+		sus = glm::normalize(sus * cosf(1.25f * cazut) + dreapta * sinf(1.25f * cazut));
+	}
 	camJucPoz = ochi;
-	return glm::lookAt(ochi, ochi + camJucDir, glm::vec3(0.0f, 1.0f, 0.0f));
+	const float t = (float)timpJoc, z = zguduire * zguduire;
+	glm::vec3 dir = camJucDir + (dreapta * sinf(t * 71.0f) + glm::vec3(0.0f, 1.0f, 0.0f) * sinf(t * 93.0f + 1.3f)) * 0.03f * z;
+	sus += dreapta * (0.035f * z * sinf(t * 57.0f + 0.7f));
+	return glm::lookAt(ochi, ochi + dir, sus);
 }
 
 void actualizeazaTransformariObiect(float dt) {
@@ -1582,106 +1608,38 @@ void actualizeazaTransformariObiect(float dt) {
 	if (pressedKeys[GLFW_KEY_N])         dsScala = glm::clamp(dsScala - 0.8f * dt, 0.2f, 4.0f);
 }
 
-struct FocLaser {
-	glm::vec3 origine, directie;
-	float distanta, varsta;
-	bool impact;
-};
-
-std::vector<FocLaser> focuri;
-const float VITEZA_LASER = 235.f;
-float pauza = 0, afisare = 0;
-bool focNou = false;
-
-float timpDupaImpact(const FocLaser& f, float varsta) { return varsta - f.distanta / VITEZA_LASER; }
-
-void actualizeazaBlaster(float dt) {
-	pauza = std::max(0.f, pauza - dt);
-	afisare = std::max(0.f, afisare - dt);
-	for (auto i = focuri.begin(); i != focuri.end();) {
-		i->varsta += dt;
-		float dupaImpact = timpDupaImpact(*i, i->varsta);
-		if (dupaImpact >= .12f || (!i->impact && dupaImpact >= 0)) i = focuri.erase(i);
-		else ++i;
-	}
-	const bool activ = poateTrage();
-	const bool apasat = focCerut || glfwGetMouseButton(glWindow, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
-	focCerut = false;
-	if (!activ) afisare = 0;
-	if (activ && apasat && pauza == 0) {
-		focNou = true;
-		if (modMisiune) misiune.focTras();
-		pauza = 0.18f;
-		afisare = 2.2f;
-	}
-}
-
 void deseneazaBlaster(const glm::mat4& view) {
-	if (focuri.empty() && afisare == 0) { focNou = false; return; }
-
-	float t = std::max(0.f, 0.18f - pauza - intarziereCadru) / .16f;
-	float recul = t < 1.f ? 6.75f * t * (1.f-t) * (1.f-t) : 0.f;
-	float jos = 1.f - glm::smoothstep(0.f, .32f, afisare);
-	glm::mat4 camera = glm::inverse(view);
-	float aspect = (float)retina_width / retina_height;
-	float lateral = .305f * glm::clamp(aspect / 1.65f, .6f, 1.f);
-	glm::vec3 guraTevii(lateral, -.32f + .026f*recul - jos, -1.65f + .045f*recul);
-	if (focNou) {
-		float z = 1.f;
-		glReadPixels(retina_width/2, retina_height/2, 1, 1, GL_DEPTH_COMPONENT, GL_FLOAT, &z);
-		glm::vec4 punct = glm::inverse(projection) * glm::vec4(0,0,2*z-1,1);
-		float distanta = -punct.z / punct.w;
-		glm::vec3 tinta = camJucPoz + camJucDir * std::min(distanta, 380.f);
-		glm::vec3 origine = glm::vec3(camera * glm::vec4(guraTevii,1));
-		if (distanta < 2.f) origine = camJucPoz;
-		glm::vec3 drum = tinta - origine;
-		focuri.push_back({origine,glm::normalize(drum),glm::length(drum),0.f,distanta < 380.f});
-		focNou = false;
-	}
+	if (ridicata <= 0.0f) return;
 	trimiteOase(oaseNeutre);
-	glDepthMask(GL_FALSE);
-	glEnable(GL_BLEND);
-	glBlendFunc(GL_ONE, GL_ONE);
-	setInt("fixLumina", 1);
-	for (const FocLaser& f : focuri) {
-		float varsta = std::max(0.f, f.varsta - intarziereCadru);
-		float dupaImpact = timpDupaImpact(f, varsta);
-		float capat = std::min(f.distanta, 1.1f + VITEZA_LASER * varsta);
-		float lungime = std::min(capat, 4.f);
-		float grosime = 1.f;
-		if (dupaImpact >= 0) {
-			lungime = .25f;
-			grosime = 5.f * (1.f - dupaImpact/.12f);
-		}
-		glm::mat4 m = glm::translate(glm::mat4(1), f.origine + (capat-lungime)*f.directie);
-		m *= aliniaza(glm::vec3(0,1,0), f.directie);
-		m = glm::scale(m, glm::vec3(grosime,lungime/1.83f,grosime));
-		deseneaza(saberCore, m);
-		deseneaza(saberGlow, m);
-	}
-	setInt("fixLumina", 0);
-	glDisable(GL_BLEND);
-	glDepthMask(GL_TRUE);
-	if (afisare > 0) {
-		const glm::vec3 teava(.892f,11.126f,4.102f);
-		static const glm::mat4 aliniere = glm::lookAt(teava,teava+glm::vec3(.627f,-.467f,.624f),glm::vec3(0,1,0));
-		glm::mat4 m = glm::translate(camera, guraTevii);
-		m = glm::rotate(m, .125f, glm::vec3(0,1,0));
-		m = glm::rotate(m, .10f + .025f*recul, glm::vec3(1,0,0));
-		glm::mat4 suport = glm::scale(m, glm::vec3(.27f));
-		m = suport * aliniere;
 
-		GLint projLoc = glGetUniformLocation(shaderCurent->shaderProgram, "projection");
-		glm::mat4 proiectieArma = glm::perspective(glm::radians(55.f), aspect, .025f, 5.f);
-		glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(proiectieArma));
-		glDepthRange(0, .05);
-		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(m));
-		trooper.DrawMaterialGroup(*shaderCurent, "e11_");
-		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(suport));
-		mainiFPS.Draw(*shaderCurent);
-		glDepthRange(0, 1);
-		glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(projection));
-	}
+	const float t = std::max(0.0f, Arma::PAUZA - arma.pauza() - intarziereCadru) / 0.16f;
+	const float recul = afisare > 0.0f && t < 1.0f ? 6.75f * t * (1.0f - t) * (1.0f - t) : 0.0f;
+	const float jos = 1.0f - glm::smoothstep(0.0f, 1.0f, ridicata), alergare = glm::smoothstep(0.0f, 1.0f, coborata);
+	const float leganat = jucMers * (jucAlearga ? 1.6f : 1.0f);
+	const float respiratie = 0.0025f * sinf((float)timpJoc * 1.7f);
+	const glm::mat4 camera = glm::inverse(view);
+	const float aspect = (float)retina_width / retina_height;
+	glm::vec3 gura = guraTevii() + glm::vec3(0.0f, 0.026f * recul - jos, 0.045f * recul);
+	gura += glm::vec3(0.011f * sinf(jucFaza), -0.010f * fabsf(cosf(jucFaza)), 0.0f) * leganat;
+	gura += glm::vec3(-0.05f, -0.10f, 0.10f) * alergare + glm::vec3(0.0f, respiratie, 0.0f);
+
+	const glm::vec3 teava(0.892f, 11.126f, 4.102f);
+	static const glm::mat4 aliniere = glm::lookAt(teava, teava + glm::vec3(0.627f, -0.467f, 0.624f), glm::vec3(0, 1, 0));
+	glm::mat4 m = glm::translate(camera, gura);
+	m = glm::rotate(m, 0.125f + 0.35f * alergare, glm::vec3(0, 1, 0));
+	m = glm::rotate(m, 0.10f + 0.025f * recul - 0.16f * alergare, glm::vec3(1, 0, 0));
+	const glm::mat4 suport = glm::scale(m, glm::vec3(0.27f));
+
+	const GLint projLoc = glGetUniformLocation(shaderCurent->shaderProgram, "projection");
+	const glm::mat4 proiectieArma = glm::perspective(glm::radians(55.0f), aspect, 0.025f, 5.0f);
+	glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(proiectieArma));
+	glDepthRange(0, 0.05);
+	glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(suport * aliniere));
+	trooper.DrawMaterialGroup(*shaderCurent, "e11_");
+	glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(suport));
+	mainiFPS.Draw(*shaderCurent);
+	glDepthRange(0, 1);
+	glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(projection));
 }
 
 #include "interfata.h"
@@ -1697,8 +1655,8 @@ void actualizeazaJoc(float dt)
 	actualizeazaPatrule(dt);
 	actualizeazaATST(dt);
 	actualizeazaAnimale(dt);
+	actualizeazaLupta(dt);
 	actualizeazaUsi(dt);
-	actualizeazaBlaster(dt);
 	actualizeazaMisiune(dt);
 }
 
@@ -1766,6 +1724,7 @@ void renderScene()
 	deseneazaScena(false);
 	deseneazaGeamuri();
 	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+	deseneazaEfectele(view);
 	deseneazaBlaster(view);
 }
 
@@ -1786,6 +1745,7 @@ void deseneazaCadru(float f)
 }
 
 void cleanup() {
+	sunet.opreste();
 	glDeleteFramebuffers(3, umbraFBO);
 	glDeleteTextures(3, umbraTex);
 
@@ -1801,14 +1761,15 @@ void incarca(gps::Model3D& obiect, std::string nume) {
 
 bool citesteArgumente(int argc, const char* argv[]) {
 	if (argc < 2) return true;
-	if (std::string(argv[1]) == "--proba" && argc <= 3) {
+	if (std::string(argv[1]) == "--proba" && argc <= 4) {
 		faraFereastra = probaPornita = true;
-		if (argc == 3) probaFolder = std::filesystem::absolute(argv[2]).string();
+		if (argc == 4) cadreProba = std::max(10.0f, (float)atof(argv[3]));
+		if (argc >= 3) probaFolder = std::filesystem::absolute(argv[2]).string();
 		return true;
 	}
 	bool pozitie = argc == 9;
 	if (std::string(argv[1]) != "--captura" || (argc != 3 && argc != 4 && !pozitie)) {
-		fprintf(stderr, "Folosire: PGproject [--captura poza.png [secunde] [x y z rotire inclinare]] [--proba [folder]]\n");
+		fprintf(stderr, "Folosire: PGproject [--captura poza.png [secunde] [x y z rotire inclinare]] [--proba [folder] [cadre pe secunda]]\n");
 		return false;
 	}
 	faraFereastra = true;
@@ -1858,7 +1819,7 @@ int main(int argc, const char* argv[]) {
 	myCustomShader.useShaderProgram();
 	initUmbre();
 	for (int i = 0; i < NR_OASE; i++) oaseNeutre[i] = glm::mat4(1.0f);
-	if (!hud.incarca("objects/font_hud/Rajdhani-SemiBold.ttf", "objects/font_hud/Rajdhani-Bold.ttf")) { cleanup(); return 1; }
+	if (!hud.incarca("objects/font_hud/Rajdhani-SemiBold.ttf", "objects/font_hud/Rajdhani-Bold.ttf") || !efecte.incarca()) { cleanup(); return 1; }
 
 	projection = glm::perspective(glm::radians(55.0f), (float)retina_width / (float)retina_height, 0.5f, 6000.0f);
 
@@ -1956,12 +1917,21 @@ int main(int argc, const char* argv[]) {
 	releuRosu.LoadModel("objects/releu/releu_lumina_rosu.obj", "objects/releu/");
 	releuAlbastru.LoadModel("objects/releu/releu_lumina_albastru.obj", "objects/releu/");
 	incarca(rucsacCurier, "curier_rucsac");
+	incarca(santinela, "santinela");
+	ochiAlbastru.LoadModel("objects/santinela/santinela_ochi_albastru.obj", "objects/santinela/");
+	ochiGalben.LoadModel("objects/santinela/santinela_ochi_galben.obj", "objects/santinela/");
+	ochiRosu.LoadModel("objects/santinela/santinela_ochi_rosu.obj", "objects/santinela/");
+	incarca(panouRetea, "panou_retea");
+	panouRosu.LoadModel("objects/panou_retea/panou_rosu.obj", "objects/panou_retea/");
+	panouAlbastru.LoadModel("objects/panou_retea/panou_albastru.obj", "objects/panou_retea/");
 	incarca(canatStanga, "usa_tatooine_st");
 	incarca(canatDreapta, "usa_tatooine_dr");
 	incarca(golUsa, "gol_usa");
 
 	initUmbreCantina();
 	construiesteLumea();
+	if (!faraFereastra && !sunet.porneste("sunete")) fprintf(stderr, "Jocul porneste fara sunet\n");
+	if (probaPornita) incepeInregistrarea();
 	if (capturaFisier.empty()) schimbaStarea(MENIU);
 	else {
 		incepeRunda(false);
@@ -1977,7 +1947,7 @@ int main(int argc, const char* argv[]) {
 		double now = glfwGetTime();
 		frameTime = std::min(now - previousFrame, 0.05);
 		previousFrame = now;
-		if (faraFereastra) frameTime = 1.0 / 60.0;
+		if (faraFereastra) frameTime = 1.0 / cadreProba;
 
 		if (retina_width == 0 || retina_height == 0) {
 			glfwWaitEvents();
@@ -1993,8 +1963,9 @@ int main(int argc, const char* argv[]) {
 		if (stareJoc == MENIU) cameraMeniului();
 		processMovement();
 		deseneazaCadru((float)(acumulat / PAS_SIMULARE));
+		sunetulLumii((float)frameTime);
 		if (capturaFisier.empty()) deseneazaInterfata();
-		if (probaPornita) pozaProbei();
+		if (probaPornita) { pozaProbei(); inregistreazaSunetul(); }
 
 		if (!capturaFisier.empty() && timpJoc >= capturaSecunde) {
 			bool ok = salveazaCadrul(capturaFisier, retina_width, retina_height);
@@ -2004,6 +1975,7 @@ int main(int argc, const char* argv[]) {
 
 		glfwSwapBuffers(glWindow);
 	}
+	if (probaPornita) incheieInregistrarea();
 
 	cleanup();
 

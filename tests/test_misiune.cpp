@@ -16,9 +16,15 @@ static void testMisiune() {
 	VERIFICA(!m.primeste(Eveniment::CurierAscultat));
 	VERIFICA(m.etapa() == Etapa::Releu && !m.areMemoria());
 
+	VERIFICA(!m.releulELiber() && !m.primeste(Eveniment::MemorieLuata));
+	VERIFICA(!m.primeste(Eveniment::ReteaOprita));
+	VERIFICA(m.primeste(Eveniment::CodPrimit));
+	VERIFICA(!m.primeste(Eveniment::CodPrimit));
+	VERIFICA(m.primeste(Eveniment::ReteaOprita));
+	VERIFICA(m.releulELiber() && !m.daAlarma());
 	VERIFICA(m.primeste(Eveniment::MemorieLuata));
 	VERIFICA(!m.primeste(Eveniment::MemorieLuata));
-	VERIFICA(m.areMemoria());
+	VERIFICA(m.areMemoria() && !m.vanatoare());
 
 	m.focTras();
 	m.actualizeaza(2.0f);
@@ -31,7 +37,29 @@ static void testMisiune() {
 	VERIFICA(m.focuri() == 1 && !m.cuSpeeder() && m.timp() == 2.0);
 
 	m.incepe();
-	VERIFICA(m.etapa() == Etapa::Curier && m.timp() == 0.0 && m.focuri() == 0);
+	VERIFICA(m.etapa() == Etapa::Curier && m.timp() == 0.0 && m.focuri() == 0 && !m.areCodul() && !m.reteaOprita());
+}
+
+static void testLupta() {
+	Misiune m;
+	m.primeste(Eveniment::CurierAscultat);
+	VERIFICA(m.daAlarma() && !m.daAlarma() && m.alarma());
+	m.santinelaDoborata();
+	m.santinelaDoborata();
+	VERIFICA(!m.releulELiber() && !m.primeste(Eveniment::MemorieLuata));
+	m.santinelaDoborata();
+	VERIFICA(m.releulELiber() && m.primeste(Eveniment::MemorieLuata) && m.vanatoare());
+	for (int i = 0; i < 4; i++) m.focTras();
+	for (int i = 0; i < 3; i++) m.focNimerit();
+	VERIFICA(m.precizie() == 75);
+	VERIFICA(m.primeste(Eveniment::JucatorDoborat) && m.etapa() == Etapa::Esuata && m.terminata());
+	VERIFICA(!m.primeste(Eveniment::MemoriePredata) && !m.primeste(Eveniment::JucatorDoborat));
+
+	m.incepe();
+	m.primeste(Eveniment::CurierAscultat);
+	VERIFICA(m.daAlarma());
+	VERIFICA(m.primeste(Eveniment::CodPrimit) && m.primeste(Eveniment::ReteaOprita) && m.primeste(Eveniment::MemorieLuata));
+	VERIFICA(m.alarma() && !m.vanatoare() && m.primeste(Eveniment::MemoriePredata) && m.etapa() == Etapa::Final);
 }
 
 static void dreptunghi(Lume& l, glm::vec3 a, glm::vec3 b, glm::vec3 c, glm::vec3 d) {
@@ -64,6 +92,7 @@ static void testRaza() {
 
 int main() {
 	testMisiune();
+	testLupta();
 	testRaza();
 	printf(picate ? "%d verificari picate\n" : "toate testele au trecut\n", picate);
 	return picate ? 1 : 0;

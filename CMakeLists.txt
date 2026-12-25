@@ -18,21 +18,29 @@ FetchContent_MakeAvailable(glfw glm glew)
 
 add_executable(PGproject
 	PGproject/main.cpp
+	PGproject/biblioteci_sunet.cpp
 	PGproject/Camera.cpp
 	PGproject/Captura.cpp
+	PGproject/Efecte.cpp
 	PGproject/Hud.cpp
 	PGproject/Mesh.cpp
 	PGproject/Misiune.cpp
 	PGproject/Model3D.cpp
+	PGproject/Navigatie.cpp
 	PGproject/Resurse.cpp
+	PGproject/Santinela.cpp
 	PGproject/Shader.cpp
 	PGproject/SkyBox.cpp
+	PGproject/Sunet.cpp
 	PGproject/stb_image.cpp
 	PGproject/tiny_obj_loader.cpp
 )
 target_compile_features(PGproject PRIVATE cxx_std_20)
 target_compile_definitions(PGproject PRIVATE GLEW_STATIC GLM_ENABLE_EXPERIMENTAL)
 target_link_libraries(PGproject PRIVATE glfw glm::glm libglew_static)
+if(UNIX)
+	target_link_libraries(PGproject PRIVATE ${CMAKE_DL_LIBS} pthread m)
+endif()
 
 if(MSVC)
 	target_compile_options(PGproject PRIVATE /W3 /utf-8 /MP)
@@ -41,10 +49,13 @@ endif()
 
 enable_testing()
 add_executable(test_misiune tests/test_misiune.cpp PGproject/Misiune.cpp)
-target_compile_features(test_misiune PRIVATE cxx_std_20)
-target_compile_definitions(test_misiune PRIVATE GLM_ENABLE_EXPERIMENTAL)
-target_link_libraries(test_misiune PRIVATE glm::glm)
-if(MSVC)
-	target_compile_options(test_misiune PRIVATE /W3 /utf-8)
-endif()
-add_test(NAME misiune COMMAND test_misiune)
+add_executable(test_lupta tests/test_lupta.cpp PGproject/Navigatie.cpp PGproject/Santinela.cpp)
+foreach(test misiune lupta)
+	target_compile_features(test_${test} PRIVATE cxx_std_20)
+	target_compile_definitions(test_${test} PRIVATE GLM_ENABLE_EXPERIMENTAL)
+	target_link_libraries(test_${test} PRIVATE glm::glm)
+	if(MSVC)
+		target_compile_options(test_${test} PRIVATE /W3 /utf-8)
+	endif()
+	add_test(NAME ${test} COMMAND test_${test})
+endforeach()

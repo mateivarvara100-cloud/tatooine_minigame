@@ -1,10 +1,12 @@
 #pragma once
 
+#include <fstream>
 #include <functional>
 
 bool probaPornita = false;
 std::string probaFolder;
 int rezultatProba = 1;
+float cadreProba = 60.0f;
 
 struct PasProba { std::string nume; std::function<bool()> face; float limita; };
 std::vector<PasProba> pasiProba;
@@ -36,6 +38,7 @@ bool intoarcePrivirea(glm::vec3 punct, float pas) {
 	const glm::vec3 d = punct - ochiiJucatorului();
 	const float unghi = fmodf(glm::degrees(atan2f(d.x, d.z)) - jucUnghi + 900.0f, 360.0f) - 180.0f;
 	const float inclinare = glm::degrees(atan2f(d.y, glm::length(glm::vec2(d.x, d.z)))) - jucPitch;
+	pas *= 60.0f / cadreProba;
 	jucUnghi += glm::clamp(unghi, -pas, pas);
 	jucPitch += glm::clamp(inclinare, -pas, pas);
 	return fabsf(unghi) < 1.0f && fabsf(inclinare) < 1.0f;
@@ -63,54 +66,209 @@ const glm::vec2 DRUM_PROBA[] = {
 	{ 489.0f, -528.0f }, { 492.0f, -588.0f }, { 560.0f, -603.0f }, { 600.0f, -596.0f },
 };
 const int NR_DRUM_PROBA = sizeof(DRUM_PROBA) / sizeof(DRUM_PROBA[0]);
+const int USA_CANTINEI = NR_USI_SAT - 1;
+
+void elibereazaTastele() {
+	for (int cod : { GLFW_KEY_W, GLFW_KEY_A, GLFW_KEY_S, GLFW_KEY_D, GLFW_KEY_LEFT_SHIFT }) pressedKeys[cod] = false;
+}
+
+bool mergiPeDrum(glm::vec2 tinta, bool alearga, float raza, bool cuPrivirea = true) {
+	static std::vector<glm::vec2> drum;
+	static size_t pas = 0;
+	static glm::vec2 tintaVeche(0.0f), locVechi(0.0f);
+	static float laLoc = 0.0f, ocolire = 0.0f;
+	static bool inDreapta = false;
+	const glm::vec2 aici(jucPoz.x, jucPoz.z);
+	if (timpPasProba == 0.0f) { laLoc = ocolire = 0.0f; locVechi = aici; }
+	laLoc += (float)frameTime;
+	if (glm::distance(aici, locVechi) > 2.0f) { laLoc = 0.0f; locVechi = aici; }
+	if (laLoc > 0.8f) { laLoc = 0.0f; ocolire = 0.5f; inDreapta = !inDreapta; }
+	const bool ocoleste = ocolire > 0.0f;
+	ocolire -= (float)frameTime;
+	if (timpPasProba == 0.0f || ocoleste || glm::distance(tinta, tintaVeche) > 6.0f) { drum = hartaPietei.drum(aici, tinta); pas = 0; tintaVeche = tinta; }
+	pressedKeys[GLFW_KEY_S] = ocoleste;
+	pressedKeys[GLFW_KEY_A] = ocoleste && !inDreapta;
+	pressedKeys[GLFW_KEY_D] = ocoleste && inDreapta;
+	if (ocoleste) { pressedKeys[GLFW_KEY_W] = pressedKeys[GLFW_KEY_LEFT_SHIFT] = false; return false; }
+	while (pas < drum.size() && glm::distance(aici, drum[pas]) < (pas + 1 < drum.size() ? 3.0f : raza)) pas++;
+	const bool ajuns = pas >= drum.size() || glm::distance(aici, tinta) < raza;
+	if (!ajuns && cuPrivirea) intoarcePrivirea(glm::vec3(drum[pas].x, ochiiJucatorului().y, drum[pas].y), 10.0f);
+	pressedKeys[GLFW_KEY_W] = !ajuns;
+	pressedKeys[GLFW_KEY_LEFT_SHIFT] = !ajuns && alearga;
+	return ajuns;
+}
+
+void mergiLa(const std::string& nume, glm::vec2 tinta, bool alearga, float raza = 1.5f) {
+	adaugaPas(nume, [=]() { return mergiPeDrum(tinta, alearga, raza); }, 60.0f);
+}
+
+int droidulApropiat(float departe, bool vizibil) {
+	int cel = -1;
+	for (int i = 0; i < (int)santinele.size(); i++) {
+		const float d = glm::distance(santinele[i].poz(), ochiiJucatorului());
+		if (!santinele[i].activa() || d > departe || (vizibil && !vedereLibera(ochiiJucatorului(), santinele[i].poz()))) continue;
+		departe = d;
+		cel = i;
+	}
+	return cel;
+}
+
+bool trageIn(int i) {
+	const Santinela& s = santinele[i];
+	const float d = glm::distance(s.poz(), ochiiJucatorului());
+	intoarcePrivirea(s.poz() + s.viteza() * (d / VITEZA_TRASOR), 7.0f);
+	const bool pe = glm::dot(directiaPrivirii(), glm::normalize(s.poz() - ochiiJucatorului())) > cosf(atanf(0.9f / d));
+	if (pe && arma.poateTrage() && arma.caldura() < 0.85f) butonMouse(glWindow, GLFW_MOUSE_BUTTON_LEFT, GLFW_PRESS, 0);
+	const bool stanga = fmodf(timpPasProba, 1.6f) < 0.8f;
+	pressedKeys[GLFW_KEY_W] = pressedKeys[GLFW_KEY_LEFT_SHIFT] = false;
+	pressedKeys[GLFW_KEY_A] = stanga;
+	pressedKeys[GLFW_KEY_D] = !stanga;
+	return pe;
+}
 
 void rundaIncepe(const std::string& r) {
 	verifica(r + ": runda porneste de la zero", []() {
-		return stareJoc == IN_JOC && modMisiune && misiune.etapa() == Etapa::Curier && misiune.timp() < 0.2 && misiune.focuri() == 0 &&
-			!dialog && progresReleu == 0.0f && !peSpeeder && focuri.empty() && glm::distance(speedere[0], SPEEDERE_START[0]) < 0.01f &&
-			glm::distance(glm::vec2(jucPoz.x, jucPoz.z), glm::vec2(START_JUCATOR.x, START_JUCATOR.z)) < 0.01f;
+		if (stareJoc != IN_JOC || !modMisiune || dialog || progresReleu != 0.0f || peSpeeder || !trasoare.empty() || !proiectile.empty()) return false;
+		if (santinele.size() != 3 || santineleActive() != 3 || viata.puncte() != Viata::PLINA || arma.caldura() != 0.0f || valVanatori != 0) return false;
+		return misiune.etapa() == Etapa::Curier && misiune.timp() < 0.2 && misiune.focuri() == 0 && !misiune.alarma() && !misiune.areCodul() && !misiune.reteaOprita() &&
+			glm::distance(speedere[0], SPEEDERE_START[0]) < 0.01f && glm::distance(glm::vec2(jucPoz.x, jucPoz.z), glm::vec2(START_JUCATOR.x, START_JUCATOR.z)) < 0.01f;
 	});
 	mergi(360.0f, -331.0f, false, 1.5f);
 	adaugaPas(r + ": curierul ajunge la poarta", []() { return cetateni[0].stare == LA_POARTA && cetateni[0].mainiSus > 0.95f; }, 15.0f);
 	priveste(r + ": privirea spre curier", []() { return cetateni[0].poz + glm::vec3(0.0f, 4.2f, 0.0f); });
 	verifica(r + ": E arata curierul", []() { return tinta.tip == TINTA_CURIER; });
-	if (r == "runda 1") poza("curier");
+	if (r == "furis") poza("curier");
 	tasta(r + ": E", GLFW_KEY_E);
 	verifica(r + ": dialogul s-a deschis", []() { return dialog == &dialogCurier; });
-	for (int i = 0; i < 3; i++) {
+	for (int i = 0; i < dialogCurier.nr; i++) {
 		adaugaPas(r + ": replica apare", []() { return dialog && litereAfisate >= (float)strlen(tx(dialog->replici[replica].text)); });
-		if (r == "runda 1") poza("dialog" + std::to_string(i + 1));
+		if (r == "furis") poza("dialog" + std::to_string(i + 1));
 		tasta(r + ": E mai departe", GLFW_KEY_E);
 	}
-	verifica(r + ": obiectivul e releul", []() { return !dialog && misiune.etapa() == Etapa::Releu; });
-	if (r == "runda 1") poza("obiectiv_releu");
+	verifica(r + ": obiectivul e releul", []() { return !dialog && misiune.etapa() == Etapa::Releu && !misiune.releulELiber(); });
+	if (r == "furis") poza("obiectiv_releu");
+}
+
+void iaCodul(const std::string& r) {
+	mergi(490.0f, -337.0f, true, 1.5f);
+	priveste(r + ": privirea spre usa cantinei", []() { return glm::vec3(489.94f, 6.0f, -348.6f); });
+	if (r == "furis") verifica("usa inchisa opreste focul", []() {
+		const Lovitura l = trageRaza(ochiiJucatorului(), glm::vec3(0.0f, 0.0f, -1.0f), 30.0f, 0);
+		return usaSatDeschidere[USA_CANTINEI] == 0.0f && l.ce == L_USA && !vedereLibera(ochiiJucatorului(), glm::vec3(490.0f, 6.0f, -362.0f));
+	});
+	adaugaPas(r + ": deschide usa", []() {
+		if (timpPasProba == 0.0f && !usaSatDeschisa[USA_CANTINEI]) apasaTasta(GLFW_KEY_E, GLFW_PRESS);
+		if (timpPasProba > 0.1f) apasaTasta(GLFW_KEY_E, GLFW_RELEASE);
+		return usaSatDeschidere[USA_CANTINEI] == 1.0f;
+	}, 3.0f);
+	if (r == "furis") verifica("prin usa deschisa focul trece", []() {
+		return trageRaza(ochiiJucatorului(), glm::vec3(0.0f, 0.0f, -1.0f), 25.0f, 0).ce == L_NIMIC && vedereLibera(ochiiJucatorului(), glm::vec3(490.0f, 6.0f, -362.0f));
+	});
+	mergi(490.0f, -353.0f, false, 1.5f);
+	mergi(490.0f, -366.0f, false, 1.5f);
+	mergi(519.5f, -366.0f, false, 1.5f);
+	adaugaPas(r + ": niciun droid pe urme", []() { return !esteAtacat(); }, 40.0f);
+	priveste(r + ": privirea spre barman", []() { return BARMAN_CAP; });
+	verifica(r + ": E arata barmanul", []() { return tinta.tip == TINTA_BARMAN; });
+	if (r == "furis") poza("barman");
+	tasta(r + ": E", GLFW_KEY_E);
+	verifica(r + ": barmanul vorbeste", []() { return dialog == &dialogBarman; });
+	for (int i = 0; i < dialogBarman.nr; i++) {
+		adaugaPas(r + ": replica apare", []() { return dialog && litereAfisate >= (float)strlen(tx(dialog->replici[replica].text)); });
+		if (r == "furis") poza("barman_dialog" + std::to_string(i + 1));
+		tasta(r + ": E mai departe", GLFW_KEY_E);
+	}
+	verifica(r + ": am codul", []() { return !dialog && misiune.areCodul() && !misiune.reteaOprita(); });
+	mergi(490.0f, -366.0f, false, 1.5f);
+	mergi(490.0f, -353.0f, false, 1.5f);
+	mergi(490.0f, -338.0f, false, 1.5f);
+	mergi(472.0f, -345.0f);
+}
+
+const std::vector<glm::vec2> OCOLUL_PANOULUI = { { 480.0f, -640.0f }, { 500.0f, -725.0f }, { 575.0f, -725.0f }, { 613.0f, -712.0f }, { 613.0f, -689.5f } };
+
+bool ocolulELiber(float asteptare) {
+	std::vector<glm::vec2> drum = { glm::vec2(jucPoz.x, jucPoz.z) };
+	for (const glm::vec2& p : OCOLUL_PANOULUI)
+		for (const glm::vec2& q : hartaPietei.drum(drum.back(), p)) drum.push_back(q);
+	std::vector<Santinela> viitor = santinele;
+	std::vector<EvenimentSantinela> evenimente;
+	Imprejurimi lumea;
+	lumea.harta = &hartaPietei;
+	lumea.seVede = vedereLibera;
+	lumea.jucator = jucPoz;
+	const float dt = 1.0f / 30.0f;
+	size_t pas = 0;
+	for (float t = 0.0f, laPanou = 0.0f; laPanou < 3.0f; t += dt) {
+		glm::vec2 aici(lumea.jucator.x, lumea.jucator.z);
+		float rest = t < asteptare ? 0.0f : JUC_VITEZA * dt;
+		while (rest > 0.0f && pas < drum.size()) {
+			const float d = glm::distance(aici, drum[pas]);
+			if (d > rest) { aici += (drum[pas] - aici) * (rest / d); break; }
+			rest -= d;
+			aici = drum[pas++];
+		}
+		if (pas >= drum.size()) laPanou += dt;
+		lumea.jucator = glm::vec3(aici.x, hartaPietei.sol(aici), aici.y);
+		for (Santinela& s : viitor) {
+			s.actualizeaza(dt, lumea, evenimente);
+			if (s.stare() != StareSantinela::Patrula) return false;
+		}
+	}
+	return true;
+}
+
+void oprestePanoul(const std::string& r) {
+	const bool furis = r == "furis";
+	for (const glm::vec2& p : { glm::vec2(477.0f, -410.0f), glm::vec2(489.0f, -468.0f), glm::vec2(489.0f, -528.0f) }) mergi(p.x, p.y);
+	if (furis) adaugaPas(r + ": astept sa treaca patrula", []() {
+		static float urmatoarea;
+		if (timpPasProba == 0.0f) urmatoarea = 0.0f;
+		if (timpPasProba < urmatoarea) return false;
+		urmatoarea = timpPasProba + 0.5f;
+		return ocolulELiber(0.0f) && ocolulELiber(1.0f) && ocolulELiber(2.0f);
+	}, 120.0f);
+	for (const glm::vec2& p : OCOLUL_PANOULUI) mergiLa(r + ": pe ocolite spre panou", p, !furis);
+	priveste(r + ": privirea spre panou", []() { return ECRANUL_PANOULUI; });
+	verifica(r + ": E arata panoul", []() { return tinta.tip == TINTA_PANOU; });
+	if (furis) poza("panou");
+	adaugaPas(r + ": E tinut la panou", [furis]() {
+		if (timpPasProba == 0.0f) apasaTasta(GLFW_KEY_E, GLFW_PRESS);
+		if (furis && progresPanou > 0.6f && progresPanou < 0.62f) pozaCeruta = "panou_progres";
+		if (timpPasProba < 1.8f) return false;
+		apasaTasta(GLFW_KEY_E, GLFW_RELEASE);
+		return true;
+	});
+	verifica(r + ": reteaua e oprita", []() { return misiune.reteaOprita() && santineleActive() == 0; });
+	if (furis) poza("retea_oprita");
 }
 
 void iaMemoria(const std::string& r) {
 	const glm::vec3 fata = glm::vec3(matriceReleu() * glm::vec4(0.0f, 0.0f, 6.5f, 1.0f));
+	mergiLa(r + ": spre releu", glm::vec2(fata.x, fata.z), true, 3.0f);
 	mergi(fata.x, fata.z, false, 1.0f);
 	priveste(r + ": privirea spre releu", []() { return glm::vec3(matriceReleu() * glm::vec4(0.0f, 3.4f, 1.6f, 1.0f)); });
-	verifica(r + ": E arata releul", []() { return tinta.tip == TINTA_RELEU; });
-	if (r == "runda 1") {
+	verifica(r + ": E arata releul", []() { return tinta.tip == TINTA_RELEU && misiune.releulELiber(); });
+	if (r == "furis") {
 		tasta(r + ": E apasat prea scurt", GLFW_KEY_E, 0.4f);
 		verifica(r + ": memoria e inca in releu", []() { return misiune.etapa() == Etapa::Releu && progresReleu == 0.0f; });
 	}
 	adaugaPas(r + ": E tinut apasat", [r]() {
 		if (timpPasProba == 0.0f) apasaTasta(GLFW_KEY_E, GLFW_PRESS);
-		if (r == "runda 1" && progresReleu > 0.6f && progresReleu < 0.62f) pozaCeruta = "releu";
-		if (timpPasProba < 2.5f) return false;
+		if (r == "furis" && progresReleu > 0.6f && progresReleu < 0.62f) pozaCeruta = "releu";
+		if (timpPasProba < 1.4f) return false;
 		apasaTasta(GLFW_KEY_E, GLFW_RELEASE);
 		return true;
 	});
 	verifica(r + ": obiectivul e predarea", []() { return misiune.etapa() == Etapa::Predare && progresReleu == 0.0f; });
-	if (r == "runda 1") poza("memorie_luata");
 }
 
 void preda(const std::string& r) {
 	mergi(362.0f, -329.0f, false, 1.5f);
+	adaugaPas(r + ": niciun droid la poarta", []() { return !esteAtacat(); }, 25.0f);
 	priveste(r + ": privirea spre ofiter", []() { return OFITER_POZ + glm::vec3(0.0f, 4.6f, 0.0f); });
 	verifica(r + ": E arata ofiterul", []() { return tinta.tip == TINTA_OFITER; });
-	if (r == "runda 1") poza("ofiter");
+	if (r == "furis") poza("ofiter");
 	tasta(r + ": E", GLFW_KEY_E);
 	for (int i = 0; i < 2; i++) {
 		tasta(r + ": E arata tot textul", GLFW_KEY_E);
@@ -119,28 +277,130 @@ void preda(const std::string& r) {
 	verifica(r + ": misiune indeplinita", []() { return stareJoc == VICTORIE && misiune.terminata() && misiune.timp() > 5.0; });
 	adaugaPas(r + ": ecranul de rezultat", []() {
 		if (timpEcran < 0.5f) return false;
-		printf("   timp %s, %s\n", scrieTimp(misiune.timp()).c_str(), misiune.cuSpeeder() ? "cu speederul" : "pe jos");
+		printf("   timp %s, %s, focuri %d, nimerite %d, droizi %d, alarma %d, viata %.0f\n", scrieTimp(misiune.timp()).c_str(),
+			misiune.cuSpeeder() ? "cu speederul" : "pe jos", misiune.focuri(), misiune.nimerite(), misiune.doborate(), misiune.alarma(), viata.puncte());
 		return true;
 	});
 }
 
-void scrieProba() {
-	adaugaPas("meniul de start", []() { return stareJoc == MENIU && timpEcran > 1.0f; });
-	verifica("jocul porneste in engleza", []() { return limba == 1; });
-	poza("meniu");
-	tasta("Enter: incepe misiunea", GLFW_KEY_ENTER);
-
-	rundaIncepe("runda 1");
-	for (int i = 0; i < NR_DRUM_PROBA; i++) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y);
-	poza("spre_piata");
-	iaMemoria("runda 1");
+void probaFuris() {
+	const std::string r = "furis";
+	rundaIncepe(r);
+	verifica("usa glisanta opreste focul doar inchisa", []() {
+		for (int i = 0; i < NR_USI_IMPERIALE; i++) {
+			if (!usiImperiale[i].seDeschide) continue;
+			const glm::mat4 m = matriceUsa(i);
+			const glm::vec3 fata = glm::normalize(glm::vec3(m[2])), o = glm::vec3(m * glm::vec4(0.02f, 0.5f, 0.0f, 1.0f)) + fata * 4.0f;
+			const float veche = usaDeschidere[i];
+			glm::vec3 n;
+			float t = 8.0f;
+			usaDeschidere[i] = 0.0f;
+			const bool inchisa = razaUsi(o, -fata, t, n);
+			usaDeschidere[i] = 1.0f;
+			t = 8.0f;
+			const bool deschisa = razaUsi(o, -fata, t, n);
+			usaDeschidere[i] = veche;
+			if (!inchisa || deschisa) { printf("   usa %d: inchisa %d, deschisa %d\n", i, inchisa, deschisa); return false; }
+		}
+		return true;
+	});
+	for (int i = 0; i < 3; i++) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y);
+	iaCodul(r);
+	oprestePanoul(r);
+	verifica("furis: fara alarma, fara rani", []() { return !misiune.alarma() && viata.puncte() == Viata::PLINA && misiune.focuri() == 0; });
+	iaMemoria(r);
+	poza("memorie_luata");
 	for (int i = NR_DRUM_PROBA - 1; i >= 0; i--) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y);
-	poza("spre_poarta");
-	preda("runda 1");
-	poza("rezultat");
-	tasta("Enter: joaca din nou", GLFW_KEY_ENTER);
+	verifica("furis: niciun vanator cu reteaua oprita", []() { return santinele.size() == 3 && valVanatori == 0; });
+	preda(r);
+	verifica("furis: rezultat curat", []() { return misiune.focuri() == 0 && !misiune.alarma() && misiune.doborate() == 0; });
+	poza("rezultat_furis");
+}
 
-	rundaIncepe("runda 2");
+void probaLupta() {
+	const std::string r = "lupta";
+	rundaIncepe(r);
+	for (int i = 0; i < 8; i++) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y);
+	adaugaPas("lupta: spre piata, pana vad un droid", []() { return droidulApropiat(75.0f, true) >= 0 || mergiPeDrum(glm::vec2(585.0f, -600.0f), false, 3.0f); }, 30.0f);
+	adaugaPas("lupta: privirea spre droid", []() {
+		elibereazaTastele();
+		const int i = droidulApropiat(140.0f, false);
+		return i < 0 || intoarcePrivirea(santinele[i].poz(), 6.0f);
+	});
+	poza("droid_in_piata");
+	adaugaPas("lupta: dobor cei trei droizi", []() {
+		static float ultimaPoza;
+		if (timpPasProba == 0.0f) ultimaPoza = -10.0f;
+		static int poze = 0;
+		if (misiune.doborate() == 3) { elibereazaTastele(); return true; }
+		int i = droidulApropiat(80.0f, true);
+		if (i >= 0) trageIn(i);
+		else {
+			pressedKeys[GLFW_KEY_A] = pressedKeys[GLFW_KEY_D] = false;
+			i = droidulApropiat(1e9f, false);
+			if (i >= 0) mergiPeDrum(glm::vec2(santinele[i].poz().x, santinele[i].poz().z), false, 3.0f);
+		}
+		if ((esteAtacat() || !trasoare.empty()) && timpPasProba - ultimaPoza > 1.1f && poze < 9) { ultimaPoza = timpPasProba; pozaCeruta = "lupta" + std::to_string(++poze); }
+		return false;
+	}, 120.0f);
+	verifica("trei lovituri doboara un droid", []() { return misiune.nimerite() == 9 && viata.inViata(); });
+	adaugaPas("lupta: explozia", []() { return timpPasProba > 0.55f; });
+	poza("droid_doborat");
+	iaMemoria(r);
+	adaugaPas("lupta: fuga spre poarta, cu vanatori", []() {
+		static int poze = 0;
+		static float ultimaPoza = -10.0f;
+		const int i = droidulApropiat(70.0f, true);
+		if (valVanatori == 1 && i >= 0) {
+			trageIn(i);
+			if (timpPasProba - ultimaPoza > 0.9f && poze < 6) { ultimaPoza = timpPasProba; pozaCeruta = "vanatori" + std::to_string(++poze); }
+			return false;
+		}
+		pressedKeys[GLFW_KEY_A] = pressedKeys[GLFW_KEY_D] = false;
+		return mergiPeDrum(glm::vec2(378.0f, -331.0f), true, 4.0f);
+	}, 120.0f);
+	verifica("lupta: au venit ambele valuri", []() { return valVanatori == 2 && santinele.size() == 7 && viata.inViata(); });
+	adaugaPas("lupta: garzile de la poarta doboara vanatorii", []() {
+		static bool pozaFacuta = false;
+		if (garziLupta >= 0.95f && !proiectile.empty() && !pozaFacuta && intoarcePrivirea(glm::vec3(358.0f, 5.0f, -330.0f), 6.0f)) { pozaFacuta = true; pozaCeruta = "garzi"; }
+		if (pozaFacuta || garziLupta < 0.95f) {
+			const int i = droidulApropiat(300.0f, false);
+			if (i >= 0) intoarcePrivirea(santinele[i].poz(), 5.0f);
+		}
+		const bool stanga = fmodf(timpPasProba, 1.4f) < 0.7f;
+		pressedKeys[GLFW_KEY_A] = stanga;
+		pressedKeys[GLFW_KEY_D] = !stanga;
+		return santineleActive() == 0;
+	}, 30.0f);
+	verifica("lupta: garzile au ajutat", []() { return misiune.doborate() >= 3 && viata.inViata(); });
+	preda(r);
+	poza("rezultat_lupta");
+}
+
+void probaCodDupaAlarma() {
+	const std::string r = "cod dupa alarma";
+	rundaIncepe(r);
+	for (int i = 0; i < 8; i++) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y);
+	adaugaPas(r + ": ma arat droizilor pana dau alarma", []() {
+		if (misiune.alarma()) { elibereazaTastele(); return true; }
+		const int i = droidulApropiat(62.0f, true);
+		if (i >= 0) { elibereazaTastele(); intoarcePrivirea(santinele[i].poz(), 6.0f); if (santinele[i].apel() > 0.55f && santinele[i].apel() < 0.6f) pozaCeruta = "apel"; }
+		else mergiPeDrum(glm::vec2(600.0f, -596.0f), false, 3.0f);
+		return false;
+	}, 60.0f);
+	poza("alarma");
+	mergiLa(r + ": fuga spre cantina", glm::vec2(472.0f, -345.0f), true, 3.0f);
+	iaCodul(r);
+	oprestePanoul(r);
+	verifica(r + ": codul merge si dupa alarma", []() { return misiune.alarma() && misiune.releulELiber() && misiune.doborate() == 0; });
+	tasta("Esc: pauza", GLFW_KEY_ESCAPE);
+	tasta("Jos", GLFW_KEY_DOWN);
+	tasta("Enter: reia misiunea", GLFW_KEY_ENTER);
+}
+
+void probaInfrangere() {
+	const std::string r = "infrangere";
+	rundaIncepe(r);
 	for (int i = 0; i < 4; i++) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y);
 	for (int cod : { GLFW_KEY_Q, GLFW_KEY_C, GLFW_KEY_TAB, GLFW_KEY_2, GLFW_KEY_F, GLFW_KEY_I })
 		tasta("tasta de explorare in misiune", cod);
@@ -149,40 +409,76 @@ void scrieProba() {
 	});
 	tasta("Esc: pauza", GLFW_KEY_ESCAPE);
 	static double timpInainte;
-	static glm::vec3 pozInainte, cetateanInainte;
+	static glm::vec3 pozInainte, cetateanInainte, droidInainte;
 	adaugaPas("pauza opreste lumea", []() {
-		if (timpPasProba == 0.0f) { timpInainte = misiune.timp(); pozInainte = jucPoz; cetateanInainte = cetateni[5].poz; }
+		if (timpPasProba == 0.0f) { timpInainte = misiune.timp(); pozInainte = jucPoz; cetateanInainte = cetateni[5].poz; droidInainte = santinele[0].poz(); }
 		if (timpPasProba < 2.0f) return false;
-		if (stareJoc != PAUZA || misiune.timp() != timpInainte || jucPoz != pozInainte || cetateni[5].poz != cetateanInainte) probaPicata = true;
+		if (stareJoc != PAUZA || misiune.timp() != timpInainte || jucPoz != pozInainte || cetateni[5].poz != cetateanInainte || santinele[0].poz() != droidInainte) probaPicata = true;
 		return true;
 	});
 	poza("pauza");
 	tasta("Enter: continua", GLFW_KEY_ENTER);
 	verifica("jocul continua dupa pauza", []() { return stareJoc == IN_JOC && misiune.etapa() == Etapa::Releu; });
-	for (int i = 4; i < NR_DRUM_PROBA; i++) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y);
-	iaMemoria("runda 2");
+	adaugaPas("supraincalzirea opreste focul", []() {
+		if (!arma.blocata()) { butonMouse(glWindow, GLFW_MOUSE_BUTTON_LEFT, GLFW_PRESS, 0); return false; }
+		pozaCeruta = "supraincalzit";
+		return true;
+	}, 6.0f);
+	verifica("blasterul e blocat dupa zece focuri", []() { return misiune.focuri() == 10 && !arma.poateTrage(); });
+	for (int i = 4; i < 8; i++) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y);
+	adaugaPas("infrangere: stau in piata fara sa trag", []() {
+		static bool pozaFacuta = false, pozaCadere = false;
+		if (!viata.inViata()) {
+			elibereazaTastele();
+			if (!pozaCadere && timpMoarte > 1.0f) { pozaCadere = true; pozaCeruta = "cadere"; }
+			return stareJoc == INFRANGERE;
+		}
+		if (viata.puncte() < 60.0f && !pozaFacuta && !raniri.empty()) { pozaFacuta = true; pozaCeruta = "ranit"; }
+		mergiPeDrum(glm::vec2(600.0f, -606.0f), false, 3.0f);
+		return false;
+	}, 90.0f);
+	verifica("infrangere: misiunea e pierduta", []() { return misiune.etapa() == Etapa::Esuata && !misiune.primeste(Eveniment::MemoriePredata); });
+	adaugaPas("infrangere: ecranul", []() { return timpEcran > 0.6f; });
+	poza("rezultat_infrangere");
+	tasta("Enter: joaca din nou", GLFW_KEY_ENTER);
+}
 
-	tasta("Esc: pauza", GLFW_KEY_ESCAPE);
-	tasta("Jos", GLFW_KEY_DOWN);
-	tasta("Enter: reia misiunea", GLFW_KEY_ENTER);
-	rundaIncepe("runda 3");
+void probaSpeeder() {
+	const std::string r = "speeder";
+	rundaIncepe(r);
 	mergi(350.0f, -331.0f, false, 1.5f);
 	mergi(348.0f, -304.0f, false, 1.5f);
 	tasta("B: urca pe speeder", GLFW_KEY_B);
 	verifica("jucatorul e pe speeder", []() { return peSpeeder; });
 	mergi(352.0f, -331.0f, false, 6.0f);
-	for (int i = 0; i < NR_DRUM_PROBA; i++) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y, false, 9.0f);
+	for (int i = 0; i < 6; i++) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y, false, 9.0f);
 	poza("speeder");
 	adaugaPas("speederul se opreste", []() { return fabsf(speederViteza) < 1.0f; }, 10.0f);
 	tasta("B: coboara", GLFW_KEY_B);
-	iaMemoria("runda 3");
-	for (int i = NR_DRUM_PROBA - 1; i >= 0; i--) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y);
-	preda("runda 3");
-	verifica("rezultatul tine minte speederul", []() { return misiune.cuSpeeder(); });
+	verifica("misiunea tine minte speederul", []() { return !peSpeeder && misiune.cuSpeeder(); });
+	tasta("Esc: pauza", GLFW_KEY_ESCAPE);
+	tasta("Jos", GLFW_KEY_DOWN);
+	tasta("Jos", GLFW_KEY_DOWN);
+	tasta("Enter: meniul principal", GLFW_KEY_ENTER);
+}
 
+void scrieProba() {
+	adaugaPas("meniul de start", []() { return stareJoc == MENIU && timpEcran > 1.0f; });
+	verifica("jocul porneste in engleza", []() { return limba == 1; });
+	poza("meniu");
+	tasta("Enter: incepe misiunea", GLFW_KEY_ENTER);
+	probaFuris();
+	tasta("Enter: joaca din nou", GLFW_KEY_ENTER);
+	probaLupta();
+	tasta("Enter: joaca din nou", GLFW_KEY_ENTER);
+	probaCodDupaAlarma();
+	probaInfrangere();
+	probaSpeeder();
+
+	verifica("inapoi in meniu", []() { return stareJoc == MENIU && !modJucator && santinele.empty(); });
 	tasta("Jos", GLFW_KEY_DOWN);
 	tasta("Enter: explorare libera", GLFW_KEY_ENTER);
-	verifica("explorarea nu are misiune", []() { return stareJoc == IN_JOC && !modMisiune; });
+	verifica("explorarea nu are misiune", []() { return stareJoc == IN_JOC && !modMisiune && santinele.empty(); });
 	adaugaPas("explorare", []() { return timpEcran > 1.0f; });
 	poza("explorare");
 	tasta("Esc: pauza", GLFW_KEY_ESCAPE);
@@ -193,6 +489,9 @@ void scrieProba() {
 	tasta("Jos", GLFW_KEY_DOWN);
 	tasta("Enter: limba", GLFW_KEY_ENTER);
 	verifica("textele sunt in romana", []() { return limba == 0; });
+	tasta("Jos", GLFW_KEY_DOWN);
+	tasta("Enter: sunet", GLFW_KEY_ENTER);
+	verifica("sunetul e oprit", []() { return !sunetPornit; });
 	adaugaPas("meniul in romana", []() { return timpEcran > 1.0f; });
 	poza("meniu_ro");
 }
@@ -202,14 +501,16 @@ void pasProba() {
 	if (pasulProbei >= pasiProba.size()) return;
 	PasProba& p = pasiProba[pasulProbei];
 	const bool gata = p.face();
+	if (gata && p.nume.rfind("drum", 0) != 0) elibereazaTastele();
 	timpPasProba += (float)frameTime;
 	if (!probaPicata && !gata && timpPasProba <= p.limita) return;
 	if (!gata) probaPicata = true;
 	if (probaPicata) {
-		printf("PROBA PICATA la: %s (jucator %.1f %.1f %.1f, etapa %d, ecran %d)\n", p.nume.c_str(), jucPoz.x, jucPoz.y, jucPoz.z, (int)misiune.etapa(), (int)stareJoc);
+		printf("PROBA PICATA la: %s (jucator %.1f %.1f %.1f, viata %.0f, etapa %d, ecran %d, tinta %d)\n", p.nume.c_str(), jucPoz.x, jucPoz.y, jucPoz.z, viata.puncte(), (int)misiune.etapa(), (int)stareJoc, (int)tinta.tip);
+		for (const Santinela& s : santinele) printf("   droid: stare %d, loc %.0f %.0f %.0f, viata %.0f\n", (int)s.stare(), s.poz().x, s.poz().y, s.poz().z, s.viata());
 		pozaCeruta = "picat";
 	}
-	else printf("ok   %s\n", p.nume.c_str());
+	else printf("ok   %s [%.1f s, viata %.0f]\n", p.nume.c_str(), timpPasProba, viata.puncte());
 	timpPasProba = 0.0f;
 	pasulProbei++;
 	if (!probaPicata && pasulProbei < pasiProba.size()) return;
@@ -225,4 +526,55 @@ void pozaProbei() {
 		salveazaCadrul(probaFolder + "/" + pozaCeruta + ".png", retina_width, retina_height);
 	}
 	pozaCeruta.clear();
+}
+
+std::ofstream fisierSunet;
+uint32_t cadreSunet = 0;
+
+void scrieAntetul() {
+	struct Antet {
+		char riff[4] = { 'R', 'I', 'F', 'F' };
+		uint32_t rest;
+		char fel[8] = { 'W', 'A', 'V', 'E', 'f', 'm', 't', ' ' };
+		uint32_t bucata = 16;
+		uint16_t pcm = 1, canale = 2;
+		uint32_t frecventa = 44100, octeti = 44100 * 4;
+		uint16_t bloc = 4, biti = 16;
+		char date[4] = { 'd', 'a', 't', 'a' };
+		uint32_t marime;
+	} a;
+	a.marime = cadreSunet * 4;
+	a.rest = a.marime + 36;
+	fisierSunet.seekp(0);
+	fisierSunet.write((const char*)&a, sizeof(a));
+}
+
+void incepeInregistrarea() {
+	if (!sunet.porneste("sunete", true)) { printf("sunetul nu porneste\n"); probaPicata = true; }
+	if (probaFolder.empty()) return;
+	std::filesystem::create_directories(probaFolder);
+	fisierSunet.open(probaFolder + "/proba.wav", std::ios::binary);
+	if (fisierSunet.is_open()) scrieAntetul();
+}
+
+void inregistreazaSunetul() {
+	static double secunde = 0.0;
+	static uint32_t cerute = 0;
+	secunde += frameTime;
+	const int cadre = (int)((uint32_t)(secunde * 44100.0) - cerute);
+	cerute += cadre;
+	std::vector<float> f(cadre * 2, 0.0f);
+	sunet.amesteca(f.data(), cadre);
+	if (!fisierSunet.is_open()) return;
+	std::vector<int16_t> intregi(f.size());
+	for (size_t i = 0; i < f.size(); i++) intregi[i] = (int16_t)(glm::clamp(f[i], -1.0f, 1.0f) * 32767.0f);
+	fisierSunet.write((const char*)intregi.data(), cadre * 4);
+	cadreSunet += cadre;
+}
+
+void incheieInregistrarea() {
+	if (fisierSunet.is_open()) { scrieAntetul(); fisierSunet.close(); }
+	sunet.opreste();
+	printf("placa de sunet: %s\n", sunet.porneste("sunete") ? "porneste" : "lipseste");
+	sunet.volum(0.0f);
 }

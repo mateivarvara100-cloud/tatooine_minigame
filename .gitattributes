@@ -3,3 +3,8 @@
 *.h diff=cpp
 *.hpp diff=cpp
 *.cpp diff=cpp
+PGproject/miniaudio.h linguist-vendored
+PGproject/stb_* linguist-vendored
+PGproject/tiny_obj_loader.* linguist-vendored
+*.ogg binary
+*.obj linguist-generated

@@ -5,16 +5,13 @@ glm::mat4 vedereCadru(1.0f);
 
 const glm::vec4 ALB(0.93f, 0.95f, 0.98f, 1.0f), GRI(0.66f, 0.70f, 0.76f, 1.0f);
 const glm::vec4 PORTOCALIU(1.0f, 0.66f, 0.24f, 1.0f), NEGRU(0.02f, 0.03f, 0.05f, 1.0f);
+const glm::vec4 ROSU(1.0f, 0.26f, 0.20f, 1.0f), ALBASTRU(0.45f, 0.76f, 1.0f, 1.0f);
 const float METRI_PE_UNITATE = 0.3f;
 
 glm::vec4 cuAlfa(glm::vec4 c, float a) { c.a *= a; return c; }
 
-glm::vec3 ochiiJucatorului() { return jucPoz + glm::vec3(0.0f, ochiCurent, 0.0f); }
-
-glm::vec3 directiaPrivirii() {
-	float u = glm::radians(jucUnghi), p = glm::radians(jucPitch);
-	return glm::vec3(sinf(u) * cosf(p), sinf(p), cosf(u) * cosf(p));
-}
+const glm::vec3 BARMAN_CAP(barman.x, barman.y + 4.6f, barman.z);
+const glm::vec3 ECRANUL_PANOULUI = glm::vec3(matricePanou() * glm::vec4(0.0f, 3.7f, 0.9f, 1.0f));
 
 float unghiSpre(glm::vec3 punct, float razaMaxima) {
 	glm::vec3 d = punct - ochiiJucatorului();
@@ -22,28 +19,28 @@ float unghiSpre(glm::vec3 punct, float razaMaxima) {
 	if (l > razaMaxima || l < 0.01f) return -1.0f;
 	d /= l;
 	float unghi = glm::degrees(acosf(glm::clamp(glm::dot(d, directiaPrivirii()), -1.0f, 1.0f)));
-	float t;
-	if (unghi > 35.0f || lume.raza(ochiiJucatorului(), d, l - 0.5f, t)) return -1.0f;
+	if (unghi > 35.0f || !vedereLibera(ochiiJucatorului(), punct - d * 0.3f)) return -1.0f;
 	return unghi;
 }
 
 Tinta cautaTinta() {
 	Tinta t = { FARA_TINTA, -1, false };
-	if (!modJucator || peSpeeder || turOn) return t;
+	if (!modJucator || peSpeeder || turOn || !viata.inViata()) return t;
 	float unghi = 1e9f;
+	auto incearca = [&](TipTinta tip, glm::vec3 punct, float raza) {
+		const float u = unghiSpre(punct, raza);
+		if (u >= 0.0f && u < unghi) { unghi = u; t = { tip, -1, true }; }
+	};
 	if (modMisiune) {
-		float u = -1.0f;
-		TipTinta tip = FARA_TINTA;
-		if (misiune.etapa() == Etapa::Curier && cetateni[0].stare == LA_POARTA) {
-			tip = TINTA_CURIER; u = unghiSpre(cetateni[0].poz + glm::vec3(0.0f, 4.2f, 0.0f), 11.0f);
+		if (misiune.etapa() == Etapa::Curier && cetateni[0].stare == LA_POARTA)
+			incearca(TINTA_CURIER, cetateni[0].poz + glm::vec3(0.0f, 4.2f, 0.0f), 11.0f);
+		if (misiune.etapa() == Etapa::Releu) {
+			incearca(TINTA_RELEU, glm::vec3(matriceReleu() * glm::vec4(0.0f, 3.4f, 2.0f, 1.0f)), 8.0f);
+			if (!misiune.areCodul()) incearca(TINTA_BARMAN, BARMAN_CAP, 13.0f);
+			if (!misiune.reteaOprita()) incearca(TINTA_PANOU, ECRANUL_PANOULUI, 8.5f);
 		}
-		else if (misiune.etapa() == Etapa::Releu) {
-			tip = TINTA_RELEU; u = unghiSpre(glm::vec3(matriceReleu() * glm::vec4(0.0f, 3.4f, 2.0f, 1.0f)), 8.0f);
-		}
-		else if (misiune.etapa() == Etapa::Predare) {
-			tip = TINTA_OFITER; u = unghiSpre(OFITER_POZ + glm::vec3(0.0f, 4.6f, 0.0f), 11.0f);
-		}
-		if (u >= 0.0f) { t.tip = tip; t.inFata = true; unghi = u; }
+		if (misiune.etapa() == Etapa::Predare)
+			incearca(TINTA_OFITER, OFITER_POZ + glm::vec3(0.0f, 4.6f, 0.0f), 11.0f);
 	}
 	bool usaInFata = false;
 	int usa = usaApropiata(&usaInFata);
@@ -52,13 +49,14 @@ Tinta cautaTinta() {
 }
 
 void pornesteDialogul(const Dialog& d) {
+	if (esteAtacat()) { arataMesaj(T_S_SUB_ATAC); return; }
 	dialog = &d;
 	replica = 0;
 	litereAfisate = 0.0f;
 	focCerut = false;
 }
 
-void etapaNoua() { timpObiectiv = 0.0f; }
+void etapaNoua() { timpObiectiv = 0.0f; sunet.reda(Z_OBIECTIV); }
 
 void avanseazaDialogul() {
 	if (!dialog) return;
@@ -70,6 +68,7 @@ void avanseazaDialogul() {
 	dialog = nullptr;
 	if (!misiune.primeste(e)) return;
 	etapaNoua();
+	if (e == Eveniment::CodPrimit) { sunet.reda(Z_COD); arataMesaj(T_S_COD); }
 	if (e == Eveniment::CurierAscultat) { curierAsteapta = false; cetateni[0].timp = 0.8f; }
 	if (e == Eveniment::MemoriePredata) schimbaStarea(VICTORIE);
 }
@@ -79,7 +78,9 @@ void apasaE() {
 	switch (tinta.tip) {
 	case TINTA_CURIER: pornesteDialogul(dialogCurier); break;
 	case TINTA_OFITER: pornesteDialogul(dialogPredare); break;
-	case TINTA_RELEU:  eTinutLaReleu = true; break;
+	case TINTA_BARMAN: pornesteDialogul(dialogBarman); break;
+	case TINTA_RELEU:  if (misiune.releulELiber()) eTinutLa = TINTA_RELEU; break;
+	case TINTA_PANOU:  if (misiune.areCodul()) eTinutLa = TINTA_PANOU; break;
 	case TINTA_USA: {
 		bool& deschisa = tinta.usa < NR_USI_IMPERIALE ? usaDeschisa[tinta.usa] : usaSatDeschisa[tinta.usa - NR_USI_IMPERIALE];
 		deschisa = !deschisa;
@@ -97,12 +98,23 @@ void actualizeazaMisiune(float dt) {
 	misiune.actualizeaza(dt);
 	if (peSpeeder) misiune.folosesteSpeeder();
 
-	eTinutLaReleu = eTinutLaReleu && pressedKeys[GLFW_KEY_E] && tinta.tip == TINTA_RELEU;
-	progresReleu = eTinutLaReleu ? progresReleu + dt / SECUNDE_LA_RELEU : 0.0f;
+	if (!pressedKeys[GLFW_KEY_E] || tinta.tip != eTinutLa) eTinutLa = FARA_TINTA;
+	progresReleu = eTinutLa == TINTA_RELEU ? progresReleu + dt / SECUNDE_LA_RELEU : 0.0f;
+	progresPanou = eTinutLa == TINTA_PANOU ? progresPanou + dt / SECUNDE_LA_PANOU : 0.0f;
 	if (progresReleu >= 1.0f) {
-		eTinutLaReleu = false;
+		eTinutLa = FARA_TINTA;
 		progresReleu = 0.0f;
-		if (misiune.primeste(Eveniment::MemorieLuata)) etapaNoua();
+		if (misiune.primeste(Eveniment::MemorieLuata)) { etapaNoua(); sunet.reda(Z_MEMORIE); }
+	}
+	if (progresPanou >= 1.0f) {
+		eTinutLa = FARA_TINTA;
+		progresPanou = 0.0f;
+		if (misiune.primeste(Eveniment::ReteaOprita)) {
+			etapaNoua();
+			sunet.reda(Z_RETEA_OPRITA);
+			arataMesaj(T_S_RETEA);
+			for (Santinela& s : santinele) s.opreste();
+		}
 	}
 }
 
@@ -112,8 +124,8 @@ void incepeRunda(bool cuMisiune) {
 	dialog = nullptr;
 	replica = 0;
 	tinta = { FARA_TINTA, -1, false };
-	eTinutLaReleu = false;
-	progresReleu = 0.0f;
+	eTinutLa = FARA_TINTA;
+	progresReleu = progresPanou = 0.0f;
 	timpObiectiv = 0.0f;
 	timpJoc = 0.0;
 	timpDuel = 0.0f;
@@ -130,9 +142,7 @@ void incepeRunda(bool cuMisiune) {
 	peSpeeder = false;
 	speederViteza = rotireTaste = 0.0f;
 	for (int i = 0; i < NR_SPEEDERE; i++) { speedere[i] = SPEEDERE_START[i]; unghiSpeedere[i] = 90.0f; }
-	focuri.clear();
-	pauza = afisare = 0.0f;
-	focNou = focCerut = false;
+	sunet.tacere();
 
 	for (int i = 0; i < NR_USI_IMPERIALE; i++) { usaDeschidere[i] = 0.0f; usaDeschisa[i] = false; }
 	for (int i = 0; i < NR_USI_SAT; i++) { usaSatDeschidere[i] = 0.0f; usaSatDeschisa[i] = false; usaSatCeruta[i] = false; }
@@ -148,6 +158,7 @@ void incepeRunda(bool cuMisiune) {
 	initATST();
 	initAnimale();
 	if (cuMisiune) cetateni[0].distanta = std::max(0.0f, lungimeTraseu[cetateni[0].traseu] - 24.0f);
+	incepeLupta(cuMisiune);
 	stareVeche = stareaCurenta();
 }
 
@@ -155,11 +166,12 @@ int optiuneAleasa = 0;
 float timpEcran = 0.0f;
 
 std::vector<Text> optiuni() {
+	const Text sonor = sunetPornit ? T_M_SUNET_DA : T_M_SUNET_NU;
 	switch (stareJoc) {
-	case MENIU: return { T_M_MISIUNE, T_M_EXPLORARE, T_M_LIMBA, T_M_IESIRE };
+	case MENIU: return { T_M_MISIUNE, T_M_EXPLORARE, T_M_LIMBA, sonor, T_M_IESIRE };
 	case PAUZA:
-		if (modMisiune) return { T_M_CONTINUA, T_M_REIA, T_M_MENIU, T_M_IESIRE };
-		return { T_M_CONTINUA, T_M_MENIU, T_M_IESIRE };
+		if (modMisiune) return { T_M_CONTINUA, T_M_REIA, T_M_MENIU, sonor, T_M_IESIRE };
+		return { T_M_CONTINUA, T_M_MENIU, sonor, T_M_IESIRE };
 	case VICTORIE: case INFRANGERE: return { T_M_DIN_NOU, T_M_EXPLORARE, T_M_MENIU };
 	case IN_JOC: break;
 	}
@@ -167,7 +179,7 @@ std::vector<Text> optiuni() {
 }
 
 glm::vec4 zonaOptiunii(int i) {
-	float y = stareJoc == MENIU ? 500.0f : stareJoc == PAUZA ? 400.0f : 640.0f;
+	float y = stareJoc == MENIU ? 500.0f : stareJoc == PAUZA ? 400.0f : 726.0f;
 	return glm::vec4(120.0f, y + 66.0f * i, 520.0f, 58.0f);
 }
 
@@ -176,8 +188,11 @@ void schimbaStarea(StareJoc s) {
 	optiuneAleasa = 0;
 	timpEcran = 0.0f;
 	focCerut = false;
-	eTinutLaReleu = false;
+	eTinutLa = FARA_TINTA;
 	firstMouse = true;
+	if (s != IN_JOC) sunet.tacere();
+	if (s == VICTORIE) sunet.reda(Z_VICTORIE);
+	if (s == INFRANGERE) sunet.reda(Z_INFRANGERE);
 	if (!faraFereastra) glfwSetInputMode(glWindow, GLFW_CURSOR, s == IN_JOC ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
 	if (s == MENIU) { incepeRunda(false); modJucator = false; }
 }
@@ -185,12 +200,14 @@ void schimbaStarea(StareJoc s) {
 void alegeOptiunea() {
 	const std::vector<Text> o = optiuni();
 	if (optiuneAleasa < 0 || optiuneAleasa >= (int)o.size()) return;
+	sunet.reda(Z_MENIU);
 	switch (o[optiuneAleasa]) {
 	case T_M_CONTINUA:  schimbaStarea(IN_JOC); break;
 	case T_M_MISIUNE: case T_M_REIA: case T_M_DIN_NOU: incepeRunda(true); schimbaStarea(IN_JOC); break;
 	case T_M_EXPLORARE: incepeRunda(false); schimbaStarea(IN_JOC); break;
 	case T_M_MENIU:     schimbaStarea(MENIU); break;
 	case T_M_LIMBA:     limba = 1 - limba; break;
+	case T_M_SUNET_DA: case T_M_SUNET_NU: sunetPornit = !sunetPornit; break;
 	case T_M_IESIRE:    glfwSetWindowShouldClose(glWindow, GL_TRUE); break;
 	default: break;
 	}
@@ -198,6 +215,7 @@ void alegeOptiunea() {
 
 void tastaInMeniu(int tasta) {
 	const int nr = (int)optiuni().size();
+	if (nr == 0) return;
 	if (tasta == GLFW_KEY_DOWN || tasta == GLFW_KEY_S) optiuneAleasa = (optiuneAleasa + 1) % nr;
 	else if (tasta == GLFW_KEY_UP || tasta == GLFW_KEY_W) optiuneAleasa = (optiuneAleasa + nr - 1) % nr;
 	else if (tasta == GLFW_KEY_ENTER || tasta == GLFW_KEY_KP_ENTER) alegeOptiunea();
@@ -221,7 +239,7 @@ int optiuneaDeSubMouse() {
 
 void mouseInMeniu() {
 	int i = optiuneaDeSubMouse();
-	if (i >= 0) optiuneAleasa = i;
+	if (i >= 0 && i != optiuneAleasa) { optiuneAleasa = i; sunet.reda(Z_MENIU, 0.5f); }
 }
 
 void clickInMeniu() {
@@ -298,18 +316,24 @@ void deseneazaMeniul() {
 		const Rand randuri[] = {
 			{ T_R_TIMP, scrieTimp(misiune.timp()) },
 			{ T_R_DRUM, tx(misiune.cuSpeeder() ? T_R_CU_SPEEDER : T_R_PE_JOS) },
+			{ T_R_DROIZI, std::to_string(misiune.doborate()) },
 			{ T_R_FOCURI, std::to_string(misiune.focuri()) },
+			{ T_R_PRECIZIE, misiune.focuri() ? std::to_string(misiune.precizie()) + "%" : "-" },
 		};
-		for (int i = 0; i < 3; i++) {
-			hud.text(120.0f, 376.0f + 52.0f * i, 34.0f, tx(randuri[i].ce), GRI);
-			hud.text(420.0f, 376.0f + 52.0f * i, 36.0f, randuri[i].cat, ALB, Hud::STANGA, Hud::GROS);
+		for (int i = 0; i < 5; i++) {
+			hud.text(120.0f, 366.0f + 48.0f * i, 34.0f, tx(randuri[i].ce), GRI);
+			hud.text(440.0f, 366.0f + 48.0f * i, 36.0f, randuri[i].cat, ALB, Hud::STANGA, Hud::GROS);
 		}
-		if (stareJoc == VICTORIE && misiune.focuri() == 0) {
-			const float l = hud.latimeText(28.0f, tx(T_R_FARA_FOCURI), Hud::GROS, 2.0f);
-			hud.dreptunghi(120.0f, 536.0f, l + 36.0f, 46.0f, PORTOCALIU);
-			hud.dreptunghi(122.0f, 538.0f, l + 32.0f, 42.0f, NEGRU);
-			hud.text(138.0f, 569.0f, 28.0f, tx(T_R_FARA_FOCURI), PORTOCALIU, Hud::STANGA, Hud::GROS, 2.0f);
-		}
+		float x = 120.0f;
+		auto insigna = [&](Text t) {
+			const float l = hud.latimeText(28.0f, tx(t), Hud::GROS, 2.0f);
+			hud.dreptunghi(x, 606.0f, l + 36.0f, 46.0f, PORTOCALIU);
+			hud.dreptunghi(x + 2.0f, 608.0f, l + 32.0f, 42.0f, NEGRU);
+			hud.text(x + 18.0f, 639.0f, 28.0f, tx(t), PORTOCALIU, Hud::STANGA, Hud::GROS, 2.0f);
+			x += l + 56.0f;
+		};
+		if (stareJoc == VICTORIE && !misiune.alarma()) insigna(T_R_FARA_ALARMA);
+		if (stareJoc == VICTORIE && misiune.focuri() == 0) insigna(T_R_FARA_FOCURI);
 	}
 	deseneazaOptiunile();
 }
@@ -323,15 +347,26 @@ void deseneazaTasta(float x, float y, const char* tasta, const char* text) {
 	hud.text(x + lt + 16.0f, y + 31.0f, 32.0f, text, ALB);
 }
 
+void deseneazaIndicatia(float x, float y, const char* text) {
+	const float l = hud.latimeText(32.0f, text) + 48.0f;
+	hud.dreptunghi(x - l * 0.5f, y, l, 44.0f, cuAlfa(NEGRU, 0.62f));
+	hud.text(x, y + 32.0f, 32.0f, text, PORTOCALIU, Hud::CENTRU);
+}
+
+void deseneazaProgresul(float cat) {
+	if (cat <= 0.0f) return;
+	const glm::vec2 c(hud.latime() * 0.5f, hud.inaltime() * 0.5f);
+	hud.arc(c, 46.0f, 8.0f, 1.0f, cuAlfa(NEGRU, 0.55f));
+	hud.arc(c, 46.0f, 8.0f, cat, PORTOCALIU);
+}
+
 glm::vec3 loculObiectivului() {
 	if (misiune.etapa() == Etapa::Curier) return cetateni[0].poz + glm::vec3(0.0f, 7.4f, 0.0f);
 	if (misiune.etapa() == Etapa::Releu) return RELEU_POZ + glm::vec3(0.0f, 12.0f, 0.0f);
 	return OFITER_POZ + glm::vec3(0.0f, 7.6f, 0.0f);
 }
 
-void deseneazaMarcajul() {
-	if (tinta.tip != FARA_TINTA && tinta.tip != TINTA_USA) return;
-	const glm::vec3 loc = loculObiectivului();
+void deseneazaMarcajul(glm::vec3 loc, glm::vec4 culoare) {
 	const float distanta = glm::length(glm::vec2(loc.x - jucPoz.x, loc.z - jucPoz.z));
 	const glm::vec2 centru(hud.latime() * 0.5f, hud.inaltime() * 0.5f);
 	const glm::vec2 limita = centru - glm::vec2(90.0f, 110.0f);
@@ -346,31 +381,149 @@ void deseneazaMarcajul() {
 	const glm::vec2 p = centru + d;
 	const float r = 11.0f + 5.0f * std::max(0.0f, 1.0f - timpObiectiv);
 	hud.patrulater(p + glm::vec2(0, -r - 4), p + glm::vec2(r + 4, 0), p + glm::vec2(0, r + 4), p + glm::vec2(-r - 4, 0), cuAlfa(NEGRU, 0.55f));
-	hud.patrulater(p + glm::vec2(0, -r), p + glm::vec2(r, 0), p + glm::vec2(0, r), p + glm::vec2(-r, 0), PORTOCALIU);
+	hud.patrulater(p + glm::vec2(0, -r), p + glm::vec2(r, 0), p + glm::vec2(0, r), p + glm::vec2(-r, 0), culoare);
 	if (afara) {
 		glm::vec2 s = glm::normalize(d), n(-s.y, s.x);
-		hud.patrulater(p + s * 40.0f, p + s * 22.0f + n * 13.0f, p + s * 26.0f, p + s * 22.0f - n * 13.0f, PORTOCALIU);
+		hud.patrulater(p + s * 40.0f, p + s * 22.0f + n * 13.0f, p + s * 26.0f, p + s * 22.0f - n * 13.0f, culoare);
 	}
 	char t[24];
 	snprintf(t, sizeof(t), "%d m", (int)roundf(distanta * METRI_PE_UNITATE));
 	hud.text(p.x, p.y + 44.0f, 28.0f, t, ALB, Hud::CENTRU, Hud::GROS);
 }
 
+void deseneazaMarcajele() {
+	if (tinta.tip != FARA_TINTA && tinta.tip != TINTA_USA) return;
+	deseneazaMarcajul(loculObiectivului(), PORTOCALIU);
+	if (misiune.etapa() != Etapa::Releu || misiune.releulELiber()) return;
+	deseneazaMarcajul(misiune.areCodul() ? PANOU_POZ + glm::vec3(0.0f, 8.5f, 0.0f) : BARMAN_CAP + glm::vec3(0.0f, 3.2f, 0.0f), ALBASTRU);
+}
+
+void deseneazaDroizii() {
+	const glm::vec2 centru(hud.latime() * 0.5f, hud.inaltime() * 0.5f);
+	for (size_t i = 0; i < santinele.size() && i < droidVazut.size(); i++) {
+		const Santinela& s = santinele[i];
+		const float a = droidVazut[i];
+		if (!s.activa() || a <= 0.0f) continue;
+		const glm::vec4 c = projection * vedereCadru * glm::vec4(pozitieSantinela((int)i, parteaCadrului()) + glm::vec3(0.0f, 2.3f, 0.0f), 1.0f);
+		if (c.w <= 0.5f) continue;
+		const glm::vec2 p = centru + glm::vec2(c.x, -c.y) / c.w * centru + glm::vec2(0.0f, -10.0f);
+		const bool dusman = s.ataca() || s.stare() == StareSantinela::Coboara;
+		const glm::vec4 culoare = cuAlfa(dusman ? ROSU : s.stare() == StareSantinela::Cauta ? PORTOCALIU : ALBASTRU, a);
+		const float r = dusman ? 11.0f : 8.0f;
+		hud.patrulater(p + glm::vec2(-r - 4, -r - 3), p + glm::vec2(r + 4, -r - 3), p + glm::vec2(0, 5), p + glm::vec2(0, 5), cuAlfa(NEGRU, 0.55f * a));
+		hud.patrulater(p + glm::vec2(-r, -r), p + glm::vec2(r, -r), p, p, culoare);
+		if (s.viata() >= Santinela::VIATA) continue;
+		const float l = 54.0f, x = p.x - l * 0.5f, y = p.y - r - 18.0f;
+		hud.dreptunghi(x - 2.0f, y - 2.0f, l + 4.0f, 11.0f, cuAlfa(NEGRU, 0.6f * a));
+		hud.dreptunghi(x, y, l * s.viata() / Santinela::VIATA, 7.0f, culoare);
+	}
+}
+
 void deseneazaObiectivul() {
-	const Text t = misiune.etapa() == Etapa::Curier ? T_O_CURIER : misiune.etapa() == Etapa::Releu ? T_O_RELEU : T_O_PREDARE;
+	const bool lupta = misiune.etapa() == Etapa::Releu && !misiune.releulELiber();
+	const Text t = misiune.etapa() == Etapa::Curier ? T_O_CURIER : lupta ? T_O_DROIZI : misiune.etapa() == Etapa::Releu ? T_O_RELEU : T_O_PREDARE;
+	const Text optional = misiune.areCodul() ? T_O_PANOU : T_O_BARMAN;
 	const float nou = 1.0f - glm::smoothstep(2.5f, 3.5f, timpObiectiv);
-	const float l = hud.latimeText(34.0f, tx(t)) + 90.0f;
-	hud.degrade(48.0f, 44.0f, l, 92.0f, cuAlfa(NEGRU, 0.62f), cuAlfa(NEGRU, 0.0f));
+	const float l = std::max(hud.latimeText(34.0f, tx(t)), lupta ? hud.latimeText(28.0f, tx(optional)) + 30.0f : 0.0f) + 90.0f, h = lupta ? 176.0f : 92.0f;
+	hud.degrade(48.0f, 44.0f, l, h, cuAlfa(NEGRU, 0.62f), cuAlfa(NEGRU, 0.0f));
 	hud.degrade(48.0f, 44.0f, l, 92.0f, cuAlfa(PORTOCALIU, 0.45f * nou), cuAlfa(PORTOCALIU, 0.0f));
-	hud.dreptunghi(48.0f, 44.0f, 5.0f, 92.0f, PORTOCALIU);
+	hud.dreptunghi(48.0f, 44.0f, 5.0f, h, PORTOCALIU);
 	hud.text(72.0f, 78.0f, 24.0f, tx(nou > 0.5f ? T_OBIECTIV_NOU : T_OBIECTIV), PORTOCALIU, Hud::STANGA, Hud::GROS, 3.0f);
 	hud.text(72.0f, 118.0f, 34.0f, tx(t), ALB);
+	if (lupta) {
+		const glm::vec2 p(82.0f, 145.0f);
+		hud.patrulater(p + glm::vec2(0, -9), p + glm::vec2(9, 0), p + glm::vec2(0, 9), p + glm::vec2(-9, 0), ALBASTRU);
+		hud.text(102.0f, 154.0f, 28.0f, tx(optional), ALBASTRU);
+		float x = hud.text(72.0f, 198.0f, 28.0f, tx(T_V_DROIZI), GRI, Hud::STANGA, Hud::GROS, 2.0f) + 14.0f;
+		for (int i = 0; i < Misiune::SANTINELE; i++, x += 30.0f) {
+			const bool jos = i < misiune.doborate();
+			hud.dreptunghi(x, 178.0f, 22.0f, 22.0f, jos ? PORTOCALIU : cuAlfa(ALB, 0.25f));
+			if (!jos) hud.dreptunghi(x + 2.0f, 180.0f, 18.0f, 18.0f, NEGRU);
+		}
+	}
 	hud.text(hud.latime() - 56.0f, 86.0f, 34.0f, scrieTimp(misiune.timp()), GRI, Hud::DREAPTA, Hud::GROS);
+}
+
+void deseneazaBara(float x, float y, float l, Text nume, const std::string& valoare, float plin, glm::vec4 culoare) {
+	hud.dreptunghi(x - 16.0f, y - 40.0f, l + 32.0f, 70.0f, cuAlfa(NEGRU, 0.50f));
+	hud.text(x, y - 10.0f, 24.0f, tx(nume), GRI, Hud::STANGA, Hud::GROS, 2.0f);
+	hud.text(x + l, y - 10.0f, 30.0f, valoare, culoare, Hud::DREAPTA, Hud::GROS);
+	const int bucati = 20;
+	const float pas = l / bucati;
+	for (int i = 0; i < bucati; i++) {
+		const float f = glm::clamp(plin * bucati - i, 0.0f, 1.0f);
+		hud.dreptunghi(x + pas * i, y, pas - 3.0f, 16.0f, cuAlfa(ALB, 0.14f));
+		if (f > 0.0f) hud.dreptunghi(x + pas * i, y, (pas - 3.0f) * f, 16.0f, culoare);
+	}
+}
+
+void deseneazaStarea() {
+	const float y = hud.inaltime() - 78.0f, palpaie = 0.65f + 0.35f * sinf(timpEcran * 14.0f);
+	const float hp = viata.puncte();
+	deseneazaBara(64.0f, y, 320.0f, T_V_VIATA, std::to_string((int)ceilf(hp)), hp / Viata::PLINA, hp > 60.0f ? ALB : hp > 30.0f ? PORTOCALIU : cuAlfa(ROSU, palpaie));
+	if (peSpeeder) return;
+	const bool blocata = arma.blocata();
+	const float cald = arma.caldura();
+	deseneazaBara(hud.latime() - 384.0f, y, 320.0f, blocata ? T_V_SUPRAINCALZIT : T_V_BLASTER, "", cald, blocata ? cuAlfa(ROSU, palpaie) : cald > 0.7f ? PORTOCALIU : ALB);
+}
+
+float unghiPeEcran(glm::vec3 loc) {
+	const float spre = glm::degrees(atan2f(loc.x - jucPoz.x, loc.z - jucPoz.z));
+	return glm::radians(jucUnghi - spre);
+}
+
+void deseneazaArc(float mijloc, float deschidere, float raza, float grosime, glm::vec4 culoare) {
+	const glm::vec2 c(hud.latime() * 0.5f, hud.inaltime() * 0.5f);
+	const int bucati = 14;
+	for (int i = 0; i < bucati; i++) {
+		const float u0 = mijloc - deschidere + 2.0f * deschidere * i / bucati, u1 = mijloc - deschidere + 2.0f * deschidere * (i + 1) / bucati;
+		const float g0 = grosime * sinf(PI_F * i / bucati), g1 = grosime * sinf(PI_F * (i + 1) / bucati);
+		const glm::vec2 d0(sinf(u0), -cosf(u0)), d1(sinf(u1), -cosf(u1));
+		hud.patrulater(c + d0 * raza, c + d1 * raza, c + d1 * (raza + g1), c + d0 * (raza + g0), culoare);
+	}
+}
+
+void deseneazaPericolul() {
+	const float w = hud.latime(), h = hud.inaltime();
+	const float ranit = glm::clamp((45.0f - viata.puncte()) / 45.0f, 0.0f, 1.0f) * 0.35f;
+	float lovit = 0.0f;
+	for (const Ranire& r : raniri) lovit = std::max(lovit, 0.45f * (1.0f - r.varsta / 0.5f));
+	const float rosu = std::max(ranit, lovit), lat = 0.16f * w;
+	if (rosu > 0.0f) {
+		hud.degrade(0, 0, lat, h, cuAlfa(ROSU, rosu), cuAlfa(ROSU, 0.0f));
+		hud.degrade(w - lat, 0, lat, h, cuAlfa(ROSU, 0.0f), cuAlfa(ROSU, rosu));
+	}
+	for (const Ranire& r : raniri) deseneazaArc(unghiPeEcran(r.deUnde), 0.42f, 190.0f, 22.0f, cuAlfa(ROSU, 1.0f - r.varsta / 1.4f));
+	for (const Santinela& s : santinele) {
+		if (!s.activa() || s.atentie() < 0.06f || glm::distance(s.poz(), jucPoz) > 110.0f) continue;
+		const float u = unghiPeEcran(s.poz());
+		if (s.ataca()) { deseneazaArc(u, 0.10f, 150.0f, 14.0f, ROSU); continue; }
+		deseneazaArc(u, 0.17f, 146.0f, 16.0f, cuAlfa(NEGRU, 0.5f));
+		deseneazaArc(u, 0.17f * s.atentie(), 148.0f, 13.0f, s.atentie() > 0.4f ? PORTOCALIU : ALB);
+	}
+	float apel = 0.0f;
+	for (const Santinela& s : santinele) if (s.transmite()) apel = std::max(apel, s.apel());
+	if (apel > 0.0f) {
+		const float x = w * 0.5f, l = 420.0f;
+		hud.dreptunghi(x - l * 0.5f - 16.0f, 196.0f, l + 32.0f, 72.0f, cuAlfa(NEGRU, 0.6f));
+		hud.text(x, 228.0f, 28.0f, tx(T_V_APEL), ROSU, Hud::CENTRU, Hud::GROS, 2.0f);
+		hud.dreptunghi(x - l * 0.5f, 244.0f, l, 10.0f, cuAlfa(ALB, 0.2f));
+		hud.dreptunghi(x - l * 0.5f, 244.0f, l * apel, 10.0f, ROSU);
+	}
+}
+
+void deseneazaMesajul() {
+	if (varstaMesaj >= SECUNDE_MESAJ) return;
+	const float a = std::min(glm::smoothstep(0.0f, 0.2f, varstaMesaj), 1.0f - glm::smoothstep(SECUNDE_MESAJ - 0.6f, SECUNDE_MESAJ, varstaMesaj));
+	const float x = hud.latime() * 0.5f, l = hud.latimeText(36.0f, tx(mesaj), Hud::GROS) + 80.0f;
+	hud.degrade(x - l * 0.5f, 290.0f, l * 0.5f, 60.0f, cuAlfa(NEGRU, 0.0f), cuAlfa(NEGRU, 0.7f * a));
+	hud.degrade(x, 290.0f, l * 0.5f, 60.0f, cuAlfa(NEGRU, 0.7f * a), cuAlfa(NEGRU, 0.0f));
+	hud.text(x, 332.0f, 36.0f, tx(mesaj), cuAlfa(ALB, a), Hud::CENTRU, Hud::GROS);
 }
 
 void deseneazaTintaArmei() {
 	const glm::vec2 c(hud.latime() * 0.5f, hud.inaltime() * 0.5f);
-	const float d = 9.0f + 9.0f * glm::clamp(pauza / 0.18f, 0.0f, 1.0f);
+	const float d = 9.0f + 9.0f * glm::clamp(arma.pauza() / Arma::PAUZA, 0.0f, 1.0f);
 	for (int trecere = 0; trecere < 2; trecere++) {
 		const float g = trecere == 0 ? 5.0f : 2.5f, m = trecere == 0 ? 1.5f : 0.0f;
 		const glm::vec4 cul = trecere == 0 ? cuAlfa(NEGRU, 0.45f) : cuAlfa(ALB, 0.9f);
@@ -379,6 +532,10 @@ void deseneazaTintaArmei() {
 		hud.linie(c + glm::vec2(0, d - m), c + glm::vec2(0, d + 10 + m), g, cul);
 		hud.linie(c - glm::vec2(0, d - m), c - glm::vec2(0, d + 10 + m), g, cul);
 	}
+	if (marcajLovitura <= 0.0f) return;
+	const float m = marcajLovitura / 0.28f, r0 = 16.0f + 10.0f * (1.0f - m), r1 = r0 + (marcajDoborat ? 20.0f : 12.0f);
+	for (const glm::vec2& s : { glm::vec2(1, 1), glm::vec2(1, -1), glm::vec2(-1, 1), glm::vec2(-1, -1) })
+		hud.linie(c + s * r0 * 0.71f, c + s * r1 * 0.71f, marcajDoborat ? 5.0f : 3.5f, cuAlfa(marcajDoborat ? ROSU : ALB, m));
 }
 
 void deseneazaDialogul() {
@@ -402,7 +559,18 @@ void deseneazaDialogul() {
 
 void deseneazaHudJoc() {
 	if (dialog) { deseneazaDialogul(); return; }
-	if (modMisiune) { deseneazaMarcajul(); deseneazaObiectivul(); }
+	if (!viata.inViata()) {
+		hud.dreptunghi(0, 0, hud.latime(), hud.inaltime(), cuAlfa(glm::vec4(0.25f, 0.0f, 0.0f, 1.0f), 0.55f * glm::smoothstep(0.0f, SECUNDE_MOARTE, timpMoarte)));
+		return;
+	}
+	if (modMisiune) {
+		deseneazaPericolul();
+		deseneazaDroizii();
+		deseneazaMarcajele();
+		deseneazaObiectivul();
+		deseneazaStarea();
+		deseneazaMesajul();
+	}
 	if (!modJucator) return;
 
 	const float x = hud.latime() * 0.5f, y = 660.0f;
@@ -415,12 +583,16 @@ void deseneazaHudJoc() {
 	switch (tinta.tip) {
 	case TINTA_CURIER: deseneazaTasta(x, y, "E", tx(T_A_CURIER)); return;
 	case TINTA_OFITER: deseneazaTasta(x, y, "E", tx(T_A_OFITER)); return;
+	case TINTA_BARMAN: deseneazaTasta(x, y, "E", tx(T_A_BARMAN)); return;
+	case TINTA_PANOU:
+		if (!misiune.areCodul()) { deseneazaIndicatia(x, y, tx(T_A_PANOU_COD)); return; }
+		deseneazaTasta(x, y, "E", tx(T_A_PANOU));
+		deseneazaProgresul(progresPanou);
+		return;
 	case TINTA_RELEU:
+		if (!misiune.releulELiber()) { deseneazaIndicatia(x, y, tx(T_A_RELEU_BLOCAT)); return; }
 		deseneazaTasta(x, y, "E", tx(T_A_RELEU));
-		if (progresReleu > 0.0f) {
-			hud.arc(glm::vec2(x, 540.0f), 46.0f, 8.0f, 1.0f, cuAlfa(NEGRU, 0.55f));
-			hud.arc(glm::vec2(x, 540.0f), 46.0f, 8.0f, progresReleu, PORTOCALIU);
-		}
+		deseneazaProgresul(progresReleu);
 		return;
 	case TINTA_USA:
 		if (!tinta.inFata) break;

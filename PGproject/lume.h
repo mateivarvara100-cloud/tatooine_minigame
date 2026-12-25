@@ -112,7 +112,7 @@ struct Lume {
 		return a + ab * (vb * den) + ac * (vc * den);
 	}
 
-	bool raza(glm::vec3 o, glm::vec3 d, float departe, float& t) const {
+	bool raza(glm::vec3 o, glm::vec3 d, float departe, float& t, int* care = nullptr) const {
 		t = departe;
 		if (nx == 0) return false;
 		bool lovit = false;
@@ -128,7 +128,7 @@ struct Lume {
 				for (int j = start[k]; j < start[k + 1]; j++) {
 					const int i = lista[j];
 					const float dist = razaTriunghi(o, d, tri[3 * i], tri[3 * i + 1], tri[3 * i + 2]);
-					if (dist >= 0.0f && dist < t) { t = dist; lovit = true; }
+					if (dist >= 0.0f && dist < t) { t = dist; lovit = true; if (care) *care = i; }
 				}
 			}
 			if (urmX < urmZ) { intrare = urmX; urmX += pasX; cx += sensX; }
