@@ -8,6 +8,7 @@ public:
 	static constexpr int SANTINELE = 3;
 
 	void incepe();
+	void reiaDin(const Misiune& salvata);
 	bool primeste(Eveniment e);
 	void actualizeaza(float dt);
 
@@ -30,11 +31,12 @@ public:
 	int nimerite() const { return nimerite_; }
 	int doborate() const { return doborate_; }
 	int precizie() const { return focuri_ ? (100 * nimerite_ + focuri_ / 2) / focuri_ : 0; }
+	int reluari() const { return reluari_; }
 	bool cuSpeeder() const { return cuSpeeder_; }
 
 private:
 	Etapa etapa_ = Etapa::Curier;
 	double timp_ = 0.0;
-	int focuri_ = 0, nimerite_ = 0, doborate_ = 0;
+	int focuri_ = 0, nimerite_ = 0, doborate_ = 0, reluari_ = 0;
 	bool cuSpeeder_ = false, cod_ = false, retea_ = false, alarma_ = false;
 };

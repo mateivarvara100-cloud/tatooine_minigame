@@ -1,5 +1,7 @@
 #pragma once
 
+#include <fstream>
+
 Hud hud;
 glm::mat4 vedereCadru(1.0f);
 
@@ -48,12 +50,70 @@ Tinta cautaTinta() {
 	return t;
 }
 
+const char* const FISIER_REZULTATE = "rezultate.txt";
+double celMaiBunTimp = 0.0;
+bool recordNou = false;
+
+void citesteRezultatele() {
+	std::ifstream f(FISIER_REZULTATE);
+	if (!(f >> celMaiBunTimp) || celMaiBunTimp < 0.0) celMaiBunTimp = 0.0;
+}
+
+void noteazaTimpul() {
+	recordNou = celMaiBunTimp > 0.0 && misiune.timp() < celMaiBunTimp;
+	if (celMaiBunTimp > 0.0 && !recordNou) return;
+	celMaiBunTimp = misiune.timp();
+	if (!faraFereastra) std::ofstream(FISIER_REZULTATE) << celMaiBunTimp << "\n";
+}
+
 void pornesteDialogul(const Dialog& d) {
 	if (esteAtacat()) { arataMesaj(T_S_SUB_ATAC); return; }
 	dialog = &d;
 	replica = 0;
 	litereAfisate = 0.0f;
 	focCerut = false;
+}
+
+struct PunctSalvat {
+	bool exista = false;
+	Misiune misiune;
+	glm::vec3 jucPoz = glm::vec3(0.0f), speedere[NR_SPEEDERE] = {};
+	float jucUnghi = 0.0f, jucPitch = 0.0f, unghiSpeedere[NR_SPEEDERE] = {};
+	std::vector<Santinela> santinele;
+};
+PunctSalvat punct;
+float varstaSalvare = 1e9f;
+
+void salveazaPunctul() {
+	if (!modMisiune || !viata.inViata() || misiune.terminata()) return;
+	punct.exista = true;
+	punct.misiune = misiune;
+	punct.jucPoz = jucPoz;
+	punct.jucUnghi = jucUnghi;
+	punct.jucPitch = jucPitch;
+	punct.santinele = santinele;
+	for (int i = 0; i < NR_SPEEDERE; i++) { punct.speedere[i] = speedere[i]; punct.unghiSpeedere[i] = unghiSpeedere[i]; }
+	varstaSalvare = 0.0f;
+}
+
+void reiaPunctul() {
+	misiune.reiaDin(punct.misiune);
+	dialog = nullptr;
+	eTinutLa = FARA_TINTA;
+	progresReleu = progresPanou = timpObiectiv = 0.0f;
+	jucPoz = punct.jucPoz;
+	jucPoz.y = lume.inaltimeSol(jucPoz.x, jucPoz.z, jucPoz.y + 1.6f, jucPoz.y);
+	jucUnghi = punct.jucUnghi;
+	jucPitch = punct.jucPitch;
+	jucMers = jucVy = 0.0f;
+	lanternaOn = peSpeeder = false;
+	speederViteza = rotireTaste = 0.0f;
+	for (int i = 0; i < NR_SPEEDERE; i++) { speedere[i] = punct.speedere[i]; unghiSpeedere[i] = punct.unghiSpeedere[i]; }
+	sunet.tacere();
+	furtuna.incepe();
+	incepeLupta(false);
+	santinele = punct.santinele;
+	stareVeche = stareaCurenta();
 }
 
 void etapaNoua() { timpObiectiv = 0.0f; sunet.reda(Z_OBIECTIV); }
@@ -70,7 +130,8 @@ void avanseazaDialogul() {
 	etapaNoua();
 	if (e == Eveniment::CodPrimit) { sunet.reda(Z_COD); arataMesaj(T_S_COD); }
 	if (e == Eveniment::CurierAscultat) { curierAsteapta = false; cetateni[0].timp = 0.8f; }
-	if (e == Eveniment::MemoriePredata) schimbaStarea(VICTORIE);
+	if (e == Eveniment::MemoriePredata) { noteazaTimpul(); schimbaStarea(VICTORIE); }
+	else salveazaPunctul();
 }
 
 void apasaE() {
@@ -92,6 +153,7 @@ void apasaE() {
 
 void actualizeazaMisiune(float dt) {
 	timpObiectiv += dt;
+	varstaSalvare += dt;
 	if (dialog) litereAfisate += 55.0f * dt;
 	tinta = cautaTinta();
 	if (!modMisiune) return;
@@ -104,7 +166,12 @@ void actualizeazaMisiune(float dt) {
 	if (progresReleu >= 1.0f) {
 		eTinutLa = FARA_TINTA;
 		progresReleu = 0.0f;
-		if (misiune.primeste(Eveniment::MemorieLuata)) { etapaNoua(); sunet.reda(Z_MEMORIE); }
+		if (misiune.primeste(Eveniment::MemorieLuata)) {
+			etapaNoua();
+			sunet.reda(Z_MEMORIE);
+			arataMesaj(T_S_FURTUNA);
+			salveazaPunctul();
+		}
 	}
 	if (progresPanou >= 1.0f) {
 		eTinutLa = FARA_TINTA;
@@ -114,6 +181,7 @@ void actualizeazaMisiune(float dt) {
 			sunet.reda(Z_RETEA_OPRITA);
 			arataMesaj(T_S_RETEA);
 			for (Santinela& s : santinele) s.opreste();
+			salveazaPunctul();
 		}
 	}
 }
@@ -127,6 +195,10 @@ void incepeRunda(bool cuMisiune) {
 	eTinutLa = FARA_TINTA;
 	progresReleu = progresPanou = 0.0f;
 	timpObiectiv = 0.0f;
+	punct = PunctSalvat();
+	varstaSalvare = 1e9f;
+	recordNou = furtunaOn = false;
+	furtuna.incepe();
 	timpJoc = 0.0;
 	timpDuel = 0.0f;
 
@@ -147,7 +219,7 @@ void incepeRunda(bool cuMisiune) {
 	for (int i = 0; i < NR_USI_IMPERIALE; i++) { usaDeschidere[i] = 0.0f; usaDeschisa[i] = false; }
 	for (int i = 0; i < NR_USI_SAT; i++) { usaSatDeschidere[i] = 0.0f; usaSatDeschisa[i] = false; usaSatCeruta[i] = false; }
 	if (cuMisiune) {
-		iluminareOn = umbreOn = sabiiOn = true;
+		iluminareOn = umbreOn = sabiiOn = stralucireOn = true;
 		ceataOn = flatOn = false;
 		modPoligon = GL_FILL;
 	}
@@ -172,7 +244,10 @@ std::vector<Text> optiuni() {
 	case PAUZA:
 		if (modMisiune) return { T_M_CONTINUA, T_M_REIA, T_M_MENIU, sonor, T_M_IESIRE };
 		return { T_M_CONTINUA, T_M_MENIU, sonor, T_M_IESIRE };
-	case VICTORIE: case INFRANGERE: return { T_M_DIN_NOU, T_M_EXPLORARE, T_M_MENIU };
+	case INFRANGERE:
+		if (punct.exista) return { T_M_PUNCT, T_M_REIA, T_M_EXPLORARE, T_M_MENIU };
+		return { T_M_REIA, T_M_EXPLORARE, T_M_MENIU };
+	case VICTORIE: return { T_M_DIN_NOU, T_M_EXPLORARE, T_M_MENIU };
 	case IN_JOC: break;
 	}
 	return {};
@@ -204,6 +279,7 @@ void alegeOptiunea() {
 	switch (o[optiuneAleasa]) {
 	case T_M_CONTINUA:  schimbaStarea(IN_JOC); break;
 	case T_M_MISIUNE: case T_M_REIA: case T_M_DIN_NOU: incepeRunda(true); schimbaStarea(IN_JOC); break;
+	case T_M_PUNCT:     reiaPunctul(); schimbaStarea(IN_JOC); break;
 	case T_M_EXPLORARE: incepeRunda(false); schimbaStarea(IN_JOC); break;
 	case T_M_MENIU:     schimbaStarea(MENIU); break;
 	case T_M_LIMBA:     limba = 1 - limba; break;
@@ -274,9 +350,9 @@ void deseneazaComenzile(float x, float y) {
 	struct Rand { const char* tasta; Text ce; };
 	const Rand randuri[] = {
 		{ "W A S D", T_C_MERS }, { "Shift", T_C_ALERGARE }, { tx(T_TASTA_SPATIU), T_C_SALT }, { tx(T_TASTA_CLICK), T_C_FOC },
-		{ "E", T_C_FOLOSESTE }, { "B", T_C_SPEEDER }, { "T", T_C_LANTERNA }, { "Esc", T_C_PAUZA }, { "F11", T_C_ECRAN }, { "Q, C", T_C_CAMERA },
+		{ "E", T_C_FOLOSESTE }, { "B", T_C_SPEEDER }, { "T", T_C_LANTERNA }, { "Esc", T_C_PAUZA }, { "F11", T_C_ECRAN }, { "Q, C", T_C_CAMERA }, { "F, G, H", T_C_EFECTE },
 	};
-	const int nr = (stareJoc == PAUZA && modMisiune) ? 9 : 10;
+	const int nr = (stareJoc == PAUZA && modMisiune) ? 9 : 11;
 	hud.dreptunghi(x - 32.0f, y - 50.0f, 534.0f, 104.0f + 38.0f * nr, cuAlfa(NEGRU, 0.82f));
 	hud.text(x, y, 26.0f, tx(T_COMENZI), PORTOCALIU, Hud::STANGA, Hud::GROS, 3.0f);
 	hud.dreptunghi(x, y + 14.0f, 470.0f, 2.0f, cuAlfa(ALB, 0.25f));
@@ -319,21 +395,25 @@ void deseneazaMeniul() {
 			{ T_R_DROIZI, std::to_string(misiune.doborate()) },
 			{ T_R_FOCURI, std::to_string(misiune.focuri()) },
 			{ T_R_PRECIZIE, misiune.focuri() ? std::to_string(misiune.precizie()) + "%" : "-" },
+			{ T_R_RELUARI, std::to_string(misiune.reluari()) },
 		};
-		for (int i = 0; i < 5; i++) {
+		if (stareJoc == VICTORIE && celMaiBunTimp > 0.0 && !recordNou)
+			hud.text(560.0f, 366.0f, 30.0f, std::string(tx(T_R_CEL_MAI_BUN)) + " " + scrieTimp(celMaiBunTimp), GRI);
+		for (int i = 0; i < 6; i++) {
 			hud.text(120.0f, 366.0f + 48.0f * i, 34.0f, tx(randuri[i].ce), GRI);
 			hud.text(440.0f, 366.0f + 48.0f * i, 36.0f, randuri[i].cat, ALB, Hud::STANGA, Hud::GROS);
 		}
 		float x = 120.0f;
 		auto insigna = [&](Text t) {
 			const float l = hud.latimeText(28.0f, tx(t), Hud::GROS, 2.0f);
-			hud.dreptunghi(x, 606.0f, l + 36.0f, 46.0f, PORTOCALIU);
-			hud.dreptunghi(x + 2.0f, 608.0f, l + 32.0f, 42.0f, NEGRU);
-			hud.text(x + 18.0f, 639.0f, 28.0f, tx(t), PORTOCALIU, Hud::STANGA, Hud::GROS, 2.0f);
+			hud.dreptunghi(x, 640.0f, l + 36.0f, 46.0f, PORTOCALIU);
+			hud.dreptunghi(x + 2.0f, 642.0f, l + 32.0f, 42.0f, NEGRU);
+			hud.text(x + 18.0f, 673.0f, 28.0f, tx(t), PORTOCALIU, Hud::STANGA, Hud::GROS, 2.0f);
 			x += l + 56.0f;
 		};
 		if (stareJoc == VICTORIE && !misiune.alarma()) insigna(T_R_FARA_ALARMA);
 		if (stareJoc == VICTORIE && misiune.focuri() == 0) insigna(T_R_FARA_FOCURI);
+		if (recordNou) insigna(T_R_RECORD);
 	}
 	deseneazaOptiunile();
 }
@@ -442,6 +522,8 @@ void deseneazaObiectivul() {
 		}
 	}
 	hud.text(hud.latime() - 56.0f, 86.0f, 34.0f, scrieTimp(misiune.timp()), GRI, Hud::DREAPTA, Hud::GROS);
+	const float salvat = std::min(varstaSalvare * 5.0f, 1.0f) * (1.0f - glm::smoothstep(2.4f, 3.2f, varstaSalvare));
+	if (salvat > 0.0f) hud.text(hud.latime() - 56.0f, 124.0f, 28.0f, tx(T_V_SALVAT), cuAlfa(PORTOCALIU, salvat), Hud::DREAPTA, Hud::GROS, 2.0f);
 }
 
 void deseneazaBara(float x, float y, float l, Text nume, const std::string& valoare, float plin, glm::vec4 culoare) {

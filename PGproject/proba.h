@@ -310,7 +310,11 @@ void probaFuris() {
 	verifica("furis: fara alarma, fara rani", []() { return !misiune.alarma() && viata.puncte() == Viata::PLINA && misiune.focuri() == 0; });
 	iaMemoria(r);
 	poza("memorie_luata");
-	for (int i = NR_DRUM_PROBA - 1; i >= 0; i--) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y);
+	for (int i = NR_DRUM_PROBA - 1; i >= 0; i--) {
+		mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y);
+		if (i % 3 == 0) poza("furtuna" + std::to_string(i));
+	}
+	verifica("furis: furtuna e in toi", []() { return furtuna.tarie() == 1.0f; });
 	verifica("furis: niciun vanator cu reteaua oprita", []() { return santinele.size() == 3 && valVanatori == 0; });
 	preda(r);
 	verifica("furis: rezultat curat", []() { return misiune.focuri() == 0 && !misiune.alarma() && misiune.doborate() == 0; });
@@ -351,7 +355,7 @@ void probaLupta() {
 		static int poze = 0;
 		static float ultimaPoza = -10.0f;
 		const int i = droidulApropiat(70.0f, true);
-		if (valVanatori == 1 && i >= 0) {
+		if ((valVanatori == 1 || viata.puncte() < 75.0f) && i >= 0) {
 			trageIn(i);
 			if (timpPasProba - ultimaPoza > 0.9f && poze < 6) { ultimaPoza = timpPasProba; pozaCeruta = "vanatori" + std::to_string(++poze); }
 			return false;
@@ -398,6 +402,17 @@ void probaCodDupaAlarma() {
 	iaCodul(r);
 	oprestePanoul(r);
 	verifica(r + ": codul merge si dupa alarma", []() { return misiune.alarma() && misiune.releulELiber() && misiune.doborate() == 0; });
+	iaMemoria(r);
+	adaugaPas(r + ": cad in furtuna", []() {
+		if (stareJoc == INFRANGERE) return true;
+		if (furtuna.tarie() > 0.5f && viata.inViata()) ranesteJucatorul(1000.0f, jucPoz + glm::vec3(5.0f, 0.0f, 0.0f));
+		return false;
+	}, 20.0f);
+	tasta("Enter: reia de la ultimul punct", GLFW_KEY_ENTER);
+	verifica(r + ": punctul tine memoria releului", []() {
+		return stareJoc == IN_JOC && misiune.areMemoria() && misiune.reteaOprita() && misiune.alarma() && misiune.reluari() == 1 && viata.inViata() &&
+			furtuna.tarie() < 0.01f && santineleActive() == 0 && glm::distance(jucPoz, RELEU_POZ) < 12.0f;
+	});
 	tasta("Esc: pauza", GLFW_KEY_ESCAPE);
 	tasta("Jos", GLFW_KEY_DOWN);
 	tasta("Enter: reia misiunea", GLFW_KEY_ENTER);
@@ -407,10 +422,10 @@ void probaInfrangere() {
 	const std::string r = "infrangere";
 	rundaIncepe(r);
 	for (int i = 0; i < 4; i++) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y);
-	for (int cod : { GLFW_KEY_Q, GLFW_KEY_C, GLFW_KEY_TAB, GLFW_KEY_2, GLFW_KEY_F, GLFW_KEY_I })
+	for (int cod : { GLFW_KEY_Q, GLFW_KEY_C, GLFW_KEY_TAB, GLFW_KEY_2, GLFW_KEY_F, GLFW_KEY_G, GLFW_KEY_H, GLFW_KEY_I })
 		tasta("tasta de explorare in misiune", cod);
 	verifica("tastele de explorare nu fac nimic in misiune", []() {
-		return modJucator && !turOn && iluminareOn && !ceataOn && modPoligon == GL_FILL && misiune.etapa() == Etapa::Releu;
+		return modJucator && !turOn && iluminareOn && !ceataOn && !furtunaOn && stralucireOn && modPoligon == GL_FILL && misiune.etapa() == Etapa::Releu;
 	});
 	tasta("Esc: pauza", GLFW_KEY_ESCAPE);
 	static double timpInainte;
@@ -445,7 +460,14 @@ void probaInfrangere() {
 	verifica("infrangere: misiunea e pierduta", []() { return misiune.etapa() == Etapa::Esuata && !misiune.primeste(Eveniment::MemoriePredata); });
 	adaugaPas("infrangere: ecranul", []() { return timpEcran > 0.6f; });
 	poza("rezultat_infrangere");
-	tasta("Enter: joaca din nou", GLFW_KEY_ENTER);
+	tasta("Enter: reia de la ultimul punct", GLFW_KEY_ENTER);
+	verifica("punct: misiunea continua de la curier", []() {
+		return stareJoc == IN_JOC && modMisiune && misiune.etapa() == Etapa::Releu && misiune.reluari() == 1 && misiune.focuri() == 0 && !misiune.alarma() &&
+			viata.puncte() == Viata::PLINA && santineleActive() == 3 && glm::distance(glm::vec2(jucPoz.x, jucPoz.z), glm::vec2(360.0f, -331.0f)) < 4.0f;
+	});
+	tasta("Esc: pauza", GLFW_KEY_ESCAPE);
+	tasta("Jos", GLFW_KEY_DOWN);
+	tasta("Enter: reia misiunea", GLFW_KEY_ENTER);
 }
 
 void probaSpeeder() {
@@ -457,6 +479,7 @@ void probaSpeeder() {
 	verifica("jucatorul e pe speeder", []() { return peSpeeder; });
 	mergi(352.0f, -331.0f, false, 6.0f);
 	for (int i = 0; i < 6; i++) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y, false, 9.0f);
+	adaugaPas("praful speederului", []() { pressedKeys[GLFW_KEY_W] = pressedKeys[GLFW_KEY_LEFT_SHIFT] = true; return timpPasProba > 0.5f; });
 	poza("speeder");
 	adaugaPas("speederul se opreste", []() { return fabsf(speederViteza) < 1.0f; }, 10.0f);
 	tasta("B: coboara", GLFW_KEY_B);
@@ -486,6 +509,12 @@ void scrieProba() {
 	verifica("explorarea nu are misiune", []() { return stareJoc == IN_JOC && !modMisiune && santinele.empty(); });
 	adaugaPas("explorare", []() { return timpEcran > 1.0f; });
 	poza("explorare");
+	tasta("G: furtuna in explorare", GLFW_KEY_G);
+	adaugaPas("furtuna creste", []() { return furtuna.tarie() > 0.6f; }, 20.0f);
+	tasta("H: fara stralucire", GLFW_KEY_H);
+	verifica("furtuna si stralucirea se schimba din taste", []() { return furtunaOn && !stralucireOn; });
+	tasta("H: cu stralucire", GLFW_KEY_H);
+	poza("explorare_furtuna");
 	tasta("Esc: pauza", GLFW_KEY_ESCAPE);
 	tasta("Jos", GLFW_KEY_DOWN);
 	tasta("Enter: meniul principal", GLFW_KEY_ENTER);

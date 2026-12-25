@@ -189,7 +189,7 @@ bool jucAlearga = false;
 const float JUC_SCALA = 0.33f;
 const float JUC_RAZA = 1.3f;
 const float JUC_OCHI = 5.4f;
-const float JUC_VITEZA = 10.0f, JUC_VITEZA_SHIFT = 55.0f;
+const float JUC_VITEZA = 10.0f, JUC_VITEZA_MISIUNE = 24.0f, JUC_VITEZA_EXPLORARE = 55.0f;
 glm::vec3 camJucPoz(0.0f), camJucDir(0.0f, 0.0f, -1.0f);
 
 const int NR_SPEEDERE = 2;
@@ -249,7 +249,7 @@ StareMiscare amestecaStari(const StareMiscare& a, const StareMiscare& b, float f
 
 std::string capturaFisier;
 float capturaSecunde = 1.0f;
-bool capturaCamera = false;
+bool capturaCamera = false, furtunaDeLaInceput = false;
 bool faraFereastra = false;
 
 #include "joc.h"
@@ -396,6 +396,8 @@ void keyboardCallback(GLFWwindow* window, int key, int scancode, int action, int
 	}
 	if (key == GLFW_KEY_U) umbreOn = !umbreOn;
 	if (key == GLFW_KEY_F) ceataOn = !ceataOn;
+	if (key == GLFW_KEY_G) furtunaOn = !furtunaOn;
+	if (key == GLFW_KEY_H) stralucireOn = !stralucireOn;
 	if (key == GLFW_KEY_I) iluminareOn = !iluminareOn;
 	if (key == GLFW_KEY_R) { dsPozitie = glm::vec3(0.0f); dsUnghi = 0.0f; dsScala = 1.0f; }
 
@@ -576,6 +578,8 @@ void adaugaCutie(gps::Model3D& obiect, const glm::mat4& m) {
 			lume.tri.push_back(c[f[i][j]]);
 }
 
+glm::vec3 culoareaCetii() { return glm::mix(glm::vec3(0.20f, 0.19f, 0.20f), CULOARE_FURTUNA, furtuna.tarie()); }
+
 void calculeazaPlane(const glm::mat4& matrice) {
 	glm::mat4 rand = glm::transpose(matrice);
 	for (int i = 0; i < 3; i++) {
@@ -611,10 +615,15 @@ void deseneaza(gps::Model3D& obiect, const glm::mat4& m, bool doarCutie = false)
 	obiect.Draw(*shaderCurent, pasUmbraActiv);
 }
 
-void deseneazaLuminos(gps::Model3D& obiect, const glm::mat4& m) {
+void setFloat(const char* nume, float v) { glUniform1f(glGetUniformLocation(shaderCurent->shaderProgram, nume), v); }
+void setVec3(const char* nume, glm::vec3 v) { glUniform3fv(glGetUniformLocation(shaderCurent->shaderProgram, nume), 1, glm::value_ptr(v)); }
+
+void deseneazaLuminos(gps::Model3D& obiect, const glm::mat4& m, float tarie = 1.0f) {
 	setInt("fixLumina", 1);
+	setFloat("stralucire", tarie);
 	deseneaza(obiect, m);
 	setInt("fixLumina", 0);
+	setFloat("stralucire", 1.0f);
 }
 
 void adaugaCilindruPersonaj(gps::Model3D& obiect, const glm::mat4& m) {
@@ -1017,7 +1026,7 @@ void deseneazaDuel(bool normal, glm::mat4& lamaVader, glm::mat4& lamaStarkiller)
 			lama = glm::translate(glm::mat4(1), centru + directie*(vader ? .57f : .8f));
 			lama *= aliniaza(glm::vec3(0,1,0), directie);
 			lama = glm::scale(lama, glm::vec3(2, 2*(1-oprire), 2));
-			deseneazaLuminos(saberCore, lama);
+			deseneazaLuminos(saberCore, lama, 2.5f);
 		}
 	}
 }
@@ -1030,9 +1039,9 @@ void deseneazaObiecteMisiune(bool normal) {
 	deseneaza(releuAntena, glm::rotate(m, 0.35f * (float)timpJoc, glm::vec3(0.0f, 1.0f, 0.0f)));
 	if (!modMisiune || misiune.etapa() == Etapa::Curier || misiune.etapa() == Etapa::Releu)
 		deseneaza(releuMemorie, m * glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.407f, 0.914f) * (0.35f * progresReleu)));
-	if (normal) deseneazaLuminos(releulEActiv() ? releuRosu : releuAlbastru, m);
+	if (normal) deseneazaLuminos(releulEActiv() ? releuRosu : releuAlbastru, m, 2.6f);
 	deseneaza(panouRetea, matricePanou());
-	if (normal) deseneazaLuminos(panoulEActiv() ? panouRosu : panouAlbastru, matricePanou());
+	if (normal) deseneazaLuminos(panoulEActiv() ? panouRosu : panouAlbastru, matricePanou(), 1.3f);
 }
 
 void deseneazaScena(bool pasUmbra)
@@ -1109,7 +1118,7 @@ void deseneazaScena(bool pasUmbra)
 	if (normal) {
 		for (int i = 0; i < 8; i++) {
 			const LuminaPunct& l = luminiCantina[i];
-			deseneazaLuminos(lampaTavan, glm::translate(glm::mat4(1.0f), glm::vec3(l.x, l.y + 0.65f, l.z)));
+			deseneazaLuminos(lampaTavan, glm::translate(glm::mat4(1.0f), glm::vec3(l.x, l.y + 0.65f, l.z)), 1.5f);
 		}
 		for (int i = 0; i < NR_LAMPI_TAVAN; i++) {
 			const LampaTavan& l = lampiTavan[i];
@@ -1208,6 +1217,7 @@ void deseneazaScena(bool pasUmbra)
 
 	if (normal && sabiiOn && timpDuel < 5.32f) {
 		setInt("fixLumina", 1);
+		setVec3("culoareCeata", glm::vec3(0.0f));
 		glEnable(GL_BLEND);
 		glBlendFunc(GL_ONE, GL_ONE);
 		glDepthMask(GL_FALSE);
@@ -1216,6 +1226,7 @@ void deseneazaScena(bool pasUmbra)
 		glDepthMask(GL_TRUE);
 		glDisable(GL_BLEND);
 		setInt("fixLumina", 0);
+		setVec3("culoareCeata", culoareaCetii());
 	}
 }
 
@@ -1539,7 +1550,9 @@ void actualizeazaJucator(float dt) {
 	bool merge = glm::length(dir) > 0.01f;
 	glm::vec3 inainte = jucPoz;
 	if (merge) {
-		dir = glm::normalize(dir) * (jucAlearga ? JUC_VITEZA_SHIFT : JUC_VITEZA) * dt;
+		dir = glm::normalize(dir) * (jucAlearga ? (modMisiune ? JUC_VITEZA_MISIUNE : JUC_VITEZA_EXPLORARE) : JUC_VITEZA);
+		if (!subAcoperis) dir *= furtuna.incetinire(glm::normalize(dir));
+		dir *= dt;
 		int pasi = (int)ceilf(glm::length(dir) / 0.4f);
 		for (int k = 0; k < pasi; k++) {
 			glm::vec3 vechi = jucPoz;
@@ -1676,10 +1689,11 @@ void renderScene()
 		randeazaUmbre(centru, 1);
 	}
 
-	glm::vec3 culoareCeata(0.20f, 0.19f, 0.20f);
+	const float vreme = furtuna.tarie();
+	const glm::vec3 culoareCeata = culoareaCetii(), drumVant = furtuna.drum() - furtuna.viteza() * intarziereCadru;
+	postprocesare.incepe(retina_width, retina_height);
 	if (ceataOn) glClearColor(culoareCeata.r, culoareCeata.g, culoareCeata.b, 1.0f);
 	else glClearColor(0.02f, 0.03f, 0.06f, 1.0f);
-	glViewport(0, 0, retina_width, retina_height);
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	myCustomShader.useShaderProgram();
 	GLuint p = myCustomShader.shaderProgram;
@@ -1688,13 +1702,16 @@ void renderScene()
 	glUniformMatrix4fv(glGetUniformLocation(p, "lightSpace1"), 1, GL_FALSE, glm::value_ptr(lightSpace[1]));
 	glUniform3fv(glGetUniformLocation(p, "pozCamera"), 1, glm::value_ptr(camJucPoz));
 	glUniform3fv(glGetUniformLocation(p, "dirLuna"), 1, glm::value_ptr(dirLuna));
-	glUniform3fv(glGetUniformLocation(p, "culoareLuna"), 1, glm::value_ptr(culoareLuna));
-	glUniform3fv(glGetUniformLocation(p, "ambient"), 1, glm::value_ptr(luminaAmbient));
+	glUniform3fv(glGetUniformLocation(p, "culoareLuna"), 1, glm::value_ptr(culoareLuna * (1.0f - 0.62f * vreme)));
+	glUniform3fv(glGetUniformLocation(p, "ambient"), 1, glm::value_ptr(glm::mix(luminaAmbient, glm::vec3(0.50f, 0.44f, 0.36f), vreme)));
 	setInt("iluminare", iluminareOn);
 	setInt("umbre", umbreOn);
 	setInt("ceata", ceataOn);
 	glUniform1f(glGetUniformLocation(p, "densitateCeata"), 0.003f);
 	glUniform3fv(glGetUniformLocation(p, "culoareCeata"), 1, glm::value_ptr(culoareCeata));
+	glUniform1f(glGetUniformLocation(p, "furtuna"), furtuna.densitate() * (1.0f - 0.7f * vantInauntru));
+	glUniform3fv(glGetUniformLocation(p, "drumVant"), 1, glm::value_ptr(drumVant));
+	glUniform1f(glGetUniformLocation(p, "stralucire"), 1.0f);
 	setInt("lanterna", lanternaOn);
 	glm::vec3 directiePrivire = -glm::vec3(glm::inverse(view)[2]);
 	glUniform3fv(glGetUniformLocation(p, "lanternaDir"), 1, glm::value_ptr(directiePrivire));
@@ -1715,7 +1732,11 @@ void renderScene()
 
 	shaderCurent = &myCustomShader;
 	calculeazaPlane(projection * view);
-	if (!ceataOn) {
+	if (!ceataOn || vreme > 0.0f) {
+		skyboxShader.useShaderProgram();
+		glUniform1f(glGetUniformLocation(skyboxShader.shaderProgram, "acoperit"), ceataOn ? 1.6f : vreme);
+		glUniform3fv(glGetUniformLocation(skyboxShader.shaderProgram, "culoareCeata"), 1, glm::value_ptr(culoareCeata));
+		glUniform3fv(glGetUniformLocation(skyboxShader.shaderProgram, "drumVant"), 1, glm::value_ptr(drumVant));
 		mySkyBox.Draw(skyboxShader, view, projection);
 		myCustomShader.useShaderProgram();
 	}
@@ -1726,6 +1747,7 @@ void renderScene()
 	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 	deseneazaEfectele(view);
 	deseneazaBlaster(view);
+	postprocesare.incheie(stralucireOn);
 }
 
 void deseneazaCadru(float f)
@@ -1746,6 +1768,7 @@ void deseneazaCadru(float f)
 
 void cleanup() {
 	sunet.opreste();
+	postprocesare.sterge();
 	glDeleteFramebuffers(3, umbraFBO);
 	glDeleteTextures(3, umbraTex);
 
@@ -1760,6 +1783,7 @@ void incarca(gps::Model3D& obiect, std::string nume) {
 #include "proba.h"
 
 bool citesteArgumente(int argc, const char* argv[]) {
+	if (argc > 2 && std::string(argv[argc - 1]) == "furtuna") { furtunaDeLaInceput = true; argc--; }
 	if (argc < 2) return true;
 	if (std::string(argv[1]) == "--proba" && argc <= 4) {
 		faraFereastra = probaPornita = true;
@@ -1769,7 +1793,7 @@ bool citesteArgumente(int argc, const char* argv[]) {
 	}
 	bool pozitie = argc == 9;
 	if (std::string(argv[1]) != "--captura" || (argc != 3 && argc != 4 && !pozitie)) {
-		fprintf(stderr, "Folosire: PGproject [--captura poza.png [secunde] [x y z rotire inclinare]] [--proba [folder] [cadre pe secunda]]\n");
+		fprintf(stderr, "Folosire: PGproject [--captura poza.png [secunde] [x y z rotire inclinare] [furtuna]] [--proba [folder] [cadre pe secunda]]\n");
 		return false;
 	}
 	faraFereastra = true;
@@ -1819,7 +1843,7 @@ int main(int argc, const char* argv[]) {
 	myCustomShader.useShaderProgram();
 	initUmbre();
 	for (int i = 0; i < NR_OASE; i++) oaseNeutre[i] = glm::mat4(1.0f);
-	if (!hud.incarca("objects/font_hud/Rajdhani-SemiBold.ttf", "objects/font_hud/Rajdhani-Bold.ttf") || !efecte.incarca()) { cleanup(); return 1; }
+	if (!hud.incarca("objects/font_hud/Rajdhani-SemiBold.ttf", "objects/font_hud/Rajdhani-Bold.ttf") || !efecte.incarca() || !nisip.incarca() || !postprocesare.incarca()) { cleanup(); return 1; }
 
 	projection = glm::perspective(glm::radians(55.0f), (float)retina_width / (float)retina_height, 0.5f, 6000.0f);
 
@@ -1932,10 +1956,12 @@ int main(int argc, const char* argv[]) {
 	construiesteLumea();
 	if (!faraFereastra && !sunet.porneste("sunete")) fprintf(stderr, "Jocul porneste fara sunet\n");
 	if (probaPornita) incepeInregistrarea();
+	if (!faraFereastra) citesteRezultatele();
 	if (capturaFisier.empty()) schimbaStarea(MENIU);
 	else {
 		incepeRunda(false);
 		modJucator = !capturaCamera;
+		if (furtunaDeLaInceput) { furtunaOn = true; furtuna.incepe(1.0f); }
 		schimbaStarea(IN_JOC);
 	}
 

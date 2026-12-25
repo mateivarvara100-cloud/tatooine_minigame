@@ -77,7 +77,7 @@ void Santinela::priveste(float dt, const Imprejurimi& lume) {
 		const bool atenta = stare_ == StareSantinela::Ataca || stare_ == StareSantinela::Cauta;
 		const float unghi = std::fabs(diferenta(grade(plan(spre)), unghi_));
 		const float limita = stare_ == StareSantinela::Ataca ? 110.0f : stare_ == StareSantinela::Cauta ? 55.0f : SEMIUNGHI;
-		vede_ = lume.jucatorInViata && departe < VEDERE * (atenta ? 1.3f : 1.0f) && (unghi < limita || departe < 8.0f) &&
+		vede_ = lume.jucatorInViata && departe < VEDERE * (atenta ? 1.3f : 1.0f) * (vanator_ ? 0.5f + 0.5f * lume.vedere : lume.vedere) && (unghi < limita || departe < 8.0f) &&
 			(lume.seVede(poz_, piept(lume.jucator)) || lume.seVede(poz_, cap(lume.jucator)));
 	}
 	if (vede_) {
@@ -227,7 +227,7 @@ void Santinela::ataca(float dt, const Imprejurimi& lume, std::vector<EvenimentSa
 	tinta += lume.vitezaJucator * (glm::length(tinta - origine) / VITEZA_FOC * aleator(0.4f, 1.0f));
 	glm::vec3 d = glm::normalize(tinta - origine);
 	const glm::vec3 dreapta = glm::normalize(glm::cross(d, glm::vec3(0.0f, 1.0f, 0.0f))), sus = glm::cross(dreapta, d);
-	const float abatere = 0.036f * std::sqrt(aleator(0.0f, 1.0f)), rotire = aleator(0.0f, 6.2832f);
+	const float abatere = 0.036f * (1.0f + 0.7f * lume.vant) * std::sqrt(aleator(0.0f, 1.0f)), rotire = aleator(0.0f, 6.2832f);
 	d = glm::normalize(d + dreapta * (abatere * std::cos(rotire)) + sus * (abatere * std::sin(rotire)));
 	e.push_back({ Semnal::Trage, numar_, origine, d });
 	if (--focuriRafala_ > 0) pauzaFoc_ = 0.2f;

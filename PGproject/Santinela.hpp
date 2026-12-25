@@ -21,6 +21,7 @@ struct Imprejurimi {
 	glm::vec3 jucator = glm::vec3(0.0f), vitezaJucator = glm::vec3(0.0f);
 	bool jucatorInViata = true;
 	bool alarmaData = false;
+	float vedere = 1.0f, vant = 0.0f;
 };
 
 class Santinela {

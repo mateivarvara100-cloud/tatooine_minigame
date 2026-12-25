@@ -154,7 +154,9 @@ bool marcajDoborat = false;
 int valVanatori = 0;
 float garziLupta = 0.0f, pauzaGarzi[4] = {};
 glm::vec3 tintaGarzilor(0.0f), jucPozTrecuta(0.0f);
-float pauzaZgomotSpeeder = 0.0f, pauzaFumEpave = 0.0f;
+float pauzaZgomotSpeeder = 0.0f, pauzaFumEpave = 0.0f, pauzaPraf = 0.0f;
+float vantInauntru = 0.0f, pauzaVant = 0.0f;
+bool subAcoperis = false;
 
 Text mesaj = T_S_ALARMA;
 float varstaMesaj = 1e9f;
@@ -213,6 +215,7 @@ void santinelaCazuta(int cine, bool deJucator) {
 	if (misiune.etapa() == Etapa::Releu && !misiune.reteaOprita() && misiune.doborate() == Misiune::SANTINELE) {
 		arataMesaj(T_S_RELEU_LIBER);
 		timpObiectiv = 0.0f;
+		salveazaPunctul();
 	}
 	for (int i = 0; deJucator && i < (int)santinele.size(); i++)
 		if (i != cine) santinele[i].aude(jucPoz, ZGOMOT_FOC);
@@ -266,7 +269,7 @@ void trageJucatorul() {
 	else l.t = drum;
 
 	trasoare.push_back({ origine, directie, 0.0f, l });
-	efecte.fulger(origine + directie * 0.3f, 0.7f, ROSU_LASER, 0.05f);
+	efecte.fulger(origine + directie * 0.3f, 0.38f, ROSU_LASER * 0.55f, 0.05f);
 	luminaScurta(origine, glm::vec3(1.3f, 0.35f, 0.18f), 9.0f, 0.07f);
 	sunet.reda(Z_FOC, 1.0f, laIntamplare(0.96f, 1.05f));
 	zguduire = std::max(zguduire, 0.12f);
@@ -356,6 +359,8 @@ void actualizeazaSantinelele(float dt) {
 	in.vitezaJucator = (jucPoz - jucPozTrecuta) / dt;
 	in.jucatorInViata = viata.inViata() && !misiune.terminata();
 	in.alarmaData = misiune.alarma();
+	in.vedere = furtuna.vedereaDroizilor();
+	in.vant = furtuna.suflu();
 	for (Santinela& s : santinele) s.actualizeaza(dt, in, evenimente);
 	for (const EvenimentSantinela& e : evenimente) evenimentSantinela(e);
 
@@ -453,14 +458,48 @@ void actualizeazaDroiziiVazuti(float dt) {
 	droidVazut.resize(santinele.size(), 0.0f);
 	droidLaVedere.resize(santinele.size(), 0);
 	const glm::vec3 ochi = ochiiJucatorului();
+	const float departe = std::min(150.0f, furtuna.bataieVedere());
 	for (size_t i = 0; i < santinele.size(); i++) {
 		const glm::vec3 loc = santinele[i].poz();
-		if (i % RANDURI == rand) droidLaVedere[i] = santinele[i].activa() && glm::distance(loc, ochi) < 150.0f && vedereLibera(ochi, loc);
+		if (i % RANDURI == rand) droidLaVedere[i] = santinele[i].activa() && glm::distance(loc, ochi) < departe && vedereLibera(ochi, loc);
 		droidVazut[i] = glm::clamp(droidVazut[i] + (droidLaVedere[i] ? 6.0f : -2.5f) * dt, 0.0f, 1.0f);
 	}
 }
 
+void ridicaPraful(float dt) {
+	static bool inAer = false;
+	const bool sare = jucVy != 0.0f;
+	if (inAer && !sare && !peSpeeder && !subAcoperis)
+		for (int i = 0; i < 6; i++) {
+			const float u = 1.0472f * i;
+			efecte.praf(jucPoz + glm::vec3(sinf(u), 0.2f, cosf(u)) * 0.7f, glm::vec3(sinf(u) * 2.6f, 0.7f, cosf(u) * 2.6f), 0.5f, 0.9f, 0.22f);
+		}
+	inAer = sare;
+	if ((pauzaPraf -= dt) > 0.0f) return;
+	pauzaPraf = 0.035f;
+	if (peSpeeder && fabsf(speederViteza) > 14.0f) {
+		const float u = glm::radians(unghiSpeedere[speederAles]), iute = glm::clamp(fabsf(speederViteza) / SPEEDER_TURBO, 0.0f, 1.0f);
+		const glm::vec3 fata(sinf(u), 0.0f, cosf(u)), lat(fata.z, 0.0f, -fata.x);
+		const float parte = laIntamplare(-1.2f, 1.2f);
+		efecte.praf(speedere[speederAles] - fata * 5.5f + lat * parte - glm::vec3(0.0f, 0.7f, 0.0f), fata * speederViteza * 0.25f + lat * parte * 3.5f + glm::vec3(0.0f, laIntamplare(1.5f, 4.0f), 0.0f), 0.9f + 0.9f * iute, 0.9f + 0.7f * iute, 0.16f + 0.18f * iute);
+	}
+	for (const Santinela& s : santinele) {
+		if (s.stare() != StareSantinela::Coboara) continue;
+		const float sol = hartaPietei.sol(glm::vec2(s.poz().x, s.poz().z)), sus = s.poz().y - sol;
+		if (sus > 26.0f) continue;
+		const float u = laIntamplare(0.0f, 6.2832f);
+		efecte.praf(glm::vec3(s.poz().x + sinf(u), sol + 0.4f, s.poz().z + cosf(u)), glm::vec3(sinf(u) * 13.0f, 1.2f, cosf(u) * 13.0f), 1.2f, 1.1f, 0.32f);
+	}
+}
+
+void actualizeazaFurtuna(float dt) {
+	const bool activa = !modMisiune ? furtunaOn : misiune.areMemoria() || (misiune.terminata() && furtuna.tarie() > 0.0f);
+	furtuna.actualizeaza(dt, activa);
+}
+
 void actualizeazaLupta(float dt) {
+	actualizeazaFurtuna(dt);
+	ridicaPraful(dt);
 	if (viata.inViata()) viata.actualizeaza(dt);
 	efecte.actualizeaza(dt);
 	varstaMesaj += dt;
@@ -498,7 +537,7 @@ void incepeLupta(bool cuMisiune) {
 	droidVazut.clear();
 	droidLaVedere.clear();
 	afisare = ridicata = coborata = marcajLovitura = zguduire = timpMoarte = garziLupta = 0.0f;
-	pauzaZgomotSpeeder = pauzaFumEpave = 0.0f;
+	pauzaZgomotSpeeder = pauzaFumEpave = pauzaPraf = 0.0f;
 	for (float& p : pauzaGarzi) p = 0.0f;
 	focCerut = false;
 	valVanatori = 0;
@@ -594,6 +633,7 @@ void deseneazaEfectele(const glm::mat4& vedere) {
 		efecte.laser(varf - p.directie * std::min(4.0f, Santinela::VITEZA_FOC * p.varsta), varf, 0.085f, culoare);
 		efecte.lumina(varf - p.directie, 0.9f, culoare, 0.45f);
 	}
-	efecte.deseneaza(vedere, projection, camJucPoz, intarziereCadru);
+	efecte.deseneaza(vedere, projection, camJucPoz, intarziereCadru, furtuna.densitate());
+	nisip.deseneaza(vedere, projection, camJucPoz, furtuna.drum() - furtuna.viteza() * intarziereCadru, furtuna.viteza(), CULOARE_FURTUNA, furtuna.tarie() * (1.0f - vantInauntru), (float)timpJoc);
 	myCustomShader.useShaderProgram();
 }

@@ -39,12 +39,41 @@ uniform mat4 usaInv;
 uniform int ceata;
 uniform float densitateCeata;
 uniform vec3 culoareCeata;
+uniform float furtuna;
+uniform vec3 drumVant;
+uniform float stralucire;
 
 uniform int esteGeam;
 uniform int flatShading;
 
+float zgomot(vec2 p)
+{
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1, 0), vec2(127.1, 311.7)),
+        dot(i + vec2(0, 1), vec2(127.1, 311.7)), dot(i + vec2(1, 1), vec2(127.1, 311.7)))) * 43758.5453);
+    return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
+}
+
+vec3 aplicaFurtuna(vec3 culoare)
+{
+    vec3 raza = fPos - pozCamera;
+    float d = length(raza);
+    float dens = 0.0;
+    for (int i = 0; i < 4; i++) {
+        vec3 p = pozCamera + raza * ((float(i) + 0.5) / 4.0);
+        vec2 q = (p.xz - drumVant.xz * 0.6) * 0.035;
+        dens += (0.35 + 1.3 * zgomot(q + p.y * 0.02)) * max(exp(-max(p.y, 0.0) / 60.0), 0.12);
+    }
+    float f = exp(-pow(d * furtuna * dens * 0.25, 1.6));
+    vec3 dir = raza / max(d, 0.0001);
+    float val = 0.88 + 0.24 * zgomot(dir.xz * 5.0 + dir.y * 3.0 - drumVant.xz * 0.012);
+    return mix(culoareCeata * val, culoare, f);
+}
+
 vec3 aplicaCeata(vec3 culoare)
 {
+    if (furtuna > 0.0) return aplicaFurtuna(culoare);
     if (ceata == 0) return culoare;
     float d = length(pozCamera - fPos);
     float f = exp(-pow(d * densitateCeata, 2.0));
@@ -93,7 +122,7 @@ void main() {
     }
     vec4 tex = texture(diffuseTexture, passTexture);
     if (iluminare == 0 || fixLumina == 1) {
-        fragmentColour = vec4(aplicaCeata(tex.rgb), tex.a);
+        fragmentColour = vec4(aplicaCeata(tex.rgb * stralucire), tex.a);
         return;
     }
     vec3 N = normalize(fNormal);

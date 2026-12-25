@@ -61,6 +61,11 @@ void Efecte::fum(glm::vec3 poz, glm::vec3 viteza, float marime, float durata, fl
 	adauga({ FUM, poz, viteza, glm::vec4(g * 1.15f, g, g * 0.85f, tarie), marime, marime * 3.2f, 0.0f, durata, -1.2f, 1.2f });
 }
 
+void Efecte::praf(glm::vec3 poz, glm::vec3 viteza, float marime, float durata, float tarie) {
+	const float g = aleator(0.85f, 1.1f);
+	adauga({ FUM, poz, viteza, glm::vec4(0.66f * g, 0.53f * g, 0.38f * g, tarie), marime, marime * 3.0f, 0.0f, durata, -0.4f, 1.6f });
+}
+
 void Efecte::urma(glm::vec3 poz, glm::vec3 normala, float marime) {
 	if (urme_.size() >= 96) urme_.erase(urme_.begin());
 	urme_.push_back({ poz, normala, marime, 0.0f, aleator(0.0f, 6.28f) });
@@ -95,7 +100,7 @@ void Efecte::colturi(glm::vec3 c, glm::vec3 x, glm::vec3 y, glm::vec4 culoare, F
 	for (const Varf& v : { a, b, d, a, d, e }) varfuri_.push_back(v);
 }
 
-void Efecte::deseneaza(const glm::mat4& vedere, const glm::mat4& proiectie, glm::vec3 camera, float inapoi) {
+void Efecte::deseneaza(const glm::mat4& vedere, const glm::mat4& proiectie, glm::vec3 camera, float inapoi, float furtuna) {
 	const glm::mat4 inv = glm::inverse(vedere);
 	const glm::vec3 dreapta(inv[0]), sus(inv[1]);
 	varfuri_.clear();
@@ -168,6 +173,8 @@ void Efecte::deseneaza(const glm::mat4& vedere, const glm::mat4& proiectie, glm:
 
 	shader_.useShaderProgram();
 	glUniformMatrix4fv(glGetUniformLocation(shader_.shaderProgram, "vedereProiectie"), 1, GL_FALSE, glm::value_ptr(proiectie * vedere));
+	glUniform3fv(glGetUniformLocation(shader_.shaderProgram, "pozCamera"), 1, glm::value_ptr(camera));
+	glUniform1f(glGetUniformLocation(shader_.shaderProgram, "furtuna"), furtuna);
 	glDisable(GL_CULL_FACE);
 	glDepthMask(GL_FALSE);
 	glEnable(GL_BLEND);

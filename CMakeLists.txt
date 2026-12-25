@@ -27,6 +27,8 @@ add_executable(PGproject
 	PGproject/Misiune.cpp
 	PGproject/Model3D.cpp
 	PGproject/Navigatie.cpp
+	PGproject/Nisip.cpp
+	PGproject/Postprocesare.cpp
 	PGproject/Resurse.cpp
 	PGproject/Santinela.cpp
 	PGproject/Shader.cpp

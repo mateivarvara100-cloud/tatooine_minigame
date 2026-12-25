@@ -3,6 +3,7 @@
 in vec2 fUv;
 in vec4 fCuloare;
 flat in int fFel;
+in float fCeata;
 
 out vec4 iesire;
 
@@ -20,11 +21,11 @@ void main() {
 	float r = length(fUv);
 	if (fFel == STRALUCIRE) {
 		float a = max(0.0, 1.0 - r);
-		iesire = vec4(fCuloare.rgb * fCuloare.a * a * a, 0.0);
+		iesire = vec4(fCuloare.rgb * fCuloare.a * a * a * 1.8, 0.0);
 	}
 	else if (fFel == DARA) {
 		float lat = max(0.0, 1.0 - fUv.x * fUv.x), lung = 1.0 - smoothstep(0.75, 1.0, abs(fUv.y));
-		iesire = vec4(fCuloare.rgb * fCuloare.a * lat * lat * lung, 0.0);
+		iesire = vec4(fCuloare.rgb * fCuloare.a * lat * lat * lung * 2.6, 0.0);
 	}
 	else if (fFel == FUM) {
 		float n = zgomot(fUv * 2.3 + fCuloare.rg * 37.0) * 0.6 + zgomot(fUv * 5.1 + 9.0) * 0.4;
@@ -45,5 +46,6 @@ void main() {
 		float a = fCuloare.a * pow(1.0 - fUv.y, 1.6);
 		iesire = vec4(fCuloare.rgb * a, 0.0);
 	}
+	iesire *= fCeata;
 	if (iesire.a <= 0.002 && max(iesire.r, max(iesire.g, iesire.b)) <= 0.002) discard;
 }

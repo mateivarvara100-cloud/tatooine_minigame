@@ -14,7 +14,7 @@ namespace {
 		{ "supraincalzire", 1, 1, 0.55f, 10.0f }, { "arma_racita", 1, 1, 0.40f, 10.0f }, { "retea_oprita", 1, 1, 0.80f, 40.0f }, { "memorie", 1, 1, 0.70f, 14.0f },
 		{ "marcaj", 1, 3, 0.45f, 10.0f }, { "doborat", 1, 2, 0.55f, 10.0f }, { "obiectiv", 1, 1, 0.45f, 10.0f }, { "cod", 1, 1, 0.45f, 10.0f },
 		{ "meniu", 1, 2, 0.35f, 10.0f }, { "victorie", 1, 1, 0.55f, 10.0f }, { "infrangere", 1, 1, 0.60f, 10.0f },
-		{ "vant", 1, 0, 0.35f, 10.0f }, { "murmur", 1, 0, 0.60f, 9.0f }, { "zumzet", 1, 0, 0.42f, 6.0f },
+		{ "vant", 1, 0, 0.35f, 10.0f }, { "murmur", 1, 0, 0.60f, 9.0f }, { "zumzet", 1, 0, 0.42f, 6.0f }, { "furtuna", 1, 0, 0.42f, 10.0f },
 	};
 	const float DEPARTE = 320.0f;
 }

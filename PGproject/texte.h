@@ -12,6 +12,7 @@
 	X(M_CONTINUA,       "Continuă",                            "Resume") \
 	X(M_REIA,           "Reia misiunea",                       "Restart mission") \
 	X(M_MENIU,          "Meniul principal",                    "Main menu") \
+	X(M_PUNCT,          "Reia de la ultimul punct",            "Continue from checkpoint") \
 	X(M_DIN_NOU,        "Joacă din nou",                       "Play again") \
 	X(PAUZA_TITLU,      "PAUZĂ",                               "PAUSED") \
 	X(GATA_TITLU,       "MISIUNE ÎNDEPLINITĂ",                 "MISSION COMPLETE") \
@@ -27,6 +28,7 @@
 	X(C_PAUZA,          "Pauză",                               "Pause") \
 	X(C_ECRAN,          "Ecran complet",                       "Fullscreen") \
 	X(C_CAMERA,         "Cameră liberă, tur automat",          "Free camera, camera tour") \
+	X(C_EFECTE,         "Ceață, furtună, strălucire",          "Fog, sandstorm, bloom") \
 	X(TASTA_CLICK,      "Click",                               "Click") \
 	X(TASTA_SPATIU,     "Spațiu",                              "Space") \
 	X(OBIECTIV,         "OBIECTIV",                            "OBJECTIVE") \
@@ -75,6 +77,9 @@
 	X(R_FOCURI,         "Focuri trase",                        "Shots fired") \
 	X(R_PRECIZIE,       "Precizie",                            "Accuracy") \
 	X(R_DROIZI,         "Droizi distruși",                     "Droids destroyed") \
+	X(R_RELUARI,        "Reluări",                             "Retries") \
+	X(R_CEL_MAI_BUN,    "cel mai bun",                         "best") \
+	X(R_RECORD,         "RECORD NOU",                          "NEW BEST TIME") \
 	X(R_FARA_ALARMA,    "FĂRĂ ALARMĂ",                         "NO ALARM") \
 	X(V_VIATA,          "VIAȚĂ",                               "HEALTH") \
 	X(V_BLASTER,        "BLASTER",                             "BLASTER") \
@@ -86,6 +91,8 @@
 	X(S_RETEA,          "Rețeaua e oprită. Droizii nu mai atacă.", "Network down. The droids are offline.") \
 	X(S_RELEU_LIBER,    "Toți droizii sunt distruși. Releul e liber.", "All droids destroyed. The relay is clear.") \
 	X(S_VANATORI,       "Droizi vânători! Adu memoria la poartă.", "Hunter droids! Get the memory core to the gate.") \
+	X(S_FURTUNA,        "Vine furtuna de nisip! Nici droizii nu mai văd departe.", "Sandstorm! The droids can't see far either.") \
+	X(V_SALVAT,         "PUNCT SALVAT",                        "CHECKPOINT") \
 	X(S_SUB_ATAC,       "Scapă mai întâi de droizi.",          "Get rid of the droids first.") \
 	X(R_FARA_FOCURI,    "FĂRĂ FOCURI",                         "NO SHOTS FIRED")
 

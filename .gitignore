@@ -1,5 +1,6 @@
 # compilare
 /build/
+/PGproject/rezultate.txt
 /x64/
 /PGproject/x64/
 *.exe

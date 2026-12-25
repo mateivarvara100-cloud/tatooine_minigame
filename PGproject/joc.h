@@ -2,8 +2,11 @@
 
 #include "Arma.hpp"
 #include "Efecte.hpp"
+#include "Furtuna.hpp"
 #include "Misiune.hpp"
 #include "Navigatie.hpp"
+#include "Nisip.hpp"
+#include "Postprocesare.hpp"
 #include "Santinela.hpp"
 #include "Sunet.hpp"
 #include "texte.h"
@@ -15,6 +18,11 @@ Misiune misiune;
 Viata viata;
 Arma arma;
 Efecte efecte;
+Furtuna furtuna;
+Nisip nisip;
+Postprocesare postprocesare;
+bool furtunaOn = false, stralucireOn = true;
+const glm::vec3 CULOARE_FURTUNA(0.44f, 0.335f, 0.21f);
 Sunet sunet;
 bool sunetPornit = true;
 
@@ -60,6 +68,7 @@ void tastaInMeniu(int tasta);
 void clickInMeniu();
 void mouseInMeniu();
 void schimbaStarea(StareJoc s);
+void salveazaPunctul();
 
 glm::mat4 matriceReleu() {
 	glm::mat4 m = glm::translate(glm::mat4(1.0f), RELEU_POZ);

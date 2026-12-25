@@ -1,8 +1,5 @@
 #pragma once
 
-float vantInauntru = 0.0f, pauzaVant = 0.0f;
-bool subAcoperis = false;
-
 bool areAcoperis(glm::vec3 p) {
 	float t;
 	return lume.raza(p + glm::vec3(0.0f, 4.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f), 40.0f, t);
@@ -19,7 +16,9 @@ void pasJucator() {
 	const bool dale = glm::distance(glm::vec2(jucPoz.x, jucPoz.z), piata) < 30.0f;
 	const Zgomot z = inCantina(jucPoz) || dale ? Z_PAS_PIATRA : subAcoperis ? Z_PAS_METAL : Z_PAS_NISIP;
 	sunet.reda(z, jucAlearga ? 1.0f : 0.7f, laIntamplare(0.93f, 1.07f));
-	if (jucAlearga) zgomotLa(jucPoz, ZGOMOT_ALERGARE);
+	if (!jucAlearga) return;
+	zgomotLa(jucPoz, ZGOMOT_ALERGARE);
+	if (z == Z_PAS_NISIP) efecte.praf(jucPoz + glm::vec3(0.0f, 0.2f, 0.0f), glm::vec3(laIntamplare(-0.8f, 0.8f), 0.9f, laIntamplare(-0.8f, 0.8f)), 0.45f, 0.9f, 0.22f);
 }
 
 void sunetulLumii(float dt) {
@@ -29,6 +28,7 @@ void sunetulLumii(float dt) {
 	if ((pauzaVant -= dt) <= 0.0f) { pauzaVant = 0.25f; subAcoperis = areAcoperis(jucPoz); }
 	vantInauntru += ((subAcoperis ? 1.0f : 0.0f) - vantInauntru) * std::min(1.0f, 3.0f * dt);
 	sunet.bucla(0, Z_VANT, 1.0f - 0.75f * vantInauntru);
+	sunet.bucla(10, Z_FURTUNA, furtuna.suflu() * (1.0f - 0.8f * vantInauntru));
 	const glm::vec3 sala(530.0f, 8.0f, -372.0f);
 	sunet.buclaLa(1, Z_MURMUR, sala, glm::distance(camJucPoz, sala) > 220.0f ? 0.0f : inCantina(jucPoz) ? 1.0f : 0.4f);
 	for (int i = 0; i < 8; i++) {

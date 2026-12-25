@@ -2,6 +2,14 @@
 
 void Misiune::incepe() { *this = Misiune(); }
 
+void Misiune::reiaDin(const Misiune& salvata) {
+	const double timp = timp_;
+	const int reluari = reluari_ + 1;
+	*this = salvata;
+	timp_ = timp;
+	reluari_ = reluari;
+}
+
 bool Misiune::primeste(Eveniment e) {
 	switch (e) {
 	case Eveniment::CurierAscultat:

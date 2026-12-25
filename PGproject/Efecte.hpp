@@ -10,7 +10,7 @@ public:
 	bool incarca();
 	void sterge();
 	void actualizeaza(float dt);
-	void deseneaza(const glm::mat4& vedere, const glm::mat4& proiectie, glm::vec3 camera, float inapoi);
+	void deseneaza(const glm::mat4& vedere, const glm::mat4& proiectie, glm::vec3 camera, float inapoi, float furtuna);
 
 	void laser(glm::vec3 coada, glm::vec3 varf, float grosime, glm::vec3 culoare);
 	void lumina(glm::vec3 poz, float marime, glm::vec3 culoare, float tarie = 1.0f);
@@ -19,6 +19,7 @@ public:
 	void fulger(glm::vec3 poz, float marime, glm::vec3 culoare, float durata = 0.06f);
 	void scantei(glm::vec3 poz, glm::vec3 normala, int cate, glm::vec3 culoare, float viteza = 16.0f);
 	void fum(glm::vec3 poz, glm::vec3 viteza, float marime, float durata, float tarie = 0.35f);
+	void praf(glm::vec3 poz, glm::vec3 viteza, float marime, float durata, float tarie);
 	void urma(glm::vec3 poz, glm::vec3 normala, float marime);
 	void explozie(glm::vec3 poz);
 
