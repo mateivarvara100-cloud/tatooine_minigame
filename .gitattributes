@@ -1,0 +1,5 @@
+# fisierele raman exact cum sunt scrise (unele au CRLF, altele LF)
+* -text
+*.h diff=cpp
+*.hpp diff=cpp
+*.cpp diff=cpp

@@ -1,0 +1,24 @@
+# compilare
+/build/
+/x64/
+/PGproject/x64/
+*.exe
+*.dll
+*.pdb
+
+# Visual Studio: solutia se genereaza cu CMake
+.vs/
+*.slnx
+*.vcxproj
+*.vcxproj.*
+
+# headerele bibliotecilor (GLFW, GLEW, GLM) le descarca CMake
+/PGproject/include/
+
+# Modelele: intra in repo DOAR cele proprii sau cu licenta CC0 / CC-BY, trecute in ASSETS.md.
+# Restul raman pe PC. Un model nou se adauga aici, cate un rand cu "!".
+/PGproject/objects/*
+!/PGproject/objects/santinela/
+
+# fisierele .blend pastreaza in ele calea de pe PC-ul pe care au fost salvate
+*.blend
