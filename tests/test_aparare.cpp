@@ -30,22 +30,25 @@ static void testValuri() {
 	Aparare a;
 	a.incepe(3);
 	VERIFICA(a.val() == 1 && a.faza() == FazaAparare::Pregatire && a.poarta() == Aparare::POARTA_PLINA);
-	int inainte = 0;
-	for (int v = 1; v <= 16; v++) {
+	int inainte = 0, soldati = 0;
+	for (int v = 1; v <= 40; v++) {
 		int fel[3] = {};
 		const int maxim = treciValul(a, fel);
 		const int total = fel[0] + fel[1] + fel[2];
-		VERIFICA(total >= inainte && maxim <= 10);
+		VERIFICA(total >= inainte && maxim <= 24);
 		VERIFICA((fel[1] > 0) == (v >= 2) && (fel[2] > 0) == (v >= 4));
 		inainte = total;
 		Bonus b;
-		VERIFICA(!a.alege(3, b) && a.alege(v % 3, b));
+		VERIFICA(a.variante().size() == 3 && !a.alege(3, b) && a.alege(v % 3, b));
+		soldati += b == Bonus::Soldat;
 		VERIFICA(a.val() == v + 1 && a.furtuna() == ((v + 1) % 4 == 0));
 	}
-	VERIFICA(a.soldati() == Aparare::SOLDATI_MAXIM);
+	VERIFICA(a.soldati() == soldati && soldati == 13);
+	a.lovestePoarta(80.0f);
 	int fel[3] = {};
 	treciValul(a, fel);
-	VERIFICA(a.variante()[2] == Bonus::Reparatie);
+	Bonus b;
+	VERIFICA(a.variante().size() == 4 && a.poarta() == 45.0f && a.alege(3, b) && b == Bonus::Reparatie && a.poarta() == 90.0f);
 }
 
 static void testForta() {
@@ -59,8 +62,8 @@ static void testForta() {
 	a.droidDoborat(FelSantinela::Rapida, true, false);
 	VERIFICA(a.forte() == 1 && a.spreForta() == 0);
 	for (int i = 0; i < 60; i++) a.droidDoborat(FelSantinela::Obisnuita, true, false);
-	VERIFICA(a.forte() == Aparare::FORTE_MAXIM && a.spreForta() == 0);
-	VERIFICA(a.folosesteForta() && a.forte() == Aparare::FORTE_MAXIM - 1);
+	VERIFICA(a.forte() == 7 && a.spreForta() == 0);
+	VERIFICA(a.folosesteForta() && a.forte() == 6);
 }
 
 static void testScor() {
@@ -91,18 +94,20 @@ static void testPoarta() {
 static void testBonusuri() {
 	Viata v(3.5f);
 	v.loveste(50.0f);
-	v.creste(20.0f, 200.0f);
+	v.creste(20.0f);
 	VERIFICA(v.maxim() == 120.0f && v.puncte() == 120.0f);
-	for (int i = 0; i < 9; i++) v.creste(20.0f, 200.0f);
-	VERIFICA(v.maxim() == 200.0f);
+	for (int i = 0; i < 9; i++) v.creste(20.0f);
+	VERIFICA(v.maxim() == 300.0f);
 	v.loveste(30.0f);
 	for (float t = 0.0f; t < 6.0f; t += DT) v.actualizeaza(DT);
-	VERIFICA(v.puncte() == 200.0f);
+	VERIFICA(v.puncte() == 300.0f);
 	Arma arma;
 	arma.raceste(0.8f);
 	int focuri = 0;
 	for (float t = 0.0f; t < 8.0f && !arma.blocata(); t += DT) { focuri += arma.trage(); arma.actualizeaza(DT); }
-	VERIFICA(focuri == 13);
+	VERIFICA(focuri == 18);
+	for (int i = 0; i < 12; i++) arma.raceste(0.8f);
+	VERIFICA(arma.incalzire() < 0.06f * Arma::CALDURA_PE_FOC);
 }
 
 struct Camp {

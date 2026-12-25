@@ -372,13 +372,13 @@ void deseneazaOptiunile() {
 void deseneazaComenzile(float x, float y) {
 	struct Rand { const char* tasta; Text ce; };
 	const Rand mers = { "W A S D", T_C_MERS }, alergare = { "Shift", T_C_ALERGARE }, salt = { tx(T_TASTA_SPATIU), T_C_SALT }, foc = { tx(T_TASTA_CLICK), T_C_FOC };
-	const Rand forta = { "F", T_C_FORTA }, alege = { "1, 2, 3", T_C_ALEGE }, foloseste = { "E", T_C_FOLOSESTE }, speeder = { "B", T_C_SPEEDER };
-	const Rand lanterna = { "T", T_C_LANTERNA }, pauza = { "Esc", T_C_PAUZA }, ecran = { "F11", T_C_ECRAN }, camera = { "Q, C", T_C_CAMERA }, efecte = { "F, G, H", T_C_EFECTE };
+	const Rand forta = { "F", T_C_FORTA }, alege = { "1, 2, 3, 4", T_C_ALEGE }, foloseste = { "E", T_C_FOLOSESTE }, speeder = { "B", T_C_SPEEDER };
+	const Rand lanterna = { "T", T_C_LANTERNA }, pauza = { "Esc", T_C_PAUZA }, ecran = { "F11", T_C_ECRAN }, camera = { "Q, C", T_C_CAMERA }, efecte = { "F, H", T_C_EFECTE }, vant = { "G", T_C_FURTUNA };
 	std::vector<Rand> randuri = { mers, alergare, salt, foc };
 	const Text ales = stareJoc == MENIU ? optiuni()[optiuneAleasa] : NR_TEXTE;
 	if (modAparare || (stareJoc == MENIU && ales != T_M_MISIUNE && ales != T_M_EXPLORARE)) randuri.insert(randuri.end(), { forta, alege, lanterna, pauza, ecran });
 	else if (modMisiune || ales == T_M_MISIUNE) randuri.insert(randuri.end(), { foloseste, speeder, lanterna, pauza, ecran });
-	else randuri.insert(randuri.end(), { foloseste, speeder, lanterna, pauza, ecran, camera, efecte });
+	else randuri.insert(randuri.end(), { vant, foloseste, speeder, lanterna, pauza, ecran, camera, efecte });
 	const int nr = (int)randuri.size();
 	hud.dreptunghi(x - 32.0f, y - 50.0f, 534.0f, 104.0f + 38.0f * nr, cuAlfa(NEGRU, 0.82f));
 	hud.text(x, y, 26.0f, tx(T_COMENZI), PORTOCALIU, Hud::STANGA, Hud::GROS, 3.0f);
@@ -646,10 +646,10 @@ void deseneazaPericolul() {
 void deseneazaMesajul() {
 	if (varstaMesaj >= SECUNDE_MESAJ) return;
 	const float a = std::min(glm::smoothstep(0.0f, 0.2f, varstaMesaj), 1.0f - glm::smoothstep(SECUNDE_MESAJ - 0.6f, SECUNDE_MESAJ, varstaMesaj));
-	const float x = hud.latime() * 0.5f, l = hud.latimeText(36.0f, tx(mesaj), Hud::GROS) + 80.0f;
-	hud.degrade(x - l * 0.5f, 290.0f, l * 0.5f, 60.0f, cuAlfa(NEGRU, 0.0f), cuAlfa(NEGRU, 0.7f * a));
-	hud.degrade(x, 290.0f, l * 0.5f, 60.0f, cuAlfa(NEGRU, 0.7f * a), cuAlfa(NEGRU, 0.0f));
-	hud.text(x, 332.0f, 36.0f, tx(mesaj), cuAlfa(ALB, a), Hud::CENTRU, Hud::GROS);
+	const float x = hud.latime() * 0.5f, l = hud.latimeText(36.0f, tx(mesaj), Hud::GROS) + 80.0f, y = modAparare ? 390.0f : 290.0f;
+	hud.degrade(x - l * 0.5f, y, l * 0.5f, 60.0f, cuAlfa(NEGRU, 0.0f), cuAlfa(NEGRU, 0.7f * a));
+	hud.degrade(x, y, l * 0.5f, 60.0f, cuAlfa(NEGRU, 0.7f * a), cuAlfa(NEGRU, 0.0f));
+	hud.text(x, y + 42.0f, 36.0f, tx(mesaj), cuAlfa(ALB, a), Hud::CENTRU, Hud::GROS);
 }
 
 void deseneazaTintaArmei() {
@@ -714,7 +714,7 @@ void deseneazaApararea() {
 	hud.text(x - l * 0.5f, y - 10.0f, 24.0f, tx(T_V_FORTA), forte > 0 ? ALB : GRI, Hud::STANGA, Hud::GROS, 2.0f);
 	hud.text(x + l * 0.5f, y - 10.0f, 28.0f, forte > 0 ? "x" + std::to_string(forte) : std::to_string(aparare.spreForta()) + "/" + std::to_string(Aparare::DROIZI_PENTRU_FORTA), forte > 0 ? ROSU : GRI, Hud::DREAPTA, Hud::GROS);
 	for (int i = 0; i < Aparare::DROIZI_PENTRU_FORTA; i++) {
-		const bool are = i < aparare.spreForta() || forte >= Aparare::FORTE_MAXIM;
+		const bool are = i < aparare.spreForta();
 		hud.dreptunghi(x - l * 0.5f + pas * i, y, pas - 4.0f, 16.0f, are ? ROSU : cuAlfa(ALB, 0.14f));
 	}
 	if (forte > 0 && aparare.activa()) deseneazaTasta(x, y - 100.0f, "F", tx(T_V_FORTA));
@@ -729,10 +729,11 @@ void deseneazaApararea() {
 	if (faza != FazaAparare::Alegere) return;
 	hud.text(x, 280.0f, 60.0f, tx(T_V_VAL_TRECUT), ALB, Hud::CENTRU, Hud::GROS, 4.0f);
 	hud.text(x, 326.0f, 32.0f, std::string(tx(T_V_ALEGE)) + "  ·  " + std::to_string((int)ceilf(aparare.asteptare())), PORTOCALIU, Hud::CENTRU, Hud::GROS, 2.0f);
-	const float lat = 380.0f, spatiu = 24.0f, sus = 600.0f;
+	const int carti = (int)aparare.variante().size();
+	const float spatiu = 24.0f, sus = 600.0f, lat = std::min(380.0f, (w - 80.0f - spatiu * (carti - 1)) / carti);
 	const Text nume[] = { T_B_VIATA, T_B_RACIRE, T_B_SOLDAT, T_B_REPARATIE }, ce[] = { T_B_VIATA_D, T_B_RACIRE_D, T_B_SOLDAT_D, T_B_REPARATIE_D };
-	for (int i = 0; i < 3; i++) {
-		const float cx = x + (i - 1) * (lat + spatiu) - lat * 0.5f;
+	for (int i = 0; i < carti; i++) {
+		const float cx = x + (i - 0.5f * (carti - 1)) * (lat + spatiu) - lat * 0.5f;
 		const int b = (int)aparare.variante()[i];
 		hud.dreptunghi(cx, sus, lat, 190.0f, cuAlfa(NEGRU, 0.78f));
 		hud.dreptunghi(cx, sus, lat, 4.0f, PORTOCALIU);
@@ -741,7 +742,7 @@ void deseneazaApararea() {
 		hud.text(cx + 47.0f, sus + 62.0f, 32.0f, std::to_string(i + 1), ALB, Hud::CENTRU, Hud::GROS);
 		hud.text(cx + 88.0f, sus + 64.0f, 40.0f, tx(nume[b]), ALB, Hud::STANGA, Hud::GROS);
 		std::string descriere = tx(ce[b]);
-		if (nume[b] == T_B_VIATA) descriere += " " + std::to_string((int)std::min(viata.maxim() + BONUS_VIATA, VIATA_LIMITA));
+		if (nume[b] == T_B_VIATA) descriere += " " + std::to_string((int)(viata.maxim() + BONUS_VIATA));
 		const std::vector<std::string> randuri = hud.randuri(28.0f, descriere, lat - 48.0f);
 		for (size_t k = 0; k < randuri.size(); k++) hud.text(cx + 24.0f, sus + 116.0f + 34.0f * k, 28.0f, randuri[k], GRI);
 	}

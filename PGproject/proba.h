@@ -523,7 +523,7 @@ int celMaiPericulos() {
 }
 
 void luptaLaPoarta() {
-	if (viata.puncte() < 35.0f) { viata.creste(0.0f, 200.0f); reparariProba++; }
+	if (viata.puncte() < 35.0f) { viata.creste(0.0f); reparariProba++; }
 	if (pozeazaDroidulNou()) { elibereazaTastele(); return; }
 	const int i = celMaiPericulos();
 	if (i < 0) { elibereazaTastele(); return; }
@@ -570,7 +570,7 @@ void probaAparare() {
 	poza("alegere");
 	tasta("3: un soldat", GLFW_KEY_3);
 	verifica("aparare: soldatul e chemat, vine valul 2", []() { return aparare.soldati() == 1 && aparare.val() == 2 && aparare.faza() == FazaAparare::Pregatire; });
-	adaugaPas("aparare: soldatul iese pe poarta", []() { luptaLaPoarta(); return glm::distance(glm::vec2(soldatiPoarta[0].poz.x, soldatiPoarta[0].poz.z), POSTURI_SOLDATI[0]) < 0.5f; }, 12.0f);
+	adaugaPas("aparare: soldatul iese pe poarta", []() { luptaLaPoarta(); return glm::distance(glm::vec2(soldatiPoarta[0].poz.x, soldatiPoarta[0].poz.z), soldatiPoarta[0].post) < 0.5f; }, 12.0f);
 	respingeValul(2, "val2_", 3);
 	verifica("aparare: valul 2 a adus droizi rapizi", []() { return aparare.val() == 2 && aparare.poarta() > 0.0f; });
 	tasta("2: racire", GLFW_KEY_2);
@@ -608,10 +608,32 @@ void probaAparare() {
 		luptaLaPoarta();
 		return felPozat[(int)FelSantinela::Grea] || aparare.faza() == FazaAparare::Alegere;
 	}, 120.0f);
+	adaugaPas("aparare: slabesc scutul", []() { loveasteScutul(MIJLOC_SCUT + glm::vec3(0.0f, 6.0f, 2.0f), 45.0f, 1.0f); return true; });
 	respingeValul(4, "val4_", 3);
 	verifica("aparare: valul 4 trecut", []() { printf("   scor %d, droizi %d, precizie %d%%, poarta %.0f, vieti puse la loc %d\n", aparare.scor(), aparare.doborati(), misiune.precizie(), aparare.poarta(), reparariProba); return aparare.scor() > 2000; });
+	verifica("aparare: scut slabit, apare si reparatia", []() { return aparare.variante().size() == 4; });
+	poza("alegere4");
 	adaugaPas("aparare: bonusul se alege singur", []() { return aparare.val() == 5; }, Aparare::SECUNDE_ALEGERE + 2.0f);
 	adaugaPas("aparare: ma uit la scut", []() { return intoarcePrivirea(MIJLOC_SCUT + glm::vec3(0.0f, 7.0f, 0.0f), 6.0f); });
+	adaugaPas("aparare: 13 soldati la posturi", []() {
+		if (timpPasProba == 0.0f) while (aparare.soldati() < 13) {
+			aparare.adaugaSoldat();
+			if (aparare.soldati() > (int)soldatiPoarta.size()) pregatesteSoldatul(aparare.soldati() - 1);
+		}
+		luptaLaPoarta();
+		for (const SoldatPoarta& s : soldatiPoarta) if (glm::distance(glm::vec2(s.poz.x, s.poz.z), s.post) > 0.5f) return false;
+		return true;
+	}, 40.0f);
+	priveste("aparare: privirea spre soldati", []() { return glm::vec3(378.0f, 5.0f, -350.0f); });
+	poza("soldati");
+	adaugaPas("aparare: ma uit la scut din nou", []() { return intoarcePrivirea(MIJLOC_SCUT + glm::vec3(0.0f, 7.0f, 0.0f), 6.0f); });
+	verifica("aparare: soldatii noi au posturi libere", []() {
+		for (size_t i = GARZI_LA_POARTA; i < soldatiPoarta.size(); i++) {
+			if (!hartaPortii.liber(soldatiPoarta[i].post)) return false;
+			for (size_t j = 0; j < i; j++) if (glm::distance(soldatiPoarta[i].post, soldatiPoarta[j].post) < 2.5f) return false;
+		}
+		return soldatiPoarta.size() == 13;
+	});
 	adaugaPas("aparare: scutul cade", []() {
 		if (timpPasProba == 0.0f) loveasteScutul(MIJLOC_SCUT + glm::vec3(0.0f, 6.0f, 2.0f), 1000.0f, 1.0f);
 		if (timpPasProba > 0.3f && timpPasProba < 0.32f) pozaCeruta = "scut_cade";
@@ -669,6 +691,7 @@ void scrieProba() {
 	verifica("inapoi in meniu", []() { return stareJoc == MENIU && !modJucator && santinele.empty(); });
 	tasta("Jos", GLFW_KEY_DOWN);
 	tasta("Jos", GLFW_KEY_DOWN);
+	poza("meniu_explorare");
 	tasta("Enter: explorare libera", GLFW_KEY_ENTER);
 	verifica("explorarea nu are misiune", []() { return stareJoc == IN_JOC && !modMisiune && santinele.empty(); });
 	adaugaPas("explorare", []() { return timpEcran > 1.0f; });

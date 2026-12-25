@@ -341,7 +341,7 @@ void actualizeazaProiectilele(float dt) {
 		if (l.ce == L_NIMIC && p.varsta < 2.5f) { i++; continue; }
 		const Proiectil gata = p;
 		proiectile.erase(proiectile.begin() + i);
-		if (l.ce == L_JUCATOR) ranesteJucatorul(gata.greu ? PUTERE_GREA : modAparare ? aparare.putereDroid() : PUTERE_DROID, inceput - gata.directie * 30.0f);
+		if (l.ce == L_JUCATOR) ranesteJucatorul(gata.greu ? PUTERE_GREA * aparare.asprime() : modAparare ? aparare.putereDroid() : PUTERE_DROID, inceput - gata.directie * 30.0f);
 		else if (l.ce == L_SCUT) loveasteScutul(gata.poz, gata.greu ? SCUT_LOVIT_GREU : SCUT_LOVIT, gata.greu ? 1.0f : 0.35f);
 		else {
 			aplicaLovitura(gata.poz, gata.directie, l, gata.imperial ? ROSU_LASER : gata.greu ? GALBEN_LASER : VERDE_LASER, false);

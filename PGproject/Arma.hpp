@@ -7,7 +7,7 @@ public:
 	static constexpr float PAUZA = 0.18f, CALDURA_PE_FOC = 0.07f, SECUNDE_BLOCATA = 1.5f;
 	static constexpr float PUTERE = 25.0f;
 
-	void raceste(float cat) { incalzire_ = std::max(0.35f * CALDURA_PE_FOC, incalzire_ * cat); }
+	void raceste(float cat) { incalzire_ *= cat; }
 	float incalzire() const { return incalzire_; }
 
 	bool poateTrage() const { return pauza_ == 0.0f && !blocata(); }
@@ -43,7 +43,7 @@ public:
 	explicit Viata(float asteptare) : asteptare_(asteptare) {}
 
 	float maxim() const { return maxim_; }
-	void creste(float cat, float limita) { maxim_ = std::min(limita, maxim_ + cat); if (inViata()) puncte_ = maxim_; }
+	void creste(float cat) { maxim_ += cat; if (inViata()) puncte_ = maxim_; }
 
 	float puncte() const { return puncte_; }
 	bool inViata() const { return puncte_ > 0.0f; }

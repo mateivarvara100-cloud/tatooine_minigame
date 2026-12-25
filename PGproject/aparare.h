@@ -3,13 +3,13 @@
 const glm::vec2 COLT_PORTII_0(376.0f, -440.0f), COLT_PORTII_1(520.0f, -226.0f);
 const glm::vec3 START_APARARE(384.0f, 0.0f, -330.0f);
 const glm::vec3 VADER_INAUNTRU(338.0f, 0.0f, -330.0f), VADER_LA_POARTA(365.5f, 0.0f, -330.0f);
-const glm::vec2 POSTURI_SOLDATI[Aparare::SOLDATI_MAXIM] = { { 377.5f, -341.0f }, { 377.5f, -319.0f }, { 382.0f, -346.0f }, { 382.0f, -314.0f } };
+const int GARZI_LA_POARTA = 4, SOLDATI_PE_RAND = 32;
 const float RAZA_FORTA = 120.0f, VITEZA_UNDEI = 150.0f, SECUNDE_CADERE = 3.0f;
 const float RAZA_EXPLOZIE = 10.0f, PUTERE_EXPLOZIE = 24.0f;
 
-struct SoldatPoarta { glm::vec3 poz; float unghi, faza, mers, tinteste, pauza; glm::vec3 tinta; };
-const float BONUS_VIATA = 20.0f, VIATA_LIMITA = 200.0f;
-SoldatPoarta soldatiPoarta[Aparare::SOLDATI_MAXIM];
+struct SoldatPoarta { glm::vec2 post; glm::vec3 poz; float unghi, faza, mers, tinteste, pauza; glm::vec3 tinta; };
+const float BONUS_VIATA = 20.0f;
+std::vector<SoldatPoarta> soldatiPoarta;
 
 struct VaderLaPoarta { float drum = 0.0f, faza = 0.0f, mers = 0.0f, gest = 100.0f, sabie = 0.0f; };
 VaderLaPoarta vaderPoarta;
@@ -32,8 +32,35 @@ glm::vec3 pozitieVader() {
 
 bool vaderSeVede() { return modAparare && vaderPoarta.drum > 0.1f; }
 
+void pregatesteSoldatul(int i) {
+	const int rand = i / SOLDATI_PE_RAND, k = i % SOLDATI_PE_RAND / 2;
+	const float parte = i % 2 ? 1.0f : -1.0f;
+	SoldatPoarta s = {};
+	s.post = glm::vec2((k % 2 ? 382.0f : 377.5f) + 9.0f * rand, MIJLOC_SCUT.z + parte * (11.0f + 5.0f * k));
+	s.pauza = 1.0f;
+	if (i < GARZI_LA_POARTA) {
+		s.poz = glm::vec3(garziBaza[i].x, garziBaza[i].y, garziBaza[i].z);
+		s.unghi = garziBaza[i].unghi;
+	}
+	else {
+		s.post = hartaPortii.loculLiber(s.post, 8.0f);
+		s.poz = glm::vec3(345.0f, 0.0f, MIJLOC_SCUT.z + parte * 8.0f);
+		s.poz.y = lume.inaltimeSol(s.poz.x, s.poz.z, 4.0f, 0.0f);
+		s.unghi = 90.0f;
+	}
+	soldatiPoarta.push_back(s);
+}
+
+std::vector<glm::vec3> aparatoriiMobili() {
+	std::vector<glm::vec3> l;
+	if (vaderSeVede()) l.push_back(pozitieVader());
+	if (modAparare) for (int i = GARZI_LA_POARTA; i < (int)soldatiPoarta.size(); i++) l.push_back(soldatiPoarta[i].poz);
+	return l;
+}
+
 int cilindrulGarzii(int i) {
-	static int care[Aparare::SOLDATI_MAXIM] = { -1, -1, -1, -1 };
+	static int care[GARZI_LA_POARTA] = { -1, -1, -1, -1 };
+	if (i >= GARZI_LA_POARTA) return -1;
 	if (care[i] >= 0) return care[i];
 	float aproape = 1.5f;
 	for (int k = 0; k < (int)lume.cilindri.size(); k++) {
@@ -44,26 +71,25 @@ int cilindrulGarzii(int i) {
 }
 
 void adunaAparatorii() {
-	if (!vaderSeVede()) return;
-	const glm::vec3 p = pozitieVader();
-	oameni.push_back({ p.x, p.z, 1.4f, p.y, p.y + 7.8f });
+	for (const glm::vec3& p : aparatoriiMobili()) oameni.push_back({ p.x, p.z, 1.4f, p.y, p.y + 7.8f });
 }
 
 void impingeDinAparatori(glm::vec3& p, float raza) {
-	if (!vaderSeVede()) return;
-	const glm::vec3 v = pozitieVader();
-	const glm::vec2 d(p.x - v.x, p.z - v.z);
-	const float l = glm::length(d), r = raza + 1.4f;
-	if (l >= r || l < 0.001f) return;
-	p.x = v.x + d.x / l * r;
-	p.z = v.z + d.y / l * r;
+	for (const glm::vec3& v : aparatoriiMobili()) {
+		const glm::vec2 d(p.x - v.x, p.z - v.z);
+		const float l = glm::length(d), r = raza + 1.4f;
+		if (l >= r || l < 0.001f) continue;
+		p.x = v.x + d.x / l * r;
+		p.z = v.z + d.y / l * r;
+	}
 }
 
 void alegeBonusul(int care);
 
 void incepeApararea() {
-	for (int i = 0; i < Aparare::SOLDATI_MAXIM; i++) {
-		soldatiPoarta[i] = { glm::vec3(garziBaza[i].x, garziBaza[i].y, garziBaza[i].z), garziBaza[i].unghi, 0.0f, 0.0f, 0.0f, 1.0f, glm::vec3(0.0f) };
+	soldatiPoarta.clear();
+	for (int i = 0; i < GARZI_LA_POARTA; i++) {
+		pregatesteSoldatul(i);
 		const int k = cilindrulGarzii(i);
 		if (k >= 0) { lume.cilindri[k].x = garziBaza[i].x; lume.cilindri[k].z = garziBaza[i].z; }
 	}
@@ -112,7 +138,7 @@ void explodeazaRapida(int cine, bool deJucator) {
 	const float departe = glm::distance(loc, jucPoz + glm::vec3(0.0f, 3.6f, 0.0f));
 	zguduire = std::max(zguduire, glm::clamp(1.1f - departe / 40.0f, 0.0f, 0.7f));
 	if (loc.x < SCUT_X + 6.0f && loc.z > SCUT_Z0 && loc.z < SCUT_Z1) loveasteScutul(glm::vec3(SCUT_X, loc.y, loc.z), SCUT_EXPLOZIE, 1.0f);
-	if (departe < RAZA_EXPLOZIE && !laAdapost(jucPoz)) ranesteJucatorul(PUTERE_EXPLOZIE * glm::clamp(1.4f - departe / RAZA_EXPLOZIE, 0.0f, 1.0f), loc);
+	if (departe < RAZA_EXPLOZIE && !laAdapost(jucPoz)) ranesteJucatorul(PUTERE_EXPLOZIE * aparare.asprime() * glm::clamp(1.4f - departe / RAZA_EXPLOZIE, 0.0f, 1.0f), loc);
 	for (int i = 0; i < (int)santinele.size(); i++) {
 		Santinela& s = santinele[i];
 		const float d = glm::distance(s.poz(), loc);
@@ -201,7 +227,7 @@ void imparteTragatorii(float dt) {
 void actualizeazaSoldatii(float dt) {
 	for (int i = 0; i < aparare.soldati(); i++) {
 		SoldatPoarta& s = soldatiPoarta[i];
-		glm::vec2 aici(s.poz.x, s.poz.z), tinta = POSTURI_SOLDATI[i];
+		glm::vec2 aici(s.poz.x, s.poz.z), tinta = s.post;
 		if (aici.x < SCUT_X + 3.0f) tinta = glm::vec2(SCUT_X + 4.0f, glm::clamp(tinta.y, -340.0f, -320.0f));
 		const glm::vec2 d = tinta - aici;
 		const float l = glm::length(d);
@@ -299,14 +325,16 @@ void alegeBonusul(int care) {
 	if (!viata.inViata() || !aparare.alege(care, ales)) return;
 	sunet.reda(Z_COD);
 	varstaVal = 0.0f;
-	if (ales == Bonus::Viata) viata.creste(BONUS_VIATA, VIATA_LIMITA);
+	if (ales == Bonus::Viata) viata.creste(BONUS_VIATA);
 	if (ales == Bonus::Racire) arma.raceste(0.8f);
-	if (ales == Bonus::Soldat) arataMesaj(T_S_SOLDAT);
+	if (ales != Bonus::Soldat) return;
+	if (aparare.soldati() > (int)soldatiPoarta.size()) pregatesteSoldatul(aparare.soldati() - 1);
+	arataMesaj(T_S_SOLDAT);
 }
 
 void tastaInAparare(int tasta) {
 	if (tasta == GLFW_KEY_F) folosesteForta();
-	if (tasta >= GLFW_KEY_1 && tasta <= GLFW_KEY_3) alegeBonusul(tasta - GLFW_KEY_1);
+	if (tasta >= GLFW_KEY_1 && tasta <= GLFW_KEY_4) alegeBonusul(tasta - GLFW_KEY_1);
 }
 
 void luminileApararii(std::vector<LuminaDinamica>& l) {

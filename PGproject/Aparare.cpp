@@ -13,9 +13,9 @@ void Aparare::pregatesteValul(float secunde) {
 	faza_ = FazaAparare::Pregatire;
 	asteptare_ = secunde;
 	timpFaza_ = 0.0f;
-	const int normali = std::min(14, 3 + (val_ + 1) / 3);
-	const int rapizi = val_ < 2 ? 0 : std::min(14, 1 + 2 * val_ / 3);
-	const int grei = val_ < 4 ? 0 : std::min(6, 1 + (val_ - 4) / 3);
+	const int normali = 3 + (val_ + 1) / 3;
+	const int rapizi = val_ < 2 ? 0 : 1 + 2 * val_ / 3;
+	const int grei = val_ < 4 ? 0 : 1 + (val_ - 4) / 3;
 	coada_.assign(normali, FelSantinela::Obisnuita);
 	coada_.insert(coada_.end(), rapizi, FelSantinela::Rapida);
 	coada_.insert(coada_.end(), grei, FelSantinela::Grea);
@@ -43,7 +43,8 @@ void Aparare::actualizeaza(float dt, int droiziActivi) {
 		asteptare_ = SECUNDE_ALEGERE;
 		scor_ += 250 * val_;
 		poarta_ = std::min(POARTA_PLINA, poarta_ + REPARATIE_VAL);
-		variante_[2] = soldati_ < SOLDATI_MAXIM ? Bonus::Soldat : Bonus::Reparatie;
+		variante_ = { Bonus::Viata, Bonus::Racire, Bonus::Soldat };
+		if (poarta_ < POARTA_PLINA) variante_.push_back(Bonus::Reparatie);
 		break;
 	case FazaAparare::Alegere:
 		asteptare_ = std::max(0.0f, asteptare_ - dt);
@@ -56,7 +57,7 @@ bool Aparare::cereDroid(FelSantinela& fel, int droiziActivi) {
 	if (faza_ != FazaAparare::Val || coada_.empty() || pauzaDroid_ > 0.0f || droiziActivi >= activiMaxim()) return false;
 	fel = coada_.back();
 	coada_.pop_back();
-	pauzaDroid_ = std::max(0.6f, 2.2f - 0.12f * val_);
+	pauzaDroid_ = val_ < 14 ? 2.2f - 0.12f * val_ : 7.3f / val_;
 	return true;
 }
 
@@ -68,8 +69,7 @@ void Aparare::droidDoborat(FelSantinela fel, bool deJucator, bool cuForta) {
 	lant_++;
 	deLaDoborare_ = 0.0f;
 	scor_ += puncte * multiplicator();
-	if (cuForta || forte_ >= FORTE_MAXIM) return;
-	if (++spreForta_ < DROIZI_PENTRU_FORTA) return;
+	if (cuForta || ++spreForta_ < DROIZI_PENTRU_FORTA) return;
 	spreForta_ = 0;
 	forte_++;
 }
@@ -90,9 +90,9 @@ bool Aparare::folosesteForta() {
 }
 
 bool Aparare::alege(int care, Bonus& ales) {
-	if (faza_ != FazaAparare::Alegere || care < 0 || care > 2) return false;
+	if (faza_ != FazaAparare::Alegere || care < 0 || care >= (int)variante_.size()) return false;
 	ales = variante_[care];
-	if (ales == Bonus::Soldat) soldati_++;
+	if (ales == Bonus::Soldat) adaugaSoldat();
 	if (ales == Bonus::Reparatie) poarta_ = std::min(POARTA_PLINA, poarta_ + REPARATIE_BONUS);
 	pregatesteValul(4.0f);
 	return true;

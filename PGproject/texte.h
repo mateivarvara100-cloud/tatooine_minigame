@@ -38,7 +38,8 @@
 	X(C_PAUZA,          "Pauză",                               "Pause") \
 	X(C_ECRAN,          "Ecran complet",                       "Fullscreen") \
 	X(C_CAMERA,         "Cameră liberă, tur automat",          "Free camera, camera tour") \
-	X(C_EFECTE,         "Ceață, furtună, strălucire",          "Fog, sandstorm, bloom") \
+	X(C_EFECTE,         "Ceață, strălucire",                   "Fog, bloom") \
+	X(C_FURTUNA,        "Pornește, oprește furtuna de nisip",  "Start or stop the sandstorm") \
 	X(TASTA_CLICK,      "Click",                               "Click") \
 	X(TASTA_SPATIU,     "Spațiu",                              "Space") \
 	X(OBIECTIV,         "OBIECTIV",                            "OBJECTIVE") \

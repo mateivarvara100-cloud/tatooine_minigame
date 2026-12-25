@@ -1127,7 +1127,21 @@ void deseneazaScena(bool pasUmbra)
 		deseneazaLuminos(model3, model);
 	}
 
-	for (int i = 0; i < NR_GARZI_BAZA; i++) {
+	const auto deseneazaTrooper = [&](glm::vec3 poz, float unghi, const Poza& p) {
+		glm::mat4 oase[NR_OASE];
+		calculeazaOase(trooper, p, oase);
+		model = glm::scale(pozitie(poz.x, poz.y, poz.z, unghi), glm::vec3(0.39f));
+		deseneazaPersonaj(trooper, model, oase, true);
+	};
+	const int soldati = modAparare ? aparare.soldati() : 0;
+	for (int i = 0; i < soldati; i++) {
+		const SoldatPoarta& s = soldatiPoarta[i];
+		Poza p;
+		aplicaMers(p, s.faza, s.mers, 26.0f, 12.0f, 0.1f);
+		aplicaTintire(p, trooper, glm::smoothstep(0.0f, 1.0f, s.tinteste));
+		deseneazaTrooper(s.poz, s.unghi, p);
+	}
+	for (int i = std::min(soldati, GARZI_LA_POARTA); i < NR_GARZI_BAZA; i++) {
 		glm::vec3 poz(garziBaza[i].x, garziBaza[i].y, garziBaza[i].z);
 		float unghi = garziBaza[i].unghi;
 		Poza p;
@@ -1138,19 +1152,7 @@ void deseneazaScena(bool pasUmbra)
 			unghi = glm::mix(unghi, glm::degrees(atan2f(spre.x, spre.z)), cat);
 			aplicaTintire(p, trooper, cat);
 		}
-		if (modAparare && i < aparare.soldati()) {
-			const SoldatPoarta& s = soldatiPoarta[i];
-			poz = s.poz;
-			unghi = s.unghi;
-			p = Poza();
-			aplicaMers(p, s.faza, s.mers, 26.0f, 12.0f, 0.1f);
-			aplicaTintire(p, trooper, glm::smoothstep(0.0f, 1.0f, s.tinteste));
-		}
-		glm::mat4 oase[NR_OASE];
-		calculeazaOase(trooper, p, oase);
-		model = pozitie(poz.x, poz.y, poz.z, unghi);
-		model = glm::scale(model, glm::vec3(0.39f));
-		deseneazaPersonaj(trooper, model, oase, true);
+		deseneazaTrooper(poz, unghi, p);
 	}
 
 	deseneazaSantinele(normal);
