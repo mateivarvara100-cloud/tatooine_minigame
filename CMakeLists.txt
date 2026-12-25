@@ -21,7 +21,9 @@ add_executable(PGproject
 	PGproject/main.cpp
 	PGproject/Camera.cpp
 	PGproject/Captura.cpp
+	PGproject/Hud.cpp
 	PGproject/Mesh.cpp
+	PGproject/Misiune.cpp
 	PGproject/Model3D.cpp
 	PGproject/Resurse.cpp
 	PGproject/Shader.cpp
@@ -37,3 +39,14 @@ if(MSVC)
 	target_compile_options(PGproject PRIVATE /W3 /utf-8 /MP)
 	set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT PGproject)
 endif()
+
+# ---- teste care nu au nevoie de placa video: ctest --test-dir build -C Release ----
+enable_testing()
+add_executable(test_misiune tests/test_misiune.cpp PGproject/Misiune.cpp)
+target_compile_features(test_misiune PRIVATE cxx_std_20)
+target_compile_definitions(test_misiune PRIVATE GLM_ENABLE_EXPERIMENTAL)
+target_link_libraries(test_misiune PRIVATE glm::glm)
+if(MSVC)
+	target_compile_options(test_misiune PRIVATE /W3 /utf-8)
+endif()
+add_test(NAME misiune COMMAND test_misiune)

@@ -42,6 +42,10 @@ float lungimeCantina = 0.0f;
 float timpSat = 0.0f;
 float garziTintesc = 0.0f; // 0 = gardienii de la poarta tin arma jos, 1 = tintesc spre cetatean
 
+// in misiune cetateanul 0 este curierul: sta la poarta pana vorbim cu el, apoi pleaca si nu mai vine
+bool curierAsteapta = false;
+bool curierulMisiunii = false;
+
 const float VITEZA_CETATEAN = 4.5f, VITEZA_JAWA = 3.0f;
 const float PAS_CETATEAN = 6.0f, PAS_JAWA = 2.4f; // lungimea unui ciclu de mers (2 pasi)
 
@@ -88,6 +92,7 @@ int alegeTraseu(int u, bool sprePoarta) {
 
 void initCetateni() {
 	srand(12345);
+	timpSat = garziTintesc = 0.0f;
 	for (int t = 0; t < NR_TRASEE_SAT; t++) lungimeTraseu[t] = lungimeLinie(&puncteTrasee[traseeSat[t].inceput], traseeSat[t].nrPuncte);
 	lungimeCantina = lungimeLinie(drumCantina, NR_DRUM_CANTINA);
 	for (int i = 0; i < NR_CETATENI; i++) {
@@ -182,7 +187,7 @@ void actualizeazaCetateni(float dt) {
 			if (c.timp <= 0.0f) {
 				// iese pe aceeasi usa si isi alege unde merge mai departe (cetateanul 0 merge iar la poarta)
 				c.stare = IESE;
-				c.traseu = alegeTraseu(c.usa, i == 0);
+				c.traseu = alegeTraseu(c.usa, i == 0 && !curierulMisiunii);
 			}
 		}
 		else if (c.stare == IN_CANTINA) {
@@ -202,7 +207,7 @@ void actualizeazaCetateni(float dt) {
 				if (c.distanta <= 0.0f) {
 					c.distanta = 0.0f;
 					c.stare = IESE;
-					c.traseu = alegeTraseu(c.usa, i == 0);
+					c.traseu = alegeTraseu(c.usa, i == 0 && !curierulMisiunii);
 				}
 			}
 			glm::vec3 q = punctPeLinie(drumCantina, NR_DRUM_CANTINA, c.distanta, dir);
@@ -213,7 +218,7 @@ void actualizeazaCetateni(float dt) {
 		else if (c.stare == LA_POARTA) {
 			// sta cu mainile sus, apoi se intoarce si pleaca inapoi la cantina
 			cinevaLaPoarta = true;
-			c.timp -= dt;
+			if (!curierAsteapta) c.timp -= dt;
 			if (c.timp <= 0.0f) {
 				c.stare = MERGE;
 				c.traseu = alegeTraseu(POARTA, false);
@@ -266,5 +271,20 @@ void deseneazaCetateni() {
 		calculeazaOase(m, p, oase);
 		glm::mat4 model = pozitie(c.poz.x, c.poz.y, c.poz.z, c.unghi);
 		deseneazaPersonaj(m, model, oase, false);
+		if (i == 0) {                  // curierul: rucsacul sta pe spate, deci se misca odata cu trunchiul
+			trimiteOase(oaseNeutre);
+			deseneaza(rucsacCurier, model * oase[OS_CORP]);
+		}
 	}
+}
+
+// curierul oprit la poarta e un obstacol (ceilalti cetateni se misca si nu blocheaza drumul)
+void impingeDinCurier(glm::vec3& p, float raza) {
+	if (cetateni[0].stare != LA_POARTA) return;
+	glm::vec2 d(p.x - cetateni[0].poz.x, p.z - cetateni[0].poz.z);
+	float l = glm::length(d), r = raza + 0.8f;
+	if (l >= r) return;
+	d = l > 0.001f ? d / l : glm::vec2(-1.0f, 0.0f);
+	p.x = cetateni[0].poz.x + d.x * r;
+	p.z = cetateni[0].poz.z + d.y * r;
 }

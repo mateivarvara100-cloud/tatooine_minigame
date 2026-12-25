@@ -20,6 +20,9 @@
 /PGproject/objects/*
 !/PGproject/objects/santinela/
 !/PGproject/objects/maini_fps/
+!/PGproject/objects/releu/
+!/PGproject/objects/curier_rucsac/
+!/PGproject/objects/font_hud/
 
 # fisierele .blend pastreaza in ele calea de pe PC-ul pe care au fost salvate
 *.blend

@@ -25,8 +25,10 @@
 #include "lume.h"         // coliziuni: solul, peretii, raze
 #include "Resurse.hpp"    // gaseste folderele objects/ si shaders/ pornind de la exe
 #include "Captura.hpp"    // salveaza cadrul desenat intr-un fisier .png
+#include "Hud.hpp"        // text si forme 2D peste scena
 #include <algorithm>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 
 // pe laptop cu doua placi video: cere driverului placa dedicata (NVIDIA RTX / AMD), nu Intel
@@ -37,8 +39,8 @@ extern "C" {
 }
 #endif
 
-int glWindowWidth = 800;
-int glWindowHeight = 600;
+int glWindowWidth = 1280;
+int glWindowHeight = 720;
 int retina_width, retina_height;
 GLFWwindow* glWindow = NULL;
 
@@ -204,7 +206,8 @@ glm::vec3 camJucPoz(0.0f), camJucDir(0.0f, 0.0f, -1.0f);
 
 // ---- speeder bike-urile de la poarta bazei, pe care le poate conduce jucatorul (B = urca / coboara, langa unul) ----
 const int NR_SPEEDERE = 2;
-glm::vec3 speedere[NR_SPEEDERE] = { glm::vec3(345.0f, 1.10f, -300.0f), glm::vec3(345.0f, 1.10f, -362.0f) };   // originea modelului
+const glm::vec3 SPEEDERE_START[NR_SPEEDERE] = { glm::vec3(345.0f, 1.10f, -300.0f), glm::vec3(345.0f, 1.10f, -362.0f) };
+glm::vec3 speedere[NR_SPEEDERE] = { SPEEDERE_START[0], SPEEDERE_START[1] };   // originea modelului
 float unghiSpeedere[NR_SPEEDERE] = { 90.0f, 90.0f };   // incotro e botul (grade, 0 = spre +Z, ca la jucator)
 int speederAles = 0;                             // speeder-ul pe care sta (sau a stat ultima data) jucatorul
 float speederViteza = 0.0f;                      // viteza inainte (unitati pe secunda; negativa = inapoi)
@@ -264,6 +267,10 @@ StareMiscare amestecaStari(const StareMiscare& a, const StareMiscare& b, float f
 // ---- poze facute din linia de comanda: PGproject --captura poza.png [secunde] [x y z rotire inclinare] ----
 std::string capturaFisier;                    // gol = jocul porneste normal
 float capturaSecunde = 1.0f;                  // cat ruleaza jocul inainte de poza
+bool capturaCamera = false;                   // poza se face dintr-un punct dat, nu din ochii jucatorului
+bool faraFereastra = false;                   // pentru poze si pentru proba automata: fereastra ascunsa, timp fix pe cadru
+
+#include "joc.h"          // starea jocului, misiunea, dialogurile
 
 // ---- usile imperiale: cat de deschisa e fiecare (0 = inchisa, 1 = deschisa) ----
 float usaDeschidere[NR_USI_IMPERIALE];
@@ -306,11 +313,13 @@ bool turOn = false;
 float turTimp = 0.0f;
 
 bool focCerut = false;
-bool poateTrage() { return modJucator && !peSpeeder && !turOn; }
+bool poateTrage() { return stareJoc == IN_JOC && controlJucator() && !peSpeeder && !turOn; }
 
 void butonMouse(GLFWwindow*, int buton, int actiune, int) {
-	if (buton == GLFW_MOUSE_BUTTON_LEFT && actiune == GLFW_PRESS && poateTrage())
-		focCerut = true; // retinem si un click apasat si eliberat in acelasi cadru
+	if (buton != GLFW_MOUSE_BUTTON_LEFT || actiune != GLFW_PRESS) return;
+	if (stareJoc != IN_JOC) clickInMeniu();
+	else if (dialog) avanseazaDialogul();
+	else if (poateTrage()) focCerut = true; // retinem si un click apasat si eliberat in acelasi cadru
 }
 
 float yaw = -90.0f;       // camera libera
@@ -331,7 +340,8 @@ void windowResizeCallback(GLFWwindow* window, int width, int height) {
 	glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(projection));
 }
 
-int usaApropiata();   // mai jos, langa usile imperiale
+int usaApropiata(bool* inFata = nullptr);   // mai jos, langa usile imperiale
+int speederApropiat();
 
 void keyboardCallback(GLFWwindow* window, int key, int scancode, int action, int mode) {
 	if (key >= 0 && key < 1024) {
@@ -340,94 +350,7 @@ void keyboardCallback(GLFWwindow* window, int key, int scancode, int action, int
 	}
 	if (action != GLFW_PRESS) return;   // mai jos raspundem doar cand tasta abia a fost apasata
 
-	if (key == GLFW_KEY_ESCAPE) glfwSetWindowShouldClose(window, GL_TRUE);
-
-	// Q = iesi din stormtrooper in camera libera / intra inapoi in stormtrooper
-	if (key == GLFW_KEY_Q) {
-		modJucator = !modJucator;
-		turOn = false;                    // Q opreste si turul automat
-		if (!modJucator) {
-			// camera libera porneste exact de unde era camera din spatele jucatorului
-			myCamera = gps::Camera(camJucPoz, camJucPoz + camJucDir, glm::vec3(0.0f, 1.0f, 0.0f));
-			yaw = glm::degrees(atan2f(camJucDir.z, camJucDir.x));
-			pitch = glm::degrees(asinf(camJucDir.y));
-		}
-	}
-	// E = deschide / inchide usa din fata (merge si din stormtrooper, si din camera libera)
-	if (key == GLFW_KEY_E) {
-		int i = usaApropiata();
-		bool deschisa = false;
-		if (i >= 0 && i < NR_USI_IMPERIALE) { usaDeschisa[i] = !usaDeschisa[i]; deschisa = usaDeschisa[i]; }
-		else if (i >= NR_USI_IMPERIALE) { usaSatDeschisa[i - NR_USI_IMPERIALE] = !usaSatDeschisa[i - NR_USI_IMPERIALE]; deschisa = usaSatDeschisa[i - NR_USI_IMPERIALE]; }
-		// in titlul ferestrei si in consola: ce usa s-a deschis / inchis (sau ca nu e nicio usa aproape)
-		char titlu[96];
-		if (i < 0) snprintf(titlu, sizeof(titlu), "E: nicio usa aproape");
-		else if (i < NR_USI_IMPERIALE) snprintf(titlu, sizeof(titlu), "E: usa imperiala %d %s", i, deschisa ? "se deschide" : "se inchide");
-		else snprintf(titlu, sizeof(titlu), "E: usa cantinei %s", deschisa ? "se deschide" : "se inchide");
-		glfwSetWindowTitle(window, titlu);
-		printf("%s\n", titlu);
-	}
-	// B: urca pe speeder (daca e aproape) sau coboara de pe el, in dreapta lui
-	if (key == GLFW_KEY_B && modJucator) {
-		if (peSpeeder) {
-			peSpeeder = false;
-			speederViteza = 0.0f;
-			float u = glm::radians(unghiSpeedere[speederAles]);
-			jucPoz = speedere[speederAles] + glm::vec3(-cosf(u), 0.0f, sinf(u)) * 3.5f;   // directia "dreapta" a speeder-ului
-			stareVeche = stareaCurenta();   // salt, nu miscare: desenul nu interpoleaza intre cele doua locuri
-		}
-		else {
-			for (int i = 0; i < NR_SPEEDERE; i++)          // urcam pe primul speeder aflat la mai putin de 8 unitati
-				if (glm::distance(glm::vec2(jucPoz.x, jucPoz.z), glm::vec2(speedere[i].x, speedere[i].z)) < 8.0f) {
-					speederAles = i;
-					peSpeeder = true;
-					lanternaOn = false;            // lanterna din casca se stinge cand urca pe speeder
-					jucUnghi = unghiSpeedere[i];   // privim spre bot
-					jucVy = 0.0f;
-					break;
-				}
-		}
-	}
-	if (key == GLFW_KEY_SPACE && modJucator && !turOn && !peSpeeder && jucVy == 0.0f
-		&& fabsf(jucPoz.y - lume.inaltimeSol(jucPoz.x, jucPoz.z, jucPoz.y + 0.1f, -1e9f)) < 0.1f) jucVy = 22.0f;
-	if (key == GLFW_KEY_U) umbreOn = !umbreOn;  // UMBRE: U comuta umbrele. Hartile lunii se refac doar cu iluminarea activa.
-	// CEATA: F comuta amestecul din aplicaCeata() si fundalul din renderScene().
-	if (key == GLFW_KEY_F) ceataOn = !ceataOn;
-	if (key == GLFW_KEY_T && !peSpeeder) lanternaOn = !lanternaOn;   // pe speeder nu e lanterna
-	if (key == GLFW_KEY_I) iluminareOn = !iluminareOn;
-	if (key == GLFW_KEY_R) { dsPozitie = glm::vec3(0.0f); dsUnghi = 0.0f; dsScala = 1.0f; }
-
-	// aici in renderScene() se foloseste glPolygonMode(GL_FRONT_AND_BACK, modPoligon) pentru a comuta intre cele 3 moduri de desenare
-	// 1 = solid, 2 = wireframe (doar muchiile), 3 = doar varfurile (puncte)
-	if (key == GLFW_KEY_1) modPoligon = GL_FILL;
-	if (key == GLFW_KEY_2) modPoligon = GL_LINE;
-	if (key == GLFW_KEY_3) modPoligon = GL_POINT;
-	// 4 = comuta intre smooth (normale interpolate) si flat (o normala pe triunghi)
-	if (key == GLFW_KEY_4) flatOn = !flatOn; // se trimite catre fragment shader prin uniforma flatShading (0 = smooth, 1 = flat)
-	// C = porneste / opreste turul automat al camerei (trece in camera libera)
-	if (key == GLFW_KEY_C) {
-		turOn = !turOn;
-		turTimp = 0.0f;
-		modJucator = false;
-	}
-
-	// TAB = reia duelul de la inceput
-	if (key == GLFW_KEY_TAB) { timpDuel = 0.0f; sabiiOn = true; stareVeche = stareaCurenta(); }
-	if (key == GLFW_KEY_L) sabiiOn = !sabiiOn;  // vizibilitatea lamelor in timpul luptei
-	if (key == GLFW_KEY_V) {
-		sincronizare = !sincronizare;
-		glfwSwapInterval(sincronizare ? 1 : 0);
-	}
-	// P = afiseaza pozitia camerei (in titlul ferestrei si in consola) - pentru raportat buguri din scena
-	if (key == GLFW_KEY_P) {
-		glm::vec3 dir = modJucator ? camJucDir : -glm::vec3(glm::inverse(myCamera.getViewMatrix())[2]);
-		char titlu[180];
-		snprintf(titlu, sizeof(titlu), "Jucator %.1f %.1f %.1f | Camera %.1f %.1f %.1f | Directie %.2f %.2f %.2f",
-			jucPoz.x, jucPoz.y, jucPoz.z, camJucPoz.x, camJucPoz.y, camJucPoz.z, dir.x, dir.y, dir.z);
-		glfwSetWindowTitle(window, titlu);
-		printf("%s\n", titlu);
-	}
-
+	// ---- merg oriunde: ecran complet si VSync ----
 	// F11 = comuta full screen <-> fereastra
 	if (key == GLFW_KEY_F11) {
 		static int winX = 100, winY = 100, winW = 800, winH = 600;
@@ -453,6 +376,92 @@ void keyboardCallback(GLFWwindow* window, int key, int scancode, int action, int
 		}
 		glfwSwapInterval(sincronizare ? 1 : 0);   // pastram optiunea si dupa F11
 	}
+	if (key == GLFW_KEY_V) {
+		sincronizare = !sincronizare;
+		glfwSwapInterval(sincronizare ? 1 : 0);
+	}
+
+	// ---- meniuri si pauza ----
+	if (stareJoc != IN_JOC) { tastaInMeniu(key); return; }
+	if (key == GLFW_KEY_ESCAPE) { schimbaStarea(PAUZA); return; }
+	if (dialog) {                          // cat vorbeste cu cineva, jucatorul nu face altceva
+		if (key == GLFW_KEY_E || key == GLFW_KEY_ENTER) avanseazaDialogul();
+		return;
+	}
+
+	// ---- in joc, in ambele moduri ----
+	if (key == GLFW_KEY_E) apasaE();       // un singur obiect: om, releu sau usa
+	// B: urca pe speeder (daca e aproape) sau coboara de pe el, in dreapta lui
+	if (key == GLFW_KEY_B && modJucator) {
+		if (peSpeeder) {
+			peSpeeder = false;
+			speederViteza = 0.0f;
+			float u = glm::radians(unghiSpeedere[speederAles]);
+			jucPoz = speedere[speederAles] + glm::vec3(-cosf(u), 0.0f, sinf(u)) * 3.5f;   // directia "dreapta" a speeder-ului
+			stareVeche = stareaCurenta();   // salt, nu miscare: desenul nu interpoleaza intre cele doua locuri
+		}
+		else {
+			int i = speederApropiat();
+			if (i >= 0) {
+				speederAles = i;
+				peSpeeder = true;
+				lanternaOn = false;            // lanterna din casca se stinge cand urca pe speeder
+				jucUnghi = unghiSpeedere[i];   // privim spre bot
+				jucVy = 0.0f;
+			}
+		}
+	}
+	if (key == GLFW_KEY_SPACE && modJucator && !turOn && !peSpeeder && jucVy == 0.0f
+		&& fabsf(jucPoz.y - lume.inaltimeSol(jucPoz.x, jucPoz.z, jucPoz.y + 0.1f, -1e9f)) < 0.1f) jucVy = 22.0f;
+	if (key == GLFW_KEY_T && !peSpeeder) lanternaOn = !lanternaOn;   // pe speeder nu e lanterna
+
+	// ---- doar in explorare: camera libera, turul si tastele grafice ar sari peste misiune ----
+	if (modMisiune) return;
+
+	// Q = iesi din stormtrooper in camera libera / intra inapoi in stormtrooper
+	if (key == GLFW_KEY_Q) {
+		modJucator = !modJucator;
+		turOn = false;                    // Q opreste si turul automat
+		if (!modJucator) {
+			// camera libera porneste exact de unde era camera din spatele jucatorului
+			myCamera = gps::Camera(camJucPoz, camJucPoz + camJucDir, glm::vec3(0.0f, 1.0f, 0.0f));
+			yaw = glm::degrees(atan2f(camJucDir.z, camJucDir.x));
+			pitch = glm::degrees(asinf(camJucDir.y));
+		}
+	}
+	if (key == GLFW_KEY_U) umbreOn = !umbreOn;  // UMBRE: U comuta umbrele. Hartile lunii se refac doar cu iluminarea activa.
+	// CEATA: F comuta amestecul din aplicaCeata() si fundalul din renderScene().
+	if (key == GLFW_KEY_F) ceataOn = !ceataOn;
+	if (key == GLFW_KEY_I) iluminareOn = !iluminareOn;
+	if (key == GLFW_KEY_R) { dsPozitie = glm::vec3(0.0f); dsUnghi = 0.0f; dsScala = 1.0f; }
+
+	// aici in renderScene() se foloseste glPolygonMode(GL_FRONT_AND_BACK, modPoligon) pentru a comuta intre cele 3 moduri de desenare
+	// 1 = solid, 2 = wireframe (doar muchiile), 3 = doar varfurile (puncte)
+	if (key == GLFW_KEY_1) modPoligon = GL_FILL;
+	if (key == GLFW_KEY_2) modPoligon = GL_LINE;
+	if (key == GLFW_KEY_3) modPoligon = GL_POINT;
+	// 4 = comuta intre smooth (normale interpolate) si flat (o normala pe triunghi)
+	if (key == GLFW_KEY_4) flatOn = !flatOn; // se trimite catre fragment shader prin uniforma flatShading (0 = smooth, 1 = flat)
+	// C = porneste / opreste turul automat al camerei (trece in camera libera)
+	if (key == GLFW_KEY_C) {
+		turOn = !turOn;
+		turTimp = 0.0f;
+		modJucator = false;
+	}
+
+	// TAB = reia duelul de la inceput
+	if (key == GLFW_KEY_TAB) { timpDuel = 0.0f; sabiiOn = true; stareVeche = stareaCurenta(); }
+	if (key == GLFW_KEY_L) sabiiOn = !sabiiOn;  // vizibilitatea lamelor in timpul luptei
+	// P = afiseaza pozitia camerei (in titlul ferestrei si in consola) - pentru raportat buguri din scena
+	if (key == GLFW_KEY_P) {
+		glm::vec3 dir = modJucator ? camJucDir : -glm::vec3(glm::inverse(myCamera.getViewMatrix())[2]);
+		char titlu[180];
+		snprintf(titlu, sizeof(titlu), "Jucator %.1f %.1f %.1f | Camera %.1f %.1f %.1f | Directie %.2f %.2f %.2f",
+			jucPoz.x, jucPoz.y, jucPoz.z, camJucPoz.x, camJucPoz.y, camJucPoz.z, dir.x, dir.y, dir.z);
+		glfwSetWindowTitle(window, titlu);
+		printf("%s\n", titlu);
+	}
+
 }
 
 double lastX = 0.0, lastY = 0.0;
@@ -470,6 +479,7 @@ void mouseCallback(GLFWwindow* window, double xpos, double ypos) {
 	lastX = xpos;
 	lastY = ypos;
 
+	if (stareJoc != IN_JOC) { mouseInMeniu(); return; }
 	if (modJucator) {
 		// mouse-ul roteste stormtrooperul (stanga / dreapta) si camera (sus / jos)
 		jucUnghi -= xoffset;
@@ -488,6 +498,7 @@ void mouseCallback(GLFWwindow* window, double xpos, double ypos) {
 void processMovement()
 {
 	float dt = (float)frameTime; // secunde de la ultimul cadru            
+	if (stareJoc != IN_JOC) return;
 	if (modJucator) return; // in modul jucator WASD misca stormtrooperul 
 
 	// turul automat: mergem in linie dreapta de la punctul i la punctul i+1
@@ -536,6 +547,8 @@ void processMovement()
 	}
 }
 
+void focusFereastra(GLFWwindow*, int are);   // in interfata.h
+
 bool initOpenGLWindow() {
 
 	if (!glfwInit()) {
@@ -552,14 +565,14 @@ bool initOpenGLWindow() {
 
 	glfwWindowHint(GLFW_SAMPLES, 2);
 
-	if (!capturaFisier.empty()) {          // pentru poze fereastra ramane ascunsa si are marime fixa
+	if (faraFereastra) {                   // pentru poze fereastra ramane ascunsa si are marime fixa
 		glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
 		glfwWindowHint(GLFW_SCALE_TO_MONITOR, GLFW_FALSE);
 		glWindowWidth = 1600;
 		glWindowHeight = 900;
 	}
 
-	glWindow = glfwCreateWindow(glWindowWidth, glWindowHeight, "Proiect PG - Tatooine", NULL, NULL);
+	glWindow = glfwCreateWindow(glWindowWidth, glWindowHeight, "Tatooine", NULL, NULL);
 
 	if (!glWindow) {
 		fprintf(stderr, "ERROR: could not open window with GLFW3\n");
@@ -571,7 +584,7 @@ bool initOpenGLWindow() {
 	glfwSetKeyCallback(glWindow, keyboardCallback);
 	glfwSetCursorPosCallback(glWindow, mouseCallback);
 	glfwSetMouseButtonCallback(glWindow, butonMouse);
-	if (capturaFisier.empty()) glfwSetInputMode(glWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	glfwSetWindowFocusCallback(glWindow, focusFereastra);
 
 	glfwMakeContextCurrent(glWindow);
 
@@ -678,6 +691,12 @@ void adaugaCilindruPersonaj(gps::Model3D& obiect, const glm::mat4& m) {
 	glm::vec3 d = (obiect.maxim - obiect.minim) * scala;
 	float y0 = m[3][1] + obiect.minim.y * scala;
 	lume.adaugaCilindru(c.x, c.z, 0.35f * std::max(d.x, d.z), y0, y0 + d.y);
+}
+
+// personaj fara schelet care sta pe loc
+void deseneazaPersonajFix(gps::Model3D& obiect, const glm::mat4& m) {
+	if (colectezLume) adaugaCilindruPersonaj(obiect, m);
+	else deseneaza(obiect, m);
 }
 
 // matricile oaselor personajului desenat acum ajung in shader (skinning)
@@ -1106,6 +1125,18 @@ void deseneazaDuel(bool normal, glm::mat4& lamaVader, glm::mat4& lamaStarkiller)
 	}
 }
 
+// ofiterul de la poarta si releul din piata (exista si in explorare, doar ca acolo releul e linistit)
+void deseneazaObiecteMisiune(bool normal) {
+	deseneazaPersonajFix(tehnicianStand, pozitie(OFITER_POZ.x, OFITER_POZ.y, OFITER_POZ.z, OFITER_UNGHI));
+	const glm::mat4 m = matriceReleu();
+	deseneaza(releu, m);
+	if (colectezLume) return;                  // antena se roteste, iar memoria se scoate: nu sunt pereti
+	deseneaza(releuAntena, glm::rotate(m, 0.35f * (float)timpJoc, glm::vec3(0.0f, 1.0f, 0.0f)));
+	if (!modMisiune || misiune.etapa() == Etapa::Curier || misiune.etapa() == Etapa::Releu)
+		deseneaza(releuMemorie, m * glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, 0.407f, 0.914f) * (0.35f * progresReleu)));   // iese pe normala consolei
+	if (normal) deseneazaLuminos(releulEActiv() ? releuRosu : releuAlbastru, m);
+}
+
 // toata scena; pasUmbra = desenam in harta de umbre (fara cer, obiecte indepartate si lumini)
 void deseneazaScena(bool pasUmbra)
 {
@@ -1132,6 +1163,7 @@ void deseneazaScena(bool pasUmbra)
 		deseneaza(speederBike, model);
 	}
 	deseneazaPiete();
+	deseneazaObiecteMisiune(normal);
 	deseneazaBarman();                                        // barmanul sta cu palmele pe tejghea
 	deseneazaClientiCantina();                                // clientii din cantina (asezati la mese + jawa la tejghea) beau si mananca
 
@@ -1439,6 +1471,10 @@ void trimiteLumini(glm::vec3 centru) {
 		const LuminaPunct& l = inSala ? luminiCantina[k] : luminiPunct[alese[k]];
 		poz[k] = glm::vec3(l.x, l.y, l.z); cul[k] = glm::vec3(l.r, l.g, l.b); raza[k] = l.raza;
 	}
+	if (!inSala && glm::distance(centru, RELEU_POZ) < 150.0f) {   // releul lumineaza si el; daca lista e plina, ia locul celei mai departate lampi
+		const int k = n < 8 ? n++ : 7;
+		poz[k] = glm::vec3(matriceReleu() * glm::vec4(0.0f, 5.0f, 2.6f, 1.0f)); cul[k] = luminaReleu(); raza[k] = 14.0f;
+	}
 	GLuint p = myCustomShader.shaderProgram;
 	glUniform1i(glGetUniformLocation(p, "nrLumini"), n);
 	if (n > 0) {
@@ -1449,7 +1485,7 @@ void trimiteLumini(glm::vec3 centru) {
 }
 
 // E cauta mai intai usa spre care privim, apoi cea mai apropiata de pe acelasi nivel.
-int usaApropiata() {
+int usaApropiata(bool* privita) {
 	// rezultat: i pentru usa imperiala i, NR_USI_IMPERIALE + j pentru usa j din sat
 	// in modul jucator cautam langa stormtrooper; in camera libera, langa camera (picioarele = camera - inaltimea ochilor)
 	glm::vec3 poz = jucPoz;
@@ -1461,6 +1497,7 @@ int usaApropiata() {
 		if (glm::length(fata) > 0.001f) fata = glm::normalize(fata);
 	}
 	int best = -1; float dmin = 1e9f;
+	if (privita) *privita = false;
 	for (int k = 0; k < NR_USI_IMPERIALE + NR_USI_SAT; k++) {
 		float x, y, z, latime, inaltime, unghi;
 		if (k < NR_USI_IMPERIALE) {
@@ -1488,7 +1525,7 @@ int usaApropiata() {
 			if (inFata) d = t;
 		}
 		if (!inFata) d += glm::dot(spreUsa, fata) < 0.0f ? 100.0f : 50.0f;
-		if (d < dmin) { dmin = d; best = k; }
+		if (d < dmin) { dmin = d; best = k; if (privita) *privita = inFata; }
 	}
 	return best;
 }
@@ -1556,6 +1593,7 @@ bool inCantina(const glm::vec3& p) {
 // impinge jucatorul afara din pereti (doua sfere: la genunchi si la piept)
 // In cantina folosim doua sfere mai mici. A doua tine camera departe de peretii inclinati.
 void ciocnesteJucator(glm::vec3& p) {
+	impingeDinCurier(p, JUC_RAZA);
 	if (inCantina(p)) {
 		for (int k = 0; k < 3; k++) {
 			glm::vec3 mijloc = p + glm::vec3(0.0f, 1.7f, 0.0f);
@@ -1574,6 +1612,13 @@ void ciocnesteJucator(glm::vec3& p) {
 		lume.impingeSfera(sus, JUC_RAZA); ciocnireUsi(sus, JUC_RAZA);
 		p.x = sus.x; p.z = sus.z;
 	}
+}
+
+// primul speeder aflat la mai putin de 8 unitati de jucator, sau -1
+int speederApropiat() {
+	for (int i = 0; i < NR_SPEEDERE; i++)
+		if (glm::distance(glm::vec2(jucPoz.x, jucPoz.z), glm::vec2(speedere[i].x, speedere[i].z)) < 8.0f) return i;
+	return -1;
 }
 
 // jucatorul sta pe sa: soldurile lui sunt pe sa
@@ -1637,7 +1682,7 @@ void actualizeazaJucator(float dt) {
 	glm::vec3 fata(sinf(u), 0.0f, cosf(u));
 	glm::vec3 dreapta = glm::cross(fata, glm::vec3(0.0f, 1.0f, 0.0f));
 	glm::vec3 dir(0.0f);
-	if (modJucator) {
+	if (controlJucator()) {
 		if (pressedKeys[GLFW_KEY_W]) dir += fata;
 		if (pressedKeys[GLFW_KEY_S]) dir -= fata;
 		if (pressedKeys[GLFW_KEY_D]) dir += dreapta;
@@ -1701,6 +1746,7 @@ glm::mat4 vedereJucator() {
 // ---------------------------------------------------------------------------------------------------
 // Transformari din taste pe Death Star (translatie: sageti + PageUp/PageDown, rotatie: J/K, scalare: M/N, reset: R)
 void actualizeazaTransformariObiect(float dt) {
+	if (modMisiune) return;
 	if (pressedKeys[GLFW_KEY_LEFT])      dsPozitie.x -= 600.0f * dt;
 	if (pressedKeys[GLFW_KEY_RIGHT])     dsPozitie.x += 600.0f * dt;
 	if (pressedKeys[GLFW_KEY_UP])        dsPozitie.z -= 600.0f * dt;
@@ -1743,6 +1789,7 @@ void actualizeazaBlaster(float dt) {
 	if (!activ) afisare = 0;
 	if (activ && apasat && pauza == 0) {
 		focNou = true;
+		if (modMisiune) misiune.focTras();
 		pauza = 0.18f;
 		afisare = 2.2f;
 	}
@@ -1822,6 +1869,8 @@ void deseneazaBlaster(const glm::mat4& view) {
 	}
 }
 
+#include "interfata.h"    // regulile misiunii, meniurile si HUD-ul
+
 // Un pas al simularii. Aici se schimba lumea; renderScene() doar o deseneaza.
 void actualizeazaJoc(float dt)
 {
@@ -1836,6 +1885,7 @@ void actualizeazaJoc(float dt)
 	actualizeazaAnimale(dt);
 	actualizeazaUsi(dt);
 	actualizeazaBlaster(dt);
+	actualizeazaMisiune(dt);
 }
 
 void renderScene()
@@ -1846,6 +1896,7 @@ void renderScene()
 		view = myCamera.getViewMatrix();
 		camJucPoz = glm::vec3(glm::inverse(view)[3]);
 	}
+	vedereCadru = view;
 
 	// ---- pasul 1: harta de umbre ----
 	if (iluminareOn && umbreOn) {
@@ -1938,18 +1989,27 @@ void incarca(gps::Model3D& obiect, std::string nume) {
 	obiect.LoadModel("objects/" + nume + "/" + nume + ".obj", "objects/" + nume + "/");
 }
 
+#include "proba.h"        // misiunea jucata automat, pentru verificare
+
+// --proba [folder]: misiunea jucata automat de trei ori (proba.h); codul de iesire e 0 daca a mers
 // --captura poza.png [secunde] [x y z rotire inclinare]; fara x y z, poza e din ochii jucatorului
 bool citesteArgumente(int argc, const char* argv[]) {
 	if (argc < 2) return true;
+	if (std::string(argv[1]) == "--proba" && argc <= 3) {
+		faraFereastra = probaPornita = true;
+		if (argc == 3) probaFolder = std::filesystem::absolute(argv[2]).string();
+		return true;
+	}
 	bool pozitie = argc == 9;
 	if (std::string(argv[1]) != "--captura" || (argc != 3 && argc != 4 && !pozitie)) {
-		fprintf(stderr, "Folosire: PGproject [--captura poza.png [secunde] [x y z rotire inclinare]]\n");
+		fprintf(stderr, "Folosire: PGproject [--captura poza.png [secunde] [x y z rotire inclinare]] [--proba [folder]]\n");
 		return false;
 	}
+	faraFereastra = true;
 	capturaFisier = std::filesystem::absolute(argv[2]).string();   // inainte sa schimbam folderul curent
 	if (argc >= 4) capturaSecunde = (float)atof(argv[3]);
 	if (pozitie) {
-		modJucator = false;
+		capturaCamera = true;
 		glm::vec3 poz((float)atof(argv[4]), (float)atof(argv[5]), (float)atof(argv[6]));
 		yaw = (float)atof(argv[7]);
 		pitch = (float)atof(argv[8]);
@@ -1993,8 +2053,7 @@ int main(int argc, const char* argv[]) {
 	myCustomShader.useShaderProgram();
 	initUmbre();
 	for (int i = 0; i < NR_OASE; i++) oaseNeutre[i] = glm::mat4(1.0f);
-	for (int i = 0; i < NR_USI_IMPERIALE; i++) { usaDeschidere[i] = 0.0f; usaDeschisa[i] = false; }
-	for (int i = 0; i < NR_USI_SAT; i++) { usaSatDeschidere[i] = 0.0f; usaSatDeschisa[i] = false; usaSatCeruta[i] = false; }
+	if (!hud.incarca("objects/font_hud/Rajdhani-SemiBold.ttf", "objects/font_hud/Rajdhani-Bold.ttf")) { cleanup(); return 1; }
 
 	projection = glm::perspective(glm::radians(55.0f), (float)retina_width / (float)retina_height, 0.5f, 6000.0f);
 
@@ -2091,6 +2150,12 @@ int main(int argc, const char* argv[]) {
 	incarca(usaStanga, "usa_st");     // usa imperiala animata: jumatatea stanga
 	incarca(usaDreapta, "usa_dr");    // si jumatatea dreapta
 	incarca(geam, "geam");
+	incarca(releu, "releu");
+	releuAntena.LoadModel("objects/releu/releu_antena.obj", "objects/releu/");
+	releuMemorie.LoadModel("objects/releu/releu_memorie.obj", "objects/releu/");
+	releuRosu.LoadModel("objects/releu/releu_lumina_rosu.obj", "objects/releu/");
+	releuAlbastru.LoadModel("objects/releu/releu_lumina_albastru.obj", "objects/releu/");
+	incarca(rucsacCurier, "curier_rucsac");
 	incarca(canatStanga, "usa_tatooine_st");    // usa dubla din sat: canatul stang
 	incarca(canatDreapta, "usa_tatooine_dr");   // si cel drept
 	incarca(golUsa, "gol_usa");             // golul negru din spatele ei
@@ -2098,13 +2163,13 @@ int main(int argc, const char* argv[]) {
 	// lumea fizica (coliziuni) + jucatorul pus pe sol
 	initUmbreCantina();  // UMBRE: cantina este deja incarcata, deci putem genera atlasul static.
 	construiesteLumea();
-	initCetateni();
-	initPatrule();
-	initATST();
-	initAnimale();
-	jucPoz.y = lume.inaltimeSol(jucPoz.x, jucPoz.z, 1000.0f, 0.0f);
+	if (capturaFisier.empty()) schimbaStarea(MENIU);
+	else {                                  // poza: explorare, fara meniu si fara HUD
+		incepeRunda(false);
+		modJucator = !capturaCamera;
+		schimbaStarea(IN_JOC);
+	}
 
-	stareVeche = stareaCurenta();
 	double acumulat = 0.0;                  // timp trecut, inca nesimulat
 	double previousFrame = glfwGetTime();
 
@@ -2115,7 +2180,7 @@ int main(int argc, const char* argv[]) {
 		// Un cadru lent (ex. la F11) nu trebuie sa arunce camera cativa metri.
 		frameTime = std::min(now - previousFrame, 0.05);
 		previousFrame = now;
-		if (!capturaFisier.empty()) frameTime = 1.0 / 60.0;   // aceeasi poza de fiecare data, oricat de rapid e PC-ul
+		if (faraFereastra) frameTime = 1.0 / 60.0;   // aceeasi poza de fiecare data, oricat de rapid e PC-ul
 
 		if (retina_width == 0 || retina_height == 0) {
 			glfwWaitEvents();
@@ -2123,10 +2188,17 @@ int main(int argc, const char* argv[]) {
 			continue;
 		}
 
-		for (acumulat += frameTime; acumulat >= PAS_SIMULARE; acumulat -= PAS_SIMULARE)
-			actualizeazaJoc((float)PAS_SIMULARE);
+		if (probaPornita) pasProba();        // apasa tastele in locul jucatorului
+		timpEcran += (float)frameTime;
+		// in pauza si la rezultat lumea sta pe loc; in spatele meniului de start merge mai departe
+		if (stareJoc == IN_JOC || stareJoc == MENIU)
+			for (acumulat += frameTime; acumulat >= PAS_SIMULARE; acumulat -= PAS_SIMULARE)
+				actualizeazaJoc((float)PAS_SIMULARE);
+		if (stareJoc == MENIU) cameraMeniului();
 		processMovement();   // camera libera se misca la fiecare cadru
 		deseneazaCadru((float)(acumulat / PAS_SIMULARE));
+		if (capturaFisier.empty()) deseneazaInterfata();
+		if (probaPornita) pozaProbei();
 
 		if (!capturaFisier.empty() && timpJoc >= capturaSecunde) {
 			bool ok = salveazaCadrul(capturaFisier, retina_width, retina_height);
@@ -2139,5 +2211,5 @@ int main(int argc, const char* argv[]) {
 
 	cleanup();
 
-	return 0;
+	return probaPornita ? rezultatProba : 0;
 }

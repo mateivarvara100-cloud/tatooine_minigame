@@ -158,6 +158,47 @@ struct Lume {
 		return a + ab * (vb * den) + ac * (vc * den);
 	}
 
+	// primul triunghi lovit de raza care pleaca din o pe directia d (lungime 1), mai aproape de "departe"
+	// mergem din celula in celula de-a lungul razei, deci testam doar triunghiurile de langa ea; t = distanta pana la impact
+	bool raza(glm::vec3 o, glm::vec3 d, float departe, float& t) const {
+		t = departe;
+		if (nx == 0) return false;
+		bool lovit = false;
+		int cx = (int)floorf((o.x - x0) / celula), cz = (int)floorf((o.z - z0) / celula);
+		const int sensX = d.x > 0.0f ? 1 : -1, sensZ = d.z > 0.0f ? 1 : -1;
+		// distanta pe raza dintre doua linii ale grilei si pana la prima linie, pe fiecare axa
+		const float pasX = std::fabs(d.x) > 1e-7f ? celula / std::fabs(d.x) : 1e30f;
+		const float pasZ = std::fabs(d.z) > 1e-7f ? celula / std::fabs(d.z) : 1e30f;
+		float urmX = pasX < 1e30f ? (x0 + (cx + (sensX > 0 ? 1 : 0)) * celula - o.x) / d.x : 1e30f;
+		float urmZ = pasZ < 1e30f ? (z0 + (cz + (sensZ > 0 ? 1 : 0)) * celula - o.z) / d.z : 1e30f;
+		// ne oprim cand celula urmatoare incepe dupa cel mai apropiat impact
+		for (float intrare = 0.0f; intrare <= t;) {
+			if (cx >= 0 && cx < nx && cz >= 0 && cz < nz) {
+				size_t k = (size_t)cz * nx + cx;
+				for (int j = start[k]; j < start[k + 1]; j++) {
+					const int i = lista[j];
+					const float dist = razaTriunghi(o, d, tri[3 * i], tri[3 * i + 1], tri[3 * i + 2]);
+					if (dist >= 0.0f && dist < t) { t = dist; lovit = true; }
+				}
+			}
+			if (urmX < urmZ) { intrare = urmX; urmX += pasX; cx += sensX; }
+			else { intrare = urmZ; urmZ += pasZ; cz += sensZ; }
+		}
+		return lovit;
+	}
+
+	// distanta pana la triunghiul abc (din orice parte a lui) sau -1 daca raza nu il atinge (Moller-Trumbore)
+	static float razaTriunghi(glm::vec3 o, glm::vec3 d, glm::vec3 a, glm::vec3 b, glm::vec3 c) {
+		const glm::vec3 ab = b - a, ac = c - a, p = glm::cross(d, ac);
+		const float det = glm::dot(ab, p);
+		if (std::fabs(det) < 1e-9f) return -1.0f;          // raza e paralela cu triunghiul
+		const glm::vec3 ao = o - a, q = glm::cross(ao, ab);
+		// u, v = coordonatele baricentrice ale punctului de impact
+		const float u = glm::dot(ao, p) / det, v = glm::dot(d, q) / det;
+		if (u < 0.0f || v < 0.0f || u + v > 1.0f) return -1.0f;
+		return glm::dot(ac, q) / det;
+	}
+
 	// impinge o sfera (doar orizontal) afara din peretii cu care se intersecteaza; true = a atins ceva
 	bool impingeSfera(glm::vec3& centru, float raza) const {
 		if (nx == 0) return false;
