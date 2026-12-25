@@ -343,7 +343,7 @@ void probaLupta() {
 		if ((esteAtacat() || !trasoare.empty()) && timpPasProba - ultimaPoza > 1.1f && poze < 9) { ultimaPoza = timpPasProba; pozaCeruta = "lupta" + std::to_string(++poze); }
 		return false;
 	}, 120.0f);
-	verifica("trei lovituri doboara un droid", []() { return misiune.nimerite() == 9 && viata.inViata(); });
+	verifica("patru lovituri doboara un droid", []() { return misiune.nimerite() == 12 && viata.inViata(); });
 	adaugaPas("lupta: explozia", []() { return timpPasProba > 0.55f; });
 	poza("droid_doborat");
 	iaMemoria(r);
@@ -363,6 +363,11 @@ void probaLupta() {
 	adaugaPas("lupta: garzile de la poarta doboara vanatorii", []() {
 		static bool pozaFacuta = false;
 		if (garziLupta >= 0.95f && !proiectile.empty() && !pozaFacuta && intoarcePrivirea(glm::vec3(358.0f, 5.0f, -330.0f), 6.0f)) { pozaFacuta = true; pozaCeruta = "garzi"; }
+		const int ranit = viata.puncte() < 70.0f ? droidulApropiat(70.0f, true) : -1;
+		if (ranit >= 0) {
+			trageIn(ranit);
+			return false;
+		}
 		if (pozaFacuta || garziLupta < 0.95f) {
 			const int i = droidulApropiat(300.0f, false);
 			if (i >= 0) intoarcePrivirea(santinele[i].poz(), 5.0f);

@@ -4,8 +4,8 @@
 #include <cmath>
 
 namespace {
-	const float VITEZA_PATRULARE = 7.0f, VITEZA_CAUTARE = 12.0f, VITEZA_URMARIRE = 21.0f, VITEZA_VANATOARE = 27.0f, VITEZA_LATERALA = 10.0f;
-	const float ACCELERATIE = 34.0f;
+	const float VITEZA_PATRULARE = 7.0f, VITEZA_CAUTARE = 12.0f, VITEZA_URMARIRE = 21.0f, VITEZA_VANATOARE = 27.0f, VITEZA_LATERALA = 15.0f;
+	const float ACCELERATIE = 48.0f;
 
 	glm::vec2 plan(glm::vec3 p) { return glm::vec2(p.x, p.z); }
 	float grade(glm::vec2 d) { return glm::degrees(std::atan2(d.x, d.y)); }
@@ -59,7 +59,7 @@ void Santinela::schimba(StareSantinela s) {
 	ajunsa_ = false;
 	if (s != StareSantinela::Cauta) grabita_ = false;
 	if (s == StareSantinela::Ataca) {
-		avertizare_ = vanator_ ? 0.5f : 0.8f;
+		avertizare_ = vanator_ ? 0.3f : 0.5f;
 		faraContact_ = apel_ = 0.0f;
 		focuriRafala_ = 3;
 		pauzaFoc_ = 0.0f;
@@ -211,12 +211,12 @@ void Santinela::ataca(float dt, const Imprejurimi& lume, std::vector<EvenimentSa
 
 	intoarce(piept(ultimaPozitie_), 220.0f, dt);
 	schimbaSensul_ -= dt;
-	if (schimbaSensul_ <= 0.0f) { sens_ = -sens_; schimbaSensul_ = aleator(0.9f, 2.0f); }
+	if (schimbaSensul_ <= 0.0f) { sens_ = -sens_; schimbaSensul_ = aleator(0.5f, 1.4f); }
 	const glm::vec2 fata = spre / departe, lateral(fata.y, -fata.x);
 	glm::vec2 v = lateral * (sens_ * VITEZA_LATERALA);
 	if (departe > 34.0f) v += fata * (vanator_ ? VITEZA_VANATOARE : VITEZA_CAUTARE);
 	else if (departe < 16.0f) v -= fata * VITEZA_LATERALA;
-	if (cheamaAjutor) v = -fata * (departe < 26.0f ? 6.0f : 0.0f);
+	if (cheamaAjutor && departe < 26.0f) v -= fata * 6.0f;
 	misca(v, dt, *lume.harta);
 
 	pauzaFoc_ = std::max(0.0f, pauzaFoc_ - dt);
@@ -224,14 +224,14 @@ void Santinela::ataca(float dt, const Imprejurimi& lume, std::vector<EvenimentSa
 	if (std::fabs(diferenta(grade(spre), unghi_)) > 12.0f) return;
 	const glm::vec3 origine = gura(tun_++);
 	glm::vec3 tinta = piept(lume.jucator);
-	tinta += lume.vitezaJucator * (glm::length(tinta - origine) / VITEZA_FOC * aleator(0.2f, 0.8f));
+	tinta += lume.vitezaJucator * (glm::length(tinta - origine) / VITEZA_FOC * aleator(0.4f, 1.0f));
 	glm::vec3 d = glm::normalize(tinta - origine);
 	const glm::vec3 dreapta = glm::normalize(glm::cross(d, glm::vec3(0.0f, 1.0f, 0.0f))), sus = glm::cross(dreapta, d);
-	const float abatere = 0.045f * std::sqrt(aleator(0.0f, 1.0f)), rotire = aleator(0.0f, 6.2832f);
+	const float abatere = 0.036f * std::sqrt(aleator(0.0f, 1.0f)), rotire = aleator(0.0f, 6.2832f);
 	d = glm::normalize(d + dreapta * (abatere * std::cos(rotire)) + sus * (abatere * std::sin(rotire)));
 	e.push_back({ Semnal::Trage, numar_, origine, d });
 	if (--focuriRafala_ > 0) pauzaFoc_ = 0.2f;
-	else { focuriRafala_ = 3; pauzaFoc_ = aleator(1.0f, 1.6f); }
+	else { focuriRafala_ = 3; pauzaFoc_ = aleator(0.8f, 1.3f); }
 }
 
 void Santinela::cade(float dt, const Navigatie& harta, std::vector<EvenimentSantinela>& e) {

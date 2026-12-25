@@ -33,9 +33,9 @@ static void testArma() {
 static void testViata() {
 	Viata v;
 	VERIFICA(!v.loveste(40.0f) && v.puncte() == 60.0f);
-	for (float t = 0.0f; t < 4.0f; t += DT) v.actualizeaza(DT);
+	for (float t = 0.0f; t < 5.5f; t += DT) v.actualizeaza(DT);
 	VERIFICA(v.puncte() == 60.0f);
-	for (float t = 0.0f; t < 4.0f; t += DT) v.actualizeaza(DT);
+	for (float t = 0.0f; t < 5.5f; t += DT) v.actualizeaza(DT);
 	VERIFICA(v.puncte() == Viata::PLINA);
 	VERIFICA(v.loveste(120.0f) && !v.inViata() && !v.loveste(5.0f));
 	v.actualizeaza(30.0f);
@@ -132,6 +132,7 @@ static void testSantinela() {
 		Santinela s;
 		s.incepePatrula(0, traseu, false, a.harta);
 		a.in.jucator = glm::vec3(0.0f, 0.0f, -80.0f);
+		VERIFICA(!s.loveste(Arma::PUTERE, INAINTE, a.in.jucator));
 		VERIFICA(!s.loveste(Arma::PUTERE, INAINTE, a.in.jucator));
 		VERIFICA(!s.loveste(Arma::PUTERE, INAINTE, a.in.jucator));
 		VERIFICA(s.loveste(Arma::PUTERE, INAINTE, a.in.jucator));

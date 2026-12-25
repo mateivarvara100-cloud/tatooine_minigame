@@ -39,8 +39,11 @@ struct Lovitura { FelLovitura ce; float t; glm::vec3 normala; int cine; };
 enum { CU_OAMENI = 1, CU_SANTINELE = 2, CU_JUCATOR = 4 };
 
 std::vector<Lume::Cilindru> oameni;
+bool oameniVechi = true;
 
 void adunaOamenii() {
+	if (!oameniVechi) return;
+	oameniVechi = false;
 	oameni.clear();
 	for (const Cetatean& c : cetateni)
 		if (c.stare != INAUNTRU) oameni.push_back({ c.poz.x, c.poz.z, 1.0f, c.poz.y, c.poz.y + (c.tip == JAWA ? 3.3f : 5.7f) });
@@ -115,6 +118,7 @@ Lovitura trageRaza(glm::vec3 o, glm::vec3 d, float departe, int cu) {
 		incearca(L_USA, razaCutie(o, d, m, speederBike.minim, speederBike.maxim, n), -1);
 	}
 	if (cu & CU_OAMENI) {
+		adunaOamenii();
 		for (const Lume::Cilindru& c : lume.cilindri) incearca(L_OM, razaCilindru(o, d, c.x, c.z, c.raza, c.y0, c.y1, n), -1);
 		for (const Lume::Cilindru& c : oameni) incearca(L_OM, razaCilindru(o, d, c.x, c.z, c.raza, c.y0, c.y1, n), -1);
 	}
@@ -132,8 +136,8 @@ struct Ranire { glm::vec3 deUnde; float varsta; };
 struct LuminaScurta { glm::vec3 poz, culoare; float raza, varsta, durata; };
 
 const float VITEZA_TRASOR = 520.0f, BATAIE = 380.0f;
-const float PUTERE_DROID = 6.0f, PUTERE_GARDA = 25.0f;
-const float ZGOMOT_FOC = 45.0f, ZGOMOT_IMPACT = 35.0f, ZGOMOT_ALERGARE = 22.0f, ZGOMOT_SPEEDER = 60.0f;
+const float PUTERE_DROID = 8.0f, PUTERE_GARDA = 25.0f;
+const float ZGOMOT_FOC = 80.0f, ZGOMOT_IMPACT = 35.0f, ZGOMOT_ALERGARE = 22.0f, ZGOMOT_SPEEDER = 60.0f;
 const float SECUNDE_MOARTE = 2.0f;
 
 std::vector<Trasor> trasoare;
@@ -144,6 +148,7 @@ std::mt19937 zarLupta(11);
 
 float afisare = 0.0f, ridicata = 0.0f, coborata = 0.0f;
 std::vector<float> droidVazut;
+std::vector<char> droidLaVedere;
 float marcajLovitura = 0.0f, zguduire = 0.0f, timpMoarte = 0.0f;
 bool marcajDoborat = false;
 int valVanatori = 0;
@@ -442,11 +447,16 @@ void actualizeazaGarzile(float dt) {
 }
 
 void actualizeazaDroiziiVazuti(float dt) {
+	static size_t rand = 0;
+	const size_t RANDURI = 12;
+	rand = (rand + 1) % RANDURI;
 	droidVazut.resize(santinele.size(), 0.0f);
+	droidLaVedere.resize(santinele.size(), 0);
+	const glm::vec3 ochi = ochiiJucatorului();
 	for (size_t i = 0; i < santinele.size(); i++) {
 		const glm::vec3 loc = santinele[i].poz();
-		const bool vazut = santinele[i].activa() && glm::distance(loc, ochiiJucatorului()) < 150.0f && vedereLibera(ochiiJucatorului(), loc);
-		droidVazut[i] = glm::clamp(droidVazut[i] + (vazut ? 6.0f : -2.5f) * dt, 0.0f, 1.0f);
+		if (i % RANDURI == rand) droidLaVedere[i] = santinele[i].activa() && glm::distance(loc, ochi) < 150.0f && vedereLibera(ochi, loc);
+		droidVazut[i] = glm::clamp(droidVazut[i] + (droidLaVedere[i] ? 6.0f : -2.5f) * dt, 0.0f, 1.0f);
 	}
 }
 
@@ -461,7 +471,7 @@ void actualizeazaLupta(float dt) {
 	for (LuminaScurta& l : luminiScurte) l.varsta += dt;
 	luminiScurte.erase(std::remove_if(luminiScurte.begin(), luminiScurte.end(), [](const LuminaScurta& l) { return l.varsta > l.durata; }), luminiScurte.end());
 
-	adunaOamenii();
+	oameniVechi = true;
 	if (modMisiune) {
 		actualizeazaSantinelele(dt);
 		actualizeazaVanatoarea();
@@ -486,6 +496,7 @@ void incepeLupta(bool cuMisiune) {
 	luminiScurte.clear();
 	zarLupta.seed(11);
 	droidVazut.clear();
+	droidLaVedere.clear();
 	afisare = ridicata = coborata = marcajLovitura = zguduire = timpMoarte = garziLupta = 0.0f;
 	pauzaZgomotSpeeder = pauzaFumEpave = 0.0f;
 	for (float& p : pauzaGarzi) p = 0.0f;

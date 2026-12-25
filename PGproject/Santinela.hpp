@@ -26,7 +26,7 @@ struct Imprejurimi {
 class Santinela {
 public:
 	static constexpr float RAZA = 1.5f, PLUTIRE = 5.2f;
-	static constexpr float VIATA = 75.0f;
+	static constexpr float VIATA = 100.0f;
 	static constexpr float VEDERE = 62.0f, SEMIUNGHI = 38.0f;
 	static constexpr float VITEZA_FOC = 110.0f;
 	static constexpr float SECUNDE_APEL = 2.0f;

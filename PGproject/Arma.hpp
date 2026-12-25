@@ -48,7 +48,7 @@ public:
 
 	void actualizeaza(float dt) {
 		deLaLovitura_ += dt;
-		if (inViata() && deLaLovitura_ > 4.5f) puncte_ = std::min(PLINA, puncte_ + 14.0f * dt);
+		if (inViata() && deLaLovitura_ > 6.0f) puncte_ = std::min(PLINA, puncte_ + 14.0f * dt);
 	}
 
 private:
