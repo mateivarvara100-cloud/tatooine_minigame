@@ -131,6 +131,7 @@ void preda(const std::string& r) {
 
 void scrieProba() {
 	adaugaPas("meniul de start", []() { return stareJoc == MENIU && timpEcran > 1.0f; });
+	verifica("jocul porneste in engleza", []() { return limba == 1; });
 	poza("meniu");
 	tasta("Enter: incepe misiunea", GLFW_KEY_ENTER);
 
@@ -200,9 +201,9 @@ void scrieProba() {
 	tasta("Jos", GLFW_KEY_DOWN);
 	tasta("Jos", GLFW_KEY_DOWN);
 	tasta("Enter: limba", GLFW_KEY_ENTER);
-	verifica("textele sunt in engleza", []() { return limba == 1; });
-	adaugaPas("meniul in engleza", []() { return timpEcran > 1.0f; });
-	poza("meniu_en");
+	verifica("textele sunt in romana", []() { return limba == 0; });
+	adaugaPas("meniul in romana", []() { return timpEcran > 1.0f; });
+	poza("meniu_ro");
 }
 
 // inainte de fiecare cadru

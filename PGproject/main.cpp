@@ -456,7 +456,7 @@ void keyboardCallback(GLFWwindow* window, int key, int scancode, int action, int
 	if (key == GLFW_KEY_P) {
 		glm::vec3 dir = modJucator ? camJucDir : -glm::vec3(glm::inverse(myCamera.getViewMatrix())[2]);
 		char titlu[180];
-		snprintf(titlu, sizeof(titlu), "Jucator %.1f %.1f %.1f | Camera %.1f %.1f %.1f | Directie %.2f %.2f %.2f",
+		snprintf(titlu, sizeof(titlu), "Player %.1f %.1f %.1f | Camera %.1f %.1f %.1f | Direction %.2f %.2f %.2f",
 			jucPoz.x, jucPoz.y, jucPoz.z, camJucPoz.x, camJucPoz.y, camJucPoz.z, dir.x, dir.y, dir.z);
 		glfwSetWindowTitle(window, titlu);
 		printf("%s\n", titlu);

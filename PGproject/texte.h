@@ -31,11 +31,11 @@
 	X(OBIECTIV,         "OBIECTIV",                            "OBJECTIVE") \
 	X(OBIECTIV_NOU,     "OBIECTIV NOU",                        "NEW OBJECTIVE") \
 	X(O_CURIER,         "Vorbește cu curierul de la poartă",   "Talk to the courier at the gate") \
-	X(O_RELEU,          "Ia memoria releului din piață",       "Take the memory from the market relay") \
-	X(O_PREDARE,        "Du memoria ofițerului de la poartă",  "Bring the memory to the officer at the gate") \
+	X(O_RELEU,          "Ia memoria releului din piață",       "Take the memory core from the market relay") \
+	X(O_PREDARE,        "Du memoria ofițerului de la poartă",  "Bring the memory core to the officer at the gate") \
 	X(A_CURIER,         "Vorbește cu curierul",                "Talk to the courier") \
-	X(A_RELEU,          "Ține apăsat: scoate memoria",         "Hold: take the memory") \
-	X(A_OFITER,         "Predă memoria",                       "Hand over the memory") \
+	X(A_RELEU,          "Ține apăsat: scoate memoria",         "Hold to remove the memory core") \
+	X(A_OFITER,         "Predă memoria",                       "Hand over the memory core") \
 	X(A_DESCHIDE,       "Deschide ușa",                        "Open the door") \
 	X(A_INCHIDE,        "Închide ușa",                         "Close the door") \
 	X(A_URCA,           "Urcă pe speeder",                     "Get on the speeder") \
@@ -44,13 +44,13 @@
 	X(CURIER,           "CURIERUL",                            "COURIER") \
 	X(OFITER,           "OFIȚERUL",                            "OFFICER") \
 	X(D_CURIER_1,       "Nu trageți! Sunt curier, vin din piață.", \
-	                    "Don't shoot! I'm a courier, I come from the market.") \
+	                    "Don't shoot! I'm a courier. I've come from the market.") \
 	X(D_CURIER_2,       "Un releu defect a preluat droizii de pază. Nu mai ascultă de nimeni.", \
-	                    "A faulty relay took over the guard droids. They no longer obey anyone.") \
+	                    "A faulty relay has taken over the guard droids. They don't obey anyone anymore.") \
 	X(D_OFITER_1,       "Soldat, mergi în piață, scoate memoria releului și adu-mi-o aici.", \
-	                    "Trooper, go to the market, take the memory out of the relay and bring it to me.") \
+	                    "Trooper, go to the market, pull the memory core out of the relay and bring it to me.") \
 	X(D_OFITER_2,       "Asta e memoria releului? Bine lucrat, soldat.", \
-	                    "Is that the relay's memory? Good work, trooper.") \
+	                    "Is that the relay's memory core? Good work, trooper.") \
 	X(D_OFITER_3,       "Acum aflăm cine l-a stricat.", \
 	                    "Now we find out who tampered with it.") \
 	X(R_TIMP,           "Timp",                                "Time") \
@@ -73,5 +73,5 @@ static const char* const texte[NR_TEXTE][2] = {
 #undef X
 };
 
-int limba = 0;                        // 0 = romana, 1 = engleza
+int limba = 1;                        // 0 = romana, 1 = engleza (se schimba si din meniu)
 const char* tx(Text t) { return texte[t][limba]; }
