@@ -4,7 +4,9 @@
 #if defined (__APPLE__)
     #include <OpenGL/gl3.h>
 #else
+    #ifndef GLEW_STATIC
     #define GLEW_STATIC
+    #endif
     #include <GL/glew.h>
 #endif
 

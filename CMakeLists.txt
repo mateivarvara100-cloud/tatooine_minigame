@@ -1,0 +1,39 @@
+cmake_minimum_required(VERSION 3.24)
+project(PGproject LANGUAGES C CXX)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+	set(CMAKE_BUILD_TYPE Release)
+endif()
+
+# ---- biblioteci: se descarca singure la prima configurare, cu versiuni fixe ----
+include(FetchContent)
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)   # glew cere o versiune veche, pe care CMake 4 n-o mai accepta altfel
+set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(glfw GIT_REPOSITORY https://github.com/glfw/glfw.git GIT_TAG 3.4 GIT_SHALLOW ON)
+FetchContent_Declare(glm GIT_REPOSITORY https://github.com/g-truc/glm.git GIT_TAG 1.0.1 GIT_SHALLOW ON)
+FetchContent_Declare(glew GIT_REPOSITORY https://github.com/Perlmint/glew-cmake.git GIT_TAG glew-cmake-2.2.0 GIT_SHALLOW ON)
+FetchContent_MakeAvailable(glfw glm glew)
+
+add_executable(PGproject
+	PGproject/main.cpp
+	PGproject/Camera.cpp
+	PGproject/Captura.cpp
+	PGproject/Mesh.cpp
+	PGproject/Model3D.cpp
+	PGproject/Resurse.cpp
+	PGproject/Shader.cpp
+	PGproject/SkyBox.cpp
+	PGproject/stb_image.cpp
+	PGproject/tiny_obj_loader.cpp
+)
+target_compile_features(PGproject PRIVATE cxx_std_20)
+target_compile_definitions(PGproject PRIVATE GLEW_STATIC GLM_ENABLE_EXPERIMENTAL)
+target_link_libraries(PGproject PRIVATE glfw glm::glm libglew_static)
+
+if(MSVC)
+	target_compile_options(PGproject PRIVATE /W3 /utf-8 /MP)
+	set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT PGproject)
+endif()

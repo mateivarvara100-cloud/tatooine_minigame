@@ -1,7 +1,9 @@
 ﻿#if defined (__APPLE__)
 #define GLFW_INCLUDE_GLCOREARB
 #else
+#ifndef GLEW_STATIC
 #define GLEW_STATIC
+#endif
 #include <GL/glew.h>
 #endif
 
@@ -21,7 +23,11 @@
 #include "tatooine.h"     // Tatooine: enum-ul cu tipurile de obiecte si tabelele cu pozitiile lor
 #include "animatie.h"     // scheletul personajelor animate (oase, poze, mers)
 #include "lume.h"         // coliziuni: solul, peretii, raze
+#include "Resurse.hpp"    // gaseste folderele objects/ si shaders/ pornind de la exe
+#include "Captura.hpp"    // salveaza cadrul desenat intr-un fisier .png
 #include <algorithm>
+#include <cstdlib>
+#include <filesystem>
 
 // pe laptop cu doua placi video: cere driverului placa dedicata (NVIDIA RTX / AMD), nu Intel
 #ifdef _WIN32
@@ -153,7 +159,8 @@ gps::Model3D manerSaber;   // manerul lui Starkiller
 glm::vec3 vaderPosition(0.0f, 0.0f, 0.0f);
 
 float timpDuel = 0.0f;
-double frameTime = 0.0;                     
+double frameTime = 0.0;                       // cat a durat ultimul cadru desenat (secunde)
+
 
 gps::Shader shaderUmbra;                    // shader-ul pentru harta de umbre (doar adancime)
 gps::Shader* shaderCurent = &myCustomShader;  // shader-ul cu care se deseneaza acum (scena sau umbre)
@@ -206,6 +213,57 @@ const float SPEEDER_PLUTIRE = 1.1f;              // cat pluteste deasupra solulu
 const float SPEEDER_VITEZA = 70.0f, SPEEDER_TURBO = 130.0f;   // W / W + Shift
 const glm::vec3 SPEEDER_SA(0.0f, 2.25f, -2.3f);  // saua, in coordonatele modelului (botul e spre +Z)
 const float JUC_SOLD = 3.04f;                    // inaltimea soldurilor stormtrooper-ului (9.2 * JUC_SCALA)
+
+// ---- SIMULAREA merge cu pas fix, separat de desen: la 30 sau la 300 FPS jocul se comporta la fel ----
+const double PAS_SIMULARE = 1.0 / 120.0;
+double timpJoc = 0.0;                         // ceasul jocului; animatiile il folosesc pe acesta, nu glfwGetTime()
+float ochiCurent = JUC_OCHI;                  // inaltimea camerei (coboara lin in cantina)
+float rotireTaste = 0.0f;                     // cat a rotit A / D speeder-ul in ultimul pas (grade)
+float intarziereCadru = 0.0f;                 // cu cat e cadrul desenat in urma ultimului pas (secunde)
+
+// Ce se vede miscandu-se de aproape. Pastram starea dinaintea ultimului pas, ca desenul sa poata
+// interpola intre cei doi pasi si miscarea sa fie lina la orice FPS.
+struct StareMiscare {
+	glm::vec3 jucPoz, speedere[NR_SPEEDERE];
+	float unghiSpeedere[NR_SPEEDERE];
+	float jucFaza, jucMers, ochi, timpDuel;
+	double timpJoc;
+};
+StareMiscare stareVeche;
+
+StareMiscare stareaCurenta() {
+	StareMiscare s;
+	s.jucPoz = jucPoz; s.jucFaza = jucFaza; s.jucMers = jucMers;
+	s.ochi = ochiCurent; s.timpDuel = timpDuel; s.timpJoc = timpJoc;
+	for (int i = 0; i < NR_SPEEDERE; i++) { s.speedere[i] = speedere[i]; s.unghiSpeedere[i] = unghiSpeedere[i]; }
+	return s;
+}
+
+void puneStarea(const StareMiscare& s) {
+	jucPoz = s.jucPoz; jucFaza = s.jucFaza; jucMers = s.jucMers;
+	ochiCurent = s.ochi; timpDuel = s.timpDuel; timpJoc = s.timpJoc;
+	for (int i = 0; i < NR_SPEEDERE; i++) { speedere[i] = s.speedere[i]; unghiSpeedere[i] = s.unghiSpeedere[i]; }
+}
+
+// f = 0 -> starea a, f = 1 -> starea b
+StareMiscare amestecaStari(const StareMiscare& a, const StareMiscare& b, float f) {
+	StareMiscare s;
+	s.jucPoz = glm::mix(a.jucPoz, b.jucPoz, f);
+	s.jucFaza = glm::mix(a.jucFaza, b.jucFaza, f);
+	s.jucMers = glm::mix(a.jucMers, b.jucMers, f);
+	s.ochi = glm::mix(a.ochi, b.ochi, f);
+	s.timpDuel = glm::mix(a.timpDuel, b.timpDuel, f);
+	s.timpJoc = a.timpJoc + (b.timpJoc - a.timpJoc) * f;
+	for (int i = 0; i < NR_SPEEDERE; i++) {
+		s.speedere[i] = glm::mix(a.speedere[i], b.speedere[i], f);
+		s.unghiSpeedere[i] = glm::mix(a.unghiSpeedere[i], b.unghiSpeedere[i], f);
+	}
+	return s;
+}
+
+// ---- poze facute din linia de comanda: PGproject --captura poza.png [secunde] [x y z rotire inclinare] ----
+std::string capturaFisier;                    // gol = jocul porneste normal
+float capturaSecunde = 1.0f;                  // cat ruleaza jocul inainte de poza
 
 // ---- usile imperiale: cat de deschisa e fiecare (0 = inchisa, 1 = deschisa) ----
 float usaDeschidere[NR_USI_IMPERIALE];
@@ -316,6 +374,7 @@ void keyboardCallback(GLFWwindow* window, int key, int scancode, int action, int
 			speederViteza = 0.0f;
 			float u = glm::radians(unghiSpeedere[speederAles]);
 			jucPoz = speedere[speederAles] + glm::vec3(-cosf(u), 0.0f, sinf(u)) * 3.5f;   // directia "dreapta" a speeder-ului
+			stareVeche = stareaCurenta();   // salt, nu miscare: desenul nu interpoleaza intre cele doua locuri
 		}
 		else {
 			for (int i = 0; i < NR_SPEEDERE; i++)          // urcam pe primul speeder aflat la mai putin de 8 unitati
@@ -353,7 +412,7 @@ void keyboardCallback(GLFWwindow* window, int key, int scancode, int action, int
 	}
 
 	// TAB = reia duelul de la inceput
-	if (key == GLFW_KEY_TAB) { timpDuel = 0.0f; sabiiOn = true; }
+	if (key == GLFW_KEY_TAB) { timpDuel = 0.0f; sabiiOn = true; stareVeche = stareaCurenta(); }
 	if (key == GLFW_KEY_L) sabiiOn = !sabiiOn;  // vizibilitatea lamelor in timpul luptei
 	if (key == GLFW_KEY_V) {
 		sincronizare = !sincronizare;
@@ -493,6 +552,13 @@ bool initOpenGLWindow() {
 
 	glfwWindowHint(GLFW_SAMPLES, 2);
 
+	if (!capturaFisier.empty()) {          // pentru poze fereastra ramane ascunsa si are marime fixa
+		glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
+		glfwWindowHint(GLFW_SCALE_TO_MONITOR, GLFW_FALSE);
+		glWindowWidth = 1600;
+		glWindowHeight = 900;
+	}
+
 	glWindow = glfwCreateWindow(glWindowWidth, glWindowHeight, "Proiect PG - Tatooine", NULL, NULL);
 
 	if (!glWindow) {
@@ -505,7 +571,7 @@ bool initOpenGLWindow() {
 	glfwSetKeyCallback(glWindow, keyboardCallback);
 	glfwSetCursorPosCallback(glWindow, mouseCallback);
 	glfwSetMouseButtonCallback(glWindow, butonMouse);
-	glfwSetInputMode(glWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+	if (capturaFisier.empty()) glfwSetInputMode(glWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
 	glfwMakeContextCurrent(glWindow);
 
@@ -649,7 +715,7 @@ void deseneazaPlasari(const Plasare* plasari, int numar)
 			if (tip == JAWA || tip == RODIAN || tip == TWILEK_F || tip == TWILEK_M) {
 				// oamenii care stau pe loc in oras: vorbesc, gesticuleaza, se uita in jur (faza diferita pentru fiecare)
 				Poza p;
-				aplicaVorbit(p, (float)glfwGetTime(), plasari[i].x * 0.37f + plasari[i].z * 0.61f);
+				aplicaVorbit(p, (float)timpJoc, plasari[i].x * 0.37f + plasari[i].z * 0.61f);
 				glm::mat4 oase[NR_OASE];
 				calculeazaOase(*modeleTatooine[tip], p, oase);
 				trimiteOase(oase);
@@ -682,7 +748,7 @@ glm::vec3 palmaAsezat(int tip) {
 // clientii din cantina: fiecare tine un pahar in mana si, din cand in cand, il duce incet la gura, soarbe si il lasa jos;
 // fiecare client are alt ritm (perioada si intarziere diferite), deci nu beau niciodata toti deodata
 void deseneazaClientiCantina() {
-	float timp = (float)glfwGetTime();
+	float timp = (float)timpJoc;
 	for (int i = 0; i < NR_CLIENTI_CANTINA; i++) {
 		const Plasare& c = clientiCantina[i];
 		gps::Model3D& m = *modeleTatooine[c.tip];
@@ -740,7 +806,7 @@ void deseneazaBarman() {
 // tehnicianul care tasteaza la consola (nr = ca sa nu tasteze toti la fel)
 void deseneazaTehnicianTastand(const glm::mat4& model, int nr) {
 	Poza p;
-	aplicaTastare(p, (float)glfwGetTime() + nr * 0.7f);
+	aplicaTastare(p, (float)timpJoc + nr * 0.7f);
 	glm::mat4 oase[NR_OASE];
 	calculeazaOase(tehnicianTastand, p, oase);
 	deseneazaPersonaj(tehnicianTastand, model, oase, false);
@@ -858,7 +924,7 @@ Poza pozaJucator() {
 void deseneazaMedic(const glm::mat4& model, int i) {
 	if (colectezLume) { adaugaCilindruPersonaj(droidMedical, model); return; }
 	if (!vizibil(droidMedical, model)) return;
-	float t = (float)glfwGetTime() * 1.4f + i * 1.7f;
+	float t = (float)timpJoc * 1.4f + i * 1.7f;
 	Poza p;
 	p.rot[OS_CAP] = glm::vec3(16 + 8*sinf(t), 24*cosf(t), 0);
 	p.rot[OS_BRAT_ST].x = -16 - 12*sinf(t);
@@ -1075,13 +1141,13 @@ void deseneazaScena(bool pasUmbra)
 	if (normal) {
 		// Death Star: suporta si translatie (sageti + PgUp/PgDn), rotatie (J/K) si scalare (M/N) din taste, reset cu R
 		model = glm::translate(glm::mat4(1.0f), glm::vec3(-1700.0f, 3650.0f, -3300.0f) + dsPozitie);
-		model = glm::rotate(model, glm::radians((float)glfwGetTime() * 6.0f + dsUnghi), glm::vec3(0.0f, 1.0f, 0.0f));
+		model = glm::rotate(model, glm::radians((float)timpJoc * 6.0f + dsUnghi), glm::vec3(0.0f, 1.0f, 0.0f));
 		model = glm::scale(model, glm::vec3(5.6f * dsScala));
 		// Death Star e departe, pe cer: o desenam cu textura ei, fara lumina lunii (altfel o jumatate iese intunecata)
 		deseneazaLuminos(model2, model);
 
 		// ANIMATIE STAR DESTROYER: zbor circular in planul XZ, la inaltime constanta.
-		float t = (float)glfwGetTime();
+		float t = (float)timpJoc;
 		float unghiZbor = t * 3.0f; // 3 grade pe secunda, deci un tur complet dureaza 120 de secunde.
 		float rad = glm::radians(unghiZbor);
 		glm::vec3 centruZbor(0.0f, 1850.0f, -1100.0f);
@@ -1510,6 +1576,13 @@ void ciocnesteJucator(glm::vec3& p) {
 	}
 }
 
+// jucatorul sta pe sa: soldurile lui sunt pe sa
+void aseazaPeSa() {
+	glm::mat4 m = glm::translate(glm::mat4(1.0f), speedere[speederAles]);
+	m = glm::rotate(m, glm::radians(unghiSpeedere[speederAles]), glm::vec3(0.0f, 1.0f, 0.0f));
+	jucPoz = glm::vec3(m * glm::vec4(SPEEDER_SA, 1.0f)) - glm::vec3(0.0f, JUC_SOLD, 0.0f);
+}
+
 // jucatorul conduce speeder-ul: mouse-ul sau A / D il intorc, W accelereaza (Shift = turbo), S franeaza si merge inapoi
 void conduceSpeeder(float dt) {
 	glm::vec3& speederPoz = speedere[speederAles];   // speeder-ul condus (referinte: le modificam direct)
@@ -1517,8 +1590,9 @@ void conduceSpeeder(float dt) {
 	bool turbo = pressedKeys[GLFW_KEY_LEFT_SHIFT] || pressedKeys[GLFW_KEY_RIGHT_SHIFT];
 	float tinta = 0.0f;                             // viteza spre care tinde; fara taste se opreste incet
 	if (modJucator) {
-		if (pressedKeys[GLFW_KEY_A]) jucUnghi += 80.0f * dt;
-		if (pressedKeys[GLFW_KEY_D]) jucUnghi -= 80.0f * dt;
+		if (pressedKeys[GLFW_KEY_A]) rotireTaste += 80.0f * dt;
+		if (pressedKeys[GLFW_KEY_D]) rotireTaste -= 80.0f * dt;
+		jucUnghi += rotireTaste;
 		if (pressedKeys[GLFW_KEY_W]) tinta = turbo ? SPEEDER_TURBO : SPEEDER_VITEZA;
 		if (pressedKeys[GLFW_KEY_S]) tinta = -15.0f;
 	}
@@ -1547,20 +1621,17 @@ void conduceSpeeder(float dt) {
 			speederPoz.z += c.z - inainte.z;
 		}
 	}
-	if (lovit) speederViteza *= 0.9f;               // cand se freaca de un perete, incetineste
+	if (lovit) speederViteza *= powf(0.9f, dt * 60.0f);   // cand se freaca de un perete, incetineste (la fel la orice pas)
 	// pluteste la aceeasi inaltime deasupra solului (urca si coboara lin)
 	float sol = lume.inaltimeSol(speederPoz.x, speederPoz.z, speederPoz.y + 3.0f, -1e9f);
 	if (sol > -1e8f) speederPoz.y += (sol + SPEEDER_PLUTIRE - speederPoz.y) * std::min(1.0f, dt * 6.0f);
-	// jucatorul sta pe sa: soldurile lui sunt pe sa
-	glm::mat4 m = glm::translate(glm::mat4(1.0f), speederPoz);
-	m = glm::rotate(m, u, glm::vec3(0.0f, 1.0f, 0.0f));
-	jucPoz = glm::vec3(m * glm::vec4(SPEEDER_SA, 1.0f)) - glm::vec3(0.0f, JUC_SOLD, 0.0f);
+	aseazaPeSa();
 	jucMers = 0.0f;
 	jucVy = 0.0f;
 }
 
 void actualizeazaJucator(float dt) {
-	if (dt > 0.1f) dt = 0.1f;
+	rotireTaste = 0.0f;
 	if (peSpeeder) { conduceSpeeder(dt); return; }
 	float u = glm::radians(jucUnghi);
 	glm::vec3 fata(sinf(u), 0.0f, cosf(u));
@@ -1602,6 +1673,9 @@ void actualizeazaJucator(float dt) {
 	jucFaza += dist / lungimePas * 2.0f * PI_F;
 	float tintaMers = (merge && dist > 0.001f) ? 1.0f : 0.0f;
 	jucMers += (tintaMers - jucMers) * std::min(1.0f, dt * 8.0f);
+	// in cantina camera coboara lin (tavanul si arcadele sunt joase), afara revine la inaltimea normala
+	float ochiTinta = inCantina(jucPoz) ? 3.9f : JUC_OCHI;
+	ochiCurent += (ochiTinta - ochiCurent) * std::min(1.0f, dt * 4.0f);
 }
 
 // camera din spatele jucatorului; daca ar intra in perete, se apropie de el
@@ -1618,10 +1692,6 @@ glm::mat4 vedereJucator() {
 		return glm::lookAt(ochi, tinta, glm::vec3(0.0f, 1.0f, 0.0f));
 	}
 	float legananare = pozaJucator().deplasare.y * JUC_SCALA;
-	// in cantina camera coboara lin (tavanul si arcadele sunt joase), afara revine la inaltimea normala
-	static float ochiCurent = JUC_OCHI;
-	float ochiTinta = inCantina(jucPoz) ? 3.9f : JUC_OCHI;
-	ochiCurent += (ochiTinta - ochiCurent) * std::min(1.0f, (float)frameTime * 4.0f);
 	glm::vec3 ochi = jucPoz + glm::vec3(0.0f, ochiCurent + legananare, 0.0f);
 	if (!inCantina(jucPoz)) ochi += glm::vec3(sinf(u), 0.0f, cosf(u)) * 0.35f;
 	camJucPoz = ochi;
@@ -1651,25 +1721,38 @@ struct FocLaser {
 	bool impact;
 };
 
-void deseneazaBlaster(float dt, const glm::mat4& view) {
-	static std::vector<FocLaser> focuri;
-	static float pauza = 0, afisare = 0;
+std::vector<FocLaser> focuri;
+const float VITEZA_LASER = 235.f;
+float pauza = 0, afisare = 0;   // timpul pana la urmatorul foc; cat mai ramane arma ridicata
+bool focNou = false;            // s-a tras in acest pas; laserul porneste la desen, cand stim punctul tintit
+
+float timpDupaImpact(const FocLaser& f, float varsta) { return varsta - f.distanta / VITEZA_LASER; }
+
+void actualizeazaBlaster(float dt) {
 	pauza = std::max(0.f, pauza - dt);
 	afisare = std::max(0.f, afisare - dt);
-	for (auto& f : focuri) f.varsta += dt;
+	for (auto i = focuri.begin(); i != focuri.end();) {
+		i->varsta += dt;
+		float dupaImpact = timpDupaImpact(*i, i->varsta);
+		if (dupaImpact >= .12f || (!i->impact && dupaImpact >= 0)) i = focuri.erase(i);
+		else ++i;
+	}
 	const bool activ = poateTrage();
 	const bool apasat = focCerut || glfwGetMouseButton(glWindow, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
 	focCerut = false;
 	if (!activ) afisare = 0;
-	bool focNou = activ && apasat && pauza == 0;
-	if (focNou) {
+	if (activ && apasat && pauza == 0) {
+		focNou = true;
 		pauza = 0.18f;
 		afisare = 2.2f;
 	}
-	if (focuri.empty() && afisare == 0) return;
+}
+
+void deseneazaBlaster(const glm::mat4& view) {
+	if (focuri.empty() && afisare == 0) { focNou = false; return; }
 
 	// Recul scurt, cu revenire lina. Teava si laserul folosesc acelasi reper.
-	float t = (0.18f - pauza) / .16f;
+	float t = std::max(0.f, 0.18f - pauza - intarziereCadru) / .16f;
 	float recul = t < 1.f ? 6.75f * t * (1.f-t) * (1.f-t) : 0.f;
 	float jos = 1.f - glm::smoothstep(0.f, .32f, afisare);
 	glm::mat4 camera = glm::inverse(view);
@@ -1686,20 +1769,17 @@ void deseneazaBlaster(float dt, const glm::mat4& view) {
 		if (distanta < 2.f) origine = camJucPoz;
 		glm::vec3 drum = tinta - origine;
 		focuri.push_back({origine,glm::normalize(drum),glm::length(drum),0.f,distanta < 380.f});
+		focNou = false;
 	}
 	trimiteOase(oaseNeutre);
 	glDepthMask(GL_FALSE);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_ONE, GL_ONE);
 	setInt("fixLumina", 1);
-	for (auto i = focuri.begin(); i != focuri.end();) {
-		const float viteza = 235.f;
-		float dupaImpact = i->varsta - i->distanta / viteza;
-		if (dupaImpact >= .12f || (!i->impact && dupaImpact >= 0)) {
-			i = focuri.erase(i);
-			continue;
-		}
-		float capat = std::min(i->distanta, 1.1f + viteza * i->varsta);
+	for (const FocLaser& f : focuri) {
+		float varsta = std::max(0.f, f.varsta - intarziereCadru);
+		float dupaImpact = timpDupaImpact(f, varsta);
+		float capat = std::min(f.distanta, 1.1f + VITEZA_LASER * varsta);
 		float lungime = std::min(capat, 4.f);
 		float grosime = 1.f;
 		if (dupaImpact >= 0) {
@@ -1707,12 +1787,11 @@ void deseneazaBlaster(float dt, const glm::mat4& view) {
 			lungime = .25f;
 			grosime = 5.f * (1.f - dupaImpact/.12f);
 		}
-		glm::mat4 m = glm::translate(glm::mat4(1), i->origine + (capat-lungime)*i->directie);
-		m *= aliniaza(glm::vec3(0,1,0), i->directie);
+		glm::mat4 m = glm::translate(glm::mat4(1), f.origine + (capat-lungime)*f.directie);
+		m *= aliniaza(glm::vec3(0,1,0), f.directie);
 		m = glm::scale(m, glm::vec3(grosime,lungime/1.83f,grosime));
 		deseneaza(saberCore, m);
 		deseneaza(saberGlow, m);
-		++i;
 	}
 	setInt("fixLumina", 0);
 	glDisable(GL_BLEND);
@@ -1743,10 +1822,12 @@ void deseneazaBlaster(float dt, const glm::mat4& view) {
 	}
 }
 
-void renderScene()
+// Un pas al simularii. Aici se schimba lumea; renderScene() doar o deseneaza.
+void actualizeazaJoc(float dt)
 {
-	float dt = (float)frameTime;
-
+	stareVeche = stareaCurenta();
+	timpJoc += dt;
+	timpDuel = std::min(10.65f, timpDuel + dt);
 	actualizeazaTransformariObiect(dt);
 	actualizeazaJucator(dt);
 	actualizeazaCetateni(dt);   // inainte de usi: cetatenii cer usilor sa se deschida
@@ -1754,7 +1835,11 @@ void renderScene()
 	actualizeazaATST(dt);
 	actualizeazaAnimale(dt);
 	actualizeazaUsi(dt);
+	actualizeazaBlaster(dt);
+}
 
+void renderScene()
+{
 	glm::mat4 view;
 	if (modJucator) view = vedereJucator();
 	else {
@@ -1819,7 +1904,25 @@ void renderScene()
 	deseneazaScena(false);
 	deseneazaGeamuri();   // transparentele la final, dupa tot ce e opac
 	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
-	deseneazaBlaster(dt, view);
+	deseneazaBlaster(view);
+}
+
+// Deseneaza lumea intre ultimii doi pasi ai simularii: f = 0 -> pasul vechi, f = 1 -> pasul nou.
+// Punem starea interpolata doar cat dureaza desenul, apoi revenim la cea reala.
+void deseneazaCadru(float f)
+{
+	const StareMiscare acum = stareaCurenta();
+	const float unghi = jucUnghi;
+	puneStarea(amestecaStari(stareVeche, acum, f));
+	intarziereCadru = (1.0f - f) * (float)PAS_SIMULARE;
+	jucUnghi -= rotireTaste * (1.0f - f);
+	if (peSpeeder) {                       // mouse-ul roteste camera la fiecare cadru, deci si speeder-ul
+		unghiSpeedere[speederAles] = jucUnghi;
+		aseazaPeSa();
+	}
+	renderScene();
+	jucUnghi = unghi;
+	puneStarea(acum);
 }
 
 void cleanup() {
@@ -1835,7 +1938,34 @@ void incarca(gps::Model3D& obiect, std::string nume) {
 	obiect.LoadModel("objects/" + nume + "/" + nume + ".obj", "objects/" + nume + "/");
 }
 
+// --captura poza.png [secunde] [x y z rotire inclinare]; fara x y z, poza e din ochii jucatorului
+bool citesteArgumente(int argc, const char* argv[]) {
+	if (argc < 2) return true;
+	bool pozitie = argc == 9;
+	if (std::string(argv[1]) != "--captura" || (argc != 3 && argc != 4 && !pozitie)) {
+		fprintf(stderr, "Folosire: PGproject [--captura poza.png [secunde] [x y z rotire inclinare]]\n");
+		return false;
+	}
+	capturaFisier = std::filesystem::absolute(argv[2]).string();   // inainte sa schimbam folderul curent
+	if (argc >= 4) capturaSecunde = (float)atof(argv[3]);
+	if (pozitie) {
+		modJucator = false;
+		glm::vec3 poz((float)atof(argv[4]), (float)atof(argv[5]), (float)atof(argv[6]));
+		yaw = (float)atof(argv[7]);
+		pitch = (float)atof(argv[8]);
+		myCamera = gps::Camera(poz, poz + glm::vec3(0.0f, 0.0f, -1.0f), glm::vec3(0.0f, 1.0f, 0.0f));
+		myCamera.rotate(pitch, yaw);
+	}
+	return true;
+}
+
 int main(int argc, const char* argv[]) {
+
+	if (!citesteArgumente(argc, argv)) return 1;
+	if (!gasesteResursele()) {
+		fprintf(stderr, "ERROR: nu gasesc folderele objects/ si shaders/\n");
+		return 1;
+	}
 
 	if (!initOpenGLWindow()) {
 		glfwTerminate();
@@ -1974,6 +2104,8 @@ int main(int argc, const char* argv[]) {
 	initAnimale();
 	jucPoz.y = lume.inaltimeSol(jucPoz.x, jucPoz.z, 1000.0f, 0.0f);
 
+	stareVeche = stareaCurenta();
+	double acumulat = 0.0;                  // timp trecut, inca nesimulat
 	double previousFrame = glfwGetTime();
 
 	while (!glfwWindowShouldClose(glWindow)) {
@@ -1983,6 +2115,7 @@ int main(int argc, const char* argv[]) {
 		// Un cadru lent (ex. la F11) nu trebuie sa arunce camera cativa metri.
 		frameTime = std::min(now - previousFrame, 0.05);
 		previousFrame = now;
+		if (!capturaFisier.empty()) frameTime = 1.0 / 60.0;   // aceeasi poza de fiecare data, oricat de rapid e PC-ul
 
 		if (retina_width == 0 || retina_height == 0) {
 			glfwWaitEvents();
@@ -1990,9 +2123,16 @@ int main(int argc, const char* argv[]) {
 			continue;
 		}
 
-		timpDuel = std::min(10.65f, timpDuel + (float)frameTime);
-		processMovement();
-		renderScene();
+		for (acumulat += frameTime; acumulat >= PAS_SIMULARE; acumulat -= PAS_SIMULARE)
+			actualizeazaJoc((float)PAS_SIMULARE);
+		processMovement();   // camera libera se misca la fiecare cadru
+		deseneazaCadru((float)(acumulat / PAS_SIMULARE));
+
+		if (!capturaFisier.empty() && timpJoc >= capturaSecunde) {
+			bool ok = salveazaCadrul(capturaFisier, retina_width, retina_height);
+			printf("%s %s\n", ok ? "Poza salvata:" : "ERROR: nu pot scrie", capturaFisier.c_str());
+			glfwSetWindowShouldClose(glWindow, GL_TRUE);
+		}
 
 		glfwSwapBuffers(glWindow);
 	}

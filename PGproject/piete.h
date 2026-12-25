@@ -43,7 +43,7 @@ bool mutatLaPiata(const Plasare& p) {
 }
 
 void deseneazaPiete() {
-	float t = (float)glfwGetTime();
+	float t = (float)timpJoc;
 	for (int i = 0; i < NR_NEGOCIERI; i++) {
 		const Negociere& n = negocieri[i];
 		const Plasare& a = cladiriSat[n.copertina];
