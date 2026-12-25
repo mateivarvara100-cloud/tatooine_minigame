@@ -10,7 +10,7 @@ It started as a scene for a university computer graphics project and grew into a
 
 ## Status
 
-The game is finished and playable, but **a fresh clone builds but does not start**. Most of the 3D models (town, base, characters, vehicles) and the sky images come from sources that don't clearly allow redistribution, so they are not in this repository. Without them the game stops while loading.
+The game is finished and playable, but **a fresh clone builds but does not start**. Most of the 3D models (town, base, characters, vehicles) were made by other artists, and not all of their licenses allow redistribution, so those models and the sky images are not in this repository. Without them the game stops while loading. All the originals are linked in [3D models and credits](#3d-models-and-credits).
 
 The repository has all the code, shaders and sounds, plus the models I made: the droids, the relay, the droid network panel, the first-person hands and the courier's backpack. See [ASSETS.md](ASSETS.md).
 
@@ -166,6 +166,94 @@ PGproject --captura photo.png [seconds] [x y z yaw pitch] [furtuna]
 ```
 
 `furtuna` turns on the sandstorm.
+
+## 3D models and credits
+
+The scene uses models by other artists, simplified, re-posed and re-textured in Blender. They are not in this repository, so each one is linked to its original page. Thank you to everyone who shared their work.
+
+### Characters and creatures
+
+| In the game | Original model | Author | License |
+|---|---|---|---|
+| Darth Vader | [\[UE4\] Darth Vader (Rigged + Game Ready)](https://sketchfab.com/3d-models/ue4-darth-vader-rigged-game-ready-619159e3586f4461b94c76f94aee2c8e) | SanForge Studio | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Vader's lightsaber hilt | [Darth Vader 2 7](https://sketchfab.com/3d-models/darth-vader-2-7-b5265ab4fbbd465bbffa54944e489916) | HarrisonHag1 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Starkiller | [Starkiller](https://sketchfab.com/3d-models/starkiller-f4481647515f47b4ba43c457bca64f80) | photon (that one larry) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Stormtroopers | [SWBF2 Stormtrooper model pre rigged](https://sketchfab.com/3d-models/swbf2-stormtrooper-model-pre-rigged-efeafb2d841d4999b837c02d7a8b34e7) | starwars_modelcollecter | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Grand Admiral Thrawn | [Grand Admiral Thrawn](https://sketchfab.com/3d-models/grand-admiral-thrawn-4939efc40ae44556894a56d95dbb1d36) | Tigerar1 | Sketchfab Free Standard |
+| Imperial technicians | [Death Star Troopers Navy Imperials](https://sketchfab.com/3d-models/death-star-troopers-navy-imperials-4985b55812924bd2ae76fcff0f1d14e6) | spr855 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Jawas | [Star Wars Jawa (rigged)](https://sketchfab.com/3d-models/star-wars-jawa-rigged-05a4a4a71a974430867e707299410198) | tegnemaskin | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Rodians | [Star Wars Rodian](https://sketchfab.com/3d-models/star-wars-rodian-ba7389be15774e7786b50d9ff839f51f) | LarsH. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Twi'leks (female) | [Star Wars Female Twilek](https://sketchfab.com/3d-models/star-wars-female-twilek-9c5ac54884db4c108d20ec023d0352c2) | LarsH. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Twi'leks (male) | [Star Wars Male Twilek](https://sketchfab.com/3d-models/star-wars-male-twilek-90ec48d3d4e04bfa98243d2733d90d25) | LarsH. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Town droid | [Star Wars Droid 1](https://sketchfab.com/3d-models/star-wars-droid-1-4d478a8e98f34c6193ee5d57817b3d9f) | LarsH. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Medical droid | [2-1B Medical Droid](https://sketchfab.com/3d-models/2-1b-medical-droid-b68b6a7ebcf54f27bfc64f514f7e9da5) | Mind Mulch for The Masses | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Eopies | [Eopie Star Wars](https://sketchfab.com/3d-models/eopie-star-wars-029de9e7d0264119bbc4cbff45b8ed04) | michael50 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Dewbacks | [Dewback](https://sketchfab.com/3d-models/dewback-b84145ed48d143ff8746eda2623b3bd8) | michael50 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+### Vehicles and ships
+
+| In the game | Original model | Author | License |
+|---|---|---|---|
+| Star Destroyer | [Star Wars: Imperial II Star Destroyer](https://sketchfab.com/3d-models/star-wars-imperial-ii-star-destroyer-b8bd2d35f7604670ab85242c06c6d280) | Daniel | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Death Star | [Death Star - Star Wars](https://sketchfab.com/3d-models/death-star-star-wars-3d5f01485e9e4e8b9d995d7764341afe) | SebastianSosnowski | [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) |
+| TIE fighters | [Tie Fighter](https://sketchfab.com/3d-models/tie-fighter-08ce13a1a4cf4f4b89d280ea08653068) | SrPegasus | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| AT-ST walkers | [Star Wars At-St Walker](https://sketchfab.com/3d-models/star-wars-at-st-walker-b897ca918557427188e97c59700a568a) | juditriera | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Troop transports | [Star Wars Empire Troop Transport \| Andor](https://sketchfab.com/3d-models/star-wars-empire-troop-transport-andor-a33a4d5fceb74b929dbabb3cb5506b29) | Losss | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Speeder bikes | [-Star Wars- BARC Speeder Bike](https://sketchfab.com/3d-models/star-wars-barc-speeder-bike-56ff0b8c18744664aa121db5d2039eb3) | ARKON MAREK | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Landspeeder | [X34 Landspeeder](https://sketchfab.com/3d-models/x34-landspeeder-914ef42fd8d2450db97e84c950d94fb1) | perceval-66 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Sandcrawler | [Sandcrawler](https://sketchfab.com/3d-models/sandcrawler-af4b4facdc504e5fac8a96abf4bb770d) | sviatoslav.tereshchenko | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+### Town and desert
+
+| In the game | Original model | Author | License |
+|---|---|---|---|
+| Town buildings, tents, crates and tanks | [Tatooine buildings kitbash](https://chuckcg.gumroad.com/l/pqxjm) | ChuckCG | free download, terms on the product page |
+| Town building | [Tatooine building](https://www.cgtrader.com/free-3d-models/exterior/house/tatooine-building-04d5d5f1-98e7-467b-a93d-013eef9c9f75) | jwolf73 | CGTrader Custom License (no AI) |
+| Cantina and its cups | [Mos Eisley Cantina Star Wars](https://sketchfab.com/3d-models/mos-eisley-cantina-star-wars-b7a8cd1783c9403486a216bdd16f3124) | AndreOrla | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Moisture farms | [Tatooine Styled House V2](https://sketchfab.com/3d-models/tatooine-styled-house-v2-66893ef6ad5f434e9db954b1f5496dfc) | haykal12321 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Lars homestead | [Star Wars The Lars Homestead](https://sketchfab.com/3d-models/star-wars-the-lars-homestead-6143007fb48b431a90823e8ce9606f3d) | tegnemaskin | Sketchfab Free Standard |
+| Market stalls | [Tatooine_shop_tente](https://sketchfab.com/3d-models/tatooine-shop-tente-820b86cbdeaf488a868c62e0314bff3b) | michael50 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Desert posts | [Star Wars Tatooine Moisture Vaporator](https://sketchfab.com/3d-models/star-wars-tatooine-moisture-vaporator-b011015fbbc942c6b8824a94cbfa11da) | Himar Bravo González | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Cliffs | [Low Poly Desert Cliff](https://sketchfab.com/3d-models/low-poly-desert-cliff-5c9e40bfada94e2d8196d12eddd02c36) | Talha Riaz | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Rocks | [Desert \| Rocks \| Stones \| Pack](https://sketchfab.com/3d-models/desert-rocks-stones-pack-c2208f5ccc004f1681d27de67fe75799) | YadroGames | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+### Imperial base
+
+| In the game | Original model | Author | License |
+|---|---|---|---|
+| Base | [Star war imperial base](https://sketchfab.com/3d-models/star-war-imperial-base-e9951f0c712a43dcb8adc7c8cebc968a) | photon (that one larry) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Button panels | [Death Star Assets- Pack 001](https://sketchfab.com/3d-models/death-star-assets-pack-001-6bb7aff75a554b4b9b6e8815bb5a2d49) | Philip Gilbert | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Consoles | [Star Wars Imperial Computers Consoles Pack](https://sketchfab.com/3d-models/star-wars-imperial-computers-consoles-pack-0197597e46c4423e9fa53932a860df7d) | honky | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Power generators | [Sci-fi generator](https://sketchfab.com/3d-models/sci-fi-generator-32c5436e8e9c459eac7471dce7c3878f) | aksinia0987 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Operating table | [Hospital Bed](https://sketchfab.com/3d-models/hospital-bed-02ab679ff3f24018a8bcaf30b3b2cd47) | CobbleGames | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Bacta tanks | [Sci-Fi Medical Tank with Frost](https://sketchfab.com/3d-models/sci-fi-medical-tank-with-frost-ada70d98c95b40ea8a6a0b9b88313e08) | SebastianLee | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Medical instruments | [Medical Supplies Collection](https://sketchfab.com/3d-models/medical-supplies-collection-eae9fc470e674c458791cf00b892340f) | Miguel Adão | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+### Weapons and armory
+
+| In the game | Original model | Author | License |
+|---|---|---|---|
+| E-11 blaster | [E-11 Blaster](https://sketchfab.com/3d-models/e-11-blaster-bba403537cc04f708737cbf93632ce0c) | Juani Forn | Sketchfab Free Standard |
+| Blaster pistols | [DL-44 heavy blaster pistol / Han Solo](https://sketchfab.com/3d-models/dl-44-heavy-blaster-pistol-han-solo-4b03568919934a8a9dfa85a111d52f4c) | Charles Cloutier | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Heavy blaster | [DLT-19 Blaster Rifle (modified) \| DLT-19S](https://sketchfab.com/3d-models/dlt-19-blaster-rifle-modified-dlt-19s-6fd2620687a54ca88df009ef826cbf02) | Jan Keller | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Rocket launchers | [Rocket Launcher - Republic Arsenal - Star Wars](https://sketchfab.com/3d-models/rocket-launcher-republic-arsenal-star-wars-b26708166adb40c18de5c7df584c9376) | ForkyForklift | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Weapon racks | [Weapons Rack Empire](https://sketchfab.com/3d-models/weapons-rack-empire-cecd106ef5494b3e882dd46807f02eb3) | El Guido | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
+| Thermal detonators | [Star Wars Thermal Detonator](https://sketchfab.com/3d-models/star-wars-thermal-detonator-798cbdf75a684885b7b9ab72945b856d) | LarsH. | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Ammo boxes | [Sci-fi ammo box](https://sketchfab.com/3d-models/sci-fi-ammo-box-4c6909a31e5346fe8e3a5e216b447d81) | Andrii_Tsymbal | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Imperial crates | [Star Wars Imperial Crate](https://sketchfab.com/3d-models/star-wars-imperial-crate-c148bb00b7ba4c838fb2697aae9c009f) | Ioana Oprisan | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Large crates | [Crate Large Impérial](https://sketchfab.com/3d-models/crate-large-imperial-939c65e55bec4a27978f1480462d78de) | michael50 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+### Made for this game
+
+The sentinel, fast and heavy droids, the communications relay, the droid network panel, the first-person hands and the courier's backpack were made in Blender for this project and are included here under the MIT License.
+
+### Sounds and font
+
+| Used for | Source | Author | License |
+|---|---|---|---|
+| Weapons, explosions, doors | [Sci-Fi Sounds](https://kenney.nl/assets/sci-fi-sounds) | Kenney | CC0 |
+| Footsteps and hits | [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | CC0 |
+| Interface text | [Rajdhani](https://fonts.google.com/specimen/Rajdhani) | Indian Type Foundry | [SIL OFL 1.1](PGproject/objects/font_hud/OFL.txt) |
 
 ## License
 
