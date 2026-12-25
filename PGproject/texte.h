@@ -2,8 +2,14 @@
 
 #define TEXTELE(X) \
 	X(TITLU,            "SEMNAL PIERDUT",                      "LOST SIGNAL") \
-	X(SUBTITLU,         "Misiunea 01  ·  Tatooine",            "Mission 01  ·  Tatooine") \
-	X(M_MISIUNE,        "Începe misiunea",                     "Start mission") \
+	X(SUBTITLU,         "Tatooine  ·  poarta bazei imperiale", "Tatooine  ·  Imperial base gate") \
+	X(M_APARARE,        "Apără poarta",                        "Defend the Gate") \
+	X(M_MISIUNE,        "Tutorial",                            "Tutorial") \
+	X(M_REIA_APARAREA,  "Ia-o de la capăt",                    "Restart") \
+	X(M_DESCRIERE_AP,   "Valuri de droizi, fără sfârșit. Cât rezistă poarta?", "Endless droid waves. How long can the gate hold?") \
+	X(M_DESCRIERE_TUT,  "O misiune scurtă în care înveți comenzile.", "A short mission to learn the controls.") \
+	X(M_DESCRIERE_EXP,  "Plimbă-te prin oraș și bază, fără inamici.", "Walk around the town and the base, no enemies.") \
+	X(M_RECORD,         "Record",                              "Best") \
 	X(M_EXPLORARE,      "Explorare liberă",                    "Free roam") \
 	X(M_LIMBA,          "Limba: română",                       "Language: English") \
 	X(M_SUNET_DA,       "Sunet: pornit",                       "Sound: on") \
@@ -17,11 +23,15 @@
 	X(PAUZA_TITLU,      "PAUZĂ",                               "PAUSED") \
 	X(GATA_TITLU,       "MISIUNE ÎNDEPLINITĂ",                 "MISSION COMPLETE") \
 	X(PIERDUT_TITLU,    "MISIUNE EȘUATĂ",                      "MISSION FAILED") \
+	X(POARTA_TITLU,     "POARTA A CĂZUT",                      "THE GATE HAS FALLEN") \
+	X(DOBORAT_TITLU,    "AI FOST DOBORÂT",                     "YOU ARE DOWN") \
 	X(COMENZI,          "COMENZI",                             "CONTROLS") \
 	X(C_MERS,           "Mers",                                "Move") \
 	X(C_ALERGARE,       "Alergare",                            "Run") \
 	X(C_SALT,           "Salt",                                "Jump") \
 	X(C_FOC,            "Foc",                                 "Fire") \
+	X(C_FORTA,          "Force Blast (de la Vader)",           "Force Blast (from Vader)") \
+	X(C_ALEGE,          "Alege bonusul dintre valuri",         "Pick a bonus between waves") \
 	X(C_FOLOSESTE,      "Vorbește, ia, deschide",              "Talk, take, open") \
 	X(C_SPEEDER,        "Urcă pe speeder, coboară",            "Get on or off the speeder") \
 	X(C_LANTERNA,       "Lanternă",                            "Flashlight") \
@@ -78,13 +88,37 @@
 	X(R_PRECIZIE,       "Precizie",                            "Accuracy") \
 	X(R_DROIZI,         "Droizi distruși",                     "Droids destroyed") \
 	X(R_RELUARI,        "Reluări",                             "Retries") \
+	X(R_SCOR,           "Scor",                                "Score") \
+	X(R_VAL,            "Val",                                 "Wave") \
 	X(R_CEL_MAI_BUN,    "cel mai bun",                         "best") \
 	X(R_RECORD,         "RECORD NOU",                          "NEW BEST TIME") \
+	X(R_RECORD_SCOR,    "SCOR RECORD",                         "NEW HIGH SCORE") \
 	X(R_FARA_ALARMA,    "FĂRĂ ALARMĂ",                         "NO ALARM") \
 	X(V_VIATA,          "VIAȚĂ",                               "HEALTH") \
 	X(V_BLASTER,        "BLASTER",                             "BLASTER") \
 	X(V_SUPRAINCALZIT,  "SUPRAÎNCĂLZIT",                       "OVERHEATED") \
 	X(V_DROIZI,         "DROIZI",                              "DROIDS") \
+	X(V_VAL,            "VALUL",                               "WAVE") \
+	X(V_POARTA,         "SCUTUL PORȚII",                       "GATE SHIELD") \
+	X(V_RAMASI,         "Droizi rămași",                       "Droids left") \
+	X(V_SCOR,           "SCOR",                                "SCORE") \
+	X(V_FORTA,          "FORCE BLAST",                         "FORCE BLAST") \
+	X(V_ALEGE,          "ALEGE UN BONUS",                      "CHOOSE ONE") \
+	X(V_VAL_TRECUT,     "VAL RESPINS",                         "WAVE CLEARED") \
+	X(B_VIATA,          "Armură",                              "Armor") \
+	X(B_VIATA_D,        "Viață plină și +20 viață maximă",     "Full health and +20 max health") \
+	X(B_RACIRE,         "Răcire",                              "Cooling") \
+	X(B_RACIRE_D,       "Blasterul se încălzește cu 20% mai greu", "Your blaster heats up 20% slower") \
+	X(B_SOLDAT,         "Întăriri",                            "Reinforcements") \
+	X(B_SOLDAT_D,       "Încă un stormtrooper luptă lângă tine", "One more stormtrooper fights beside you") \
+	X(B_REPARATIE,      "Reparație",                           "Repairs") \
+	X(B_REPARATIE_D,    "Repară 45% din scutul porții",        "Restores 45% of the gate shield") \
+	X(S_VAL_1,          "Oprește droizii. Nu lăsa scutul să cadă.", "Stop the droids. Don't let the shield fall.") \
+	X(S_VAL_2,          "Droizi rapizi! Doboară-i înainte să ajungă la tine.", "Fast droids! Shoot them before they reach you.") \
+	X(S_VAL_4,          "Droid greu! Sparge scutul repede.",   "Heavy droid! It breaks the shield fast.") \
+	X(S_VAL_FURTUNA,    "Furtună de nisip. Fii atent la luminile roșii.", "Sandstorm. Watch for the red lights.") \
+	X(S_VADER,          "Lordul Vader îți dă Forța. Apasă F.", "Lord Vader lends you the Force. Press F.") \
+	X(S_SOLDAT,         "Un stormtrooper vine la poartă.",     "A stormtrooper is joining you at the gate.") \
 	X(V_APEL,           "DROIDUL CHEAMĂ AJUTOR",               "DROID CALLING FOR HELP") \
 	X(S_ALARMA,         "Alarmă! Toți droizii vin spre tine.", "Alarm! Every droid is coming for you.") \
 	X(S_COD,            "Ai codul. Panoul e în spatele casei rotunde.", "You have the code. The panel is behind the round house.") \

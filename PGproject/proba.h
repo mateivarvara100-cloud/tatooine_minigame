@@ -490,20 +490,184 @@ void probaSpeeder() {
 	tasta("Enter: meniul principal", GLFW_KEY_ENTER);
 }
 
+int reparariProba = 0;
+std::string parteProba;
+
+bool ruleazaPartea(const char* nume) { return parteProba.empty() || parteProba == nume; }
+
+bool felPozat[3];
+
+bool asteaptaPoza(const Santinela& s) { return s.fel() != FelSantinela::Obisnuita && !felPozat[(int)s.fel()] && timpPasProba < 40.0f; }
+
+bool pozeazaDroidulNou() {
+	for (const Santinela& s : santinele) {
+		if (!s.activa() || !asteaptaPoza(s) || glm::distance(s.poz(), jucPoz) > (s.fel() == FelSantinela::Rapida ? 26.0f : 62.0f) || !vedereLibera(ochiiJucatorului(), s.poz())) continue;
+		if (!intoarcePrivirea(s.poz() + s.viteza() * 0.05f, 9.0f)) return true;
+		felPozat[(int)s.fel()] = true;
+		pozaCeruta = s.fel() == FelSantinela::Rapida ? "rapid" : "greu";
+		return true;
+	}
+	return false;
+}
+
+int celMaiPericulos() {
+	int cel = -1;
+	float cat = 1e9f;
+	for (int i = 0; i < (int)santinele.size(); i++) {
+		const Santinela& s = santinele[i];
+		if (!s.activa() || asteaptaPoza(s) || !vedereLibera(ochiiJucatorului(), s.poz())) continue;
+		const float d = glm::distance(s.poz(), jucPoz) - (s.fel() == FelSantinela::Rapida ? 60.0f : 0.0f);
+		if (d < cat) { cat = d; cel = i; }
+	}
+	return cel;
+}
+
+void luptaLaPoarta() {
+	if (viata.puncte() < 35.0f) { viata.creste(0.0f, 200.0f); reparariProba++; }
+	if (pozeazaDroidulNou()) { elibereazaTastele(); return; }
+	const int i = celMaiPericulos();
+	if (i < 0) { elibereazaTastele(); return; }
+	trageIn(i);
+	const float inapoi = jucPoz.x > 392.0f ? -1.0f : jucPoz.x < 377.0f ? 1.0f : 0.0f;
+	pressedKeys[GLFW_KEY_W] = inapoi > 0.0f;
+	pressedKeys[GLFW_KEY_S] = inapoi < 0.0f;
+	if (fabsf(jucPoz.z - MIJLOC_SCUT.z) > 13.0f) {
+		const bool stanga = (jucPoz.z > MIJLOC_SCUT.z) == (sinf(glm::radians(jucUnghi)) > 0.0f);
+		pressedKeys[GLFW_KEY_A] = stanga;
+		pressedKeys[GLFW_KEY_D] = !stanga;
+	}
+}
+
+void respingeValul(int val, const std::string& nume, int poze) {
+	adaugaPas("aparare: resping valul " + std::to_string(val), [=]() {
+		static float ultimaPoza;
+		static int facute;
+		if (timpPasProba == 0.0f && val == 1) felPozat[1] = felPozat[2] = false;
+		if (timpPasProba == 0.0f) { ultimaPoza = 0.0f; facute = 0; }
+		if (aparare.faza() == FazaAparare::Alegere) { elibereazaTastele(); return true; }
+		luptaLaPoarta();
+		if (aparare.faza() == FazaAparare::Val && timpPasProba - ultimaPoza > 3.0f && facute < poze && !proiectile.empty()) { ultimaPoza = timpPasProba; pozaCeruta = nume + std::to_string(++facute); }
+		return false;
+	}, 150.0f);
+}
+
+void probaAparare() {
+	verifica("prima optiune e apararea", []() { return optiuni()[0] == T_M_APARARE && optiuni()[1] == T_M_MISIUNE; });
+	tasta("Enter: apara poarta", GLFW_KEY_ENTER);
+	verifica("aparare: porneste direct in lupta", []() {
+		return stareJoc == IN_JOC && modAparare && !modMisiune && inLupta() && aparare.val() == 1 && aparare.poarta() == Aparare::POARTA_PLINA && aparare.scor() == 0 &&
+			santinele.empty() && !laAdapost(jucPoz) && !vaderSeVede() && viata.puncte() == Viata::PLINA;
+	});
+	adaugaPas("aparare: titlul valului", []() { return timpPasProba > 1.2f; });
+	poza("aparare_start");
+	priveste("aparare: privirea spre poarta", []() { return MIJLOC_SCUT + glm::vec3(0.0f, 8.0f, 0.0f); });
+	poza("aparare_scut");
+	respingeValul(1, "val1_", 3);
+	verifica("aparare: valul 1 a adus doar droizi obisnuiti", []() {
+		for (const Santinela& s : santinele) if (s.fel() != FelSantinela::Obisnuita) return false;
+		return aparare.scor() > 0 && misiune.nimerite() > 0;
+	});
+	poza("alegere");
+	tasta("3: un soldat", GLFW_KEY_3);
+	verifica("aparare: soldatul e chemat, vine valul 2", []() { return aparare.soldati() == 1 && aparare.val() == 2 && aparare.faza() == FazaAparare::Pregatire; });
+	adaugaPas("aparare: soldatul iese pe poarta", []() { luptaLaPoarta(); return glm::distance(glm::vec2(soldatiPoarta[0].poz.x, soldatiPoarta[0].poz.z), POSTURI_SOLDATI[0]) < 0.5f; }, 12.0f);
+	respingeValul(2, "val2_", 3);
+	verifica("aparare: valul 2 a adus droizi rapizi", []() { return aparare.val() == 2 && aparare.poarta() > 0.0f; });
+	tasta("2: racire", GLFW_KEY_2);
+	verifica("aparare: blasterul se raceste mai bine", []() { return fabsf(arma.incalzire() - 0.08f) < 0.001f && aparare.val() == 3; });
+	respingeValul(3, "val3_", 1);
+	tasta("1: viata", GLFW_KEY_1);
+	verifica("aparare: viata maxima a crescut", []() { return viata.maxim() == 120.0f && viata.puncte() > 118.0f && aparare.val() == 4 && aparare.furtuna(); });
+	adaugaPas("aparare: Vader vine dupa 10 droizi", []() {
+		luptaLaPoarta();
+		return aparare.forte() > 0 && vaderPoarta.sabie >= 1.0f;
+	}, 120.0f);
+	priveste("aparare: privirea spre Vader", []() { return pozitieVader() + glm::vec3(0.0f, 5.0f, 0.0f); });
+	poza("vader");
+	adaugaPas("aparare: astept droizii aproape", []() {
+		if (viata.puncte() < 60.0f) { luptaLaPoarta(); return false; }
+		elibereazaTastele();
+		int aproape = 0;
+		for (const Santinela& s : santinele) aproape += s.activa() && glm::distance(s.poz(), jucPoz) < 44.0f;
+		if (aproape < 2) return false;
+		const int i = celMaiPericulos();
+		return i < 0 || intoarcePrivirea(santinele[i].poz(), 7.0f) || timpPasProba > 40.0f;
+	}, 100.0f);
+	static int forteInainte, doboratiInainte;
+	adaugaPas("aparare: F arunca droizii", []() {
+		if (timpPasProba == 0.0f) { forteInainte = aparare.forte(); doboratiInainte = aparare.doborati(); apasaTasta(GLFW_KEY_F, GLFW_PRESS); }
+		static bool facuta = false;
+		if (varstaForta > 0.16f && !facuta) { facuta = true; pozaCeruta = "forta1"; }
+		if (timpPasProba < 0.45f) return false;
+		apasaTasta(GLFW_KEY_F, GLFW_RELEASE);
+		pozaCeruta = "forta2";
+		return true;
+	});
+	verifica("aparare: Forta a doborat droizi si s-a consumat", []() { return aparare.forte() <= forteInainte && aparare.doborati() >= doboratiInainte + 1; });
+	adaugaPas("aparare: droidul greu in furtuna", []() {
+		luptaLaPoarta();
+		return felPozat[(int)FelSantinela::Grea] || aparare.faza() == FazaAparare::Alegere;
+	}, 120.0f);
+	respingeValul(4, "val4_", 3);
+	verifica("aparare: valul 4 trecut", []() { printf("   scor %d, droizi %d, precizie %d%%, poarta %.0f, vieti puse la loc %d\n", aparare.scor(), aparare.doborati(), misiune.precizie(), aparare.poarta(), reparariProba); return aparare.scor() > 2000; });
+	adaugaPas("aparare: bonusul se alege singur", []() { return aparare.val() == 5; }, Aparare::SECUNDE_ALEGERE + 2.0f);
+	adaugaPas("aparare: ma uit la scut", []() { return intoarcePrivirea(MIJLOC_SCUT + glm::vec3(0.0f, 7.0f, 0.0f), 6.0f); });
+	adaugaPas("aparare: scutul cade", []() {
+		if (timpPasProba == 0.0f) loveasteScutul(MIJLOC_SCUT + glm::vec3(0.0f, 6.0f, 2.0f), 1000.0f, 1.0f);
+		if (timpPasProba > 0.3f && timpPasProba < 0.32f) pozaCeruta = "scut_cade";
+		return stareJoc == INFRANGERE;
+	}, 6.0f);
+	verifica("aparare: recordul e notat", []() { return recordScor && celMaiBunScor == aparare.scor() && celMaiBunVal == 5 && viata.inViata(); });
+	adaugaPas("aparare: ecranul final", []() { return timpEcran > 0.6f; });
+	poza("aparare_final");
+	tasta("Enter: inca o data", GLFW_KEY_ENTER);
+	verifica("aparare: totul de la zero", []() {
+		return stareJoc == IN_JOC && modAparare && aparare.val() == 1 && aparare.scor() == 0 && aparare.soldati() == 0 && aparare.poarta() == Aparare::POARTA_PLINA && viata.maxim() == Viata::PLINA &&
+			arma.incalzire() == Arma::CALDURA_PE_FOC && santinele.empty() && soldatiPoarta[0].poz.x < SCUT_X && !vaderSeVede() && !recordScor;
+	});
+	tasta("Esc: pauza", GLFW_KEY_ESCAPE);
+	poza("aparare_pauza");
+	tasta("Enter: continua", GLFW_KEY_ENTER);
+	mergi(360.0f, -330.0f, true, 2.0f);
+	priveste("aparare: privirea din spatele scutului", []() { return glm::vec3(420.0f, 7.0f, -330.0f); });
+	adaugaPas("aparare: din spatele scutului, droizii lovesc scutul", []() {
+		static bool facuta = false;
+		if (aparare.poarta() < 97.0f && !facuta) { facuta = true; pozaCeruta = "din_spatele_scutului"; }
+		return aparare.poarta() < 94.0f;
+	}, 40.0f);
+	verifica("aparare: scutul m-a aparat", []() { return viata.puncte() == Viata::PLINA && laAdapost(jucPoz); });
+	adaugaPas("aparare: sunt doborat", []() {
+		if (timpPasProba == 0.0f) ranesteJucatorul(1000.0f, jucPoz + glm::vec3(5.0f, 0.0f, 0.0f));
+		return stareJoc == INFRANGERE;
+	}, 5.0f);
+	verifica("aparare: scorul mic nu schimba recordul", []() { return !recordScor && celMaiBunScor > aparare.scor(); });
+	tasta("Jos", GLFW_KEY_DOWN);
+	tasta("Enter: meniul principal", GLFW_KEY_ENTER);
+	verifica("inapoi in meniu", []() { return stareJoc == MENIU && !modAparare && santinele.empty() && garziTintesc == 0.0f; });
+	poza("meniu_record");
+}
+
 void scrieProba() {
 	adaugaPas("meniul de start", []() { return stareJoc == MENIU && timpEcran > 1.0f; });
 	verifica("jocul porneste in engleza", []() { return limba == 1; });
 	poza("meniu");
-	tasta("Enter: incepe misiunea", GLFW_KEY_ENTER);
-	probaFuris();
-	tasta("Enter: joaca din nou", GLFW_KEY_ENTER);
-	probaLupta();
-	tasta("Enter: joaca din nou", GLFW_KEY_ENTER);
-	probaCodDupaAlarma();
-	probaInfrangere();
-	probaSpeeder();
+	if (ruleazaPartea("aparare")) probaAparare();
+	if (ruleazaPartea("misiune")) {
+		tasta("Jos", GLFW_KEY_DOWN);
+		poza("meniu_tutorial");
+		tasta("Enter: tutorialul", GLFW_KEY_ENTER);
+		probaFuris();
+		tasta("Enter: joaca din nou", GLFW_KEY_ENTER);
+		probaLupta();
+		tasta("Enter: joaca din nou", GLFW_KEY_ENTER);
+		probaCodDupaAlarma();
+		probaInfrangere();
+		probaSpeeder();
+	}
+	if (!ruleazaPartea("meniu")) return;
 
 	verifica("inapoi in meniu", []() { return stareJoc == MENIU && !modJucator && santinele.empty(); });
+	tasta("Jos", GLFW_KEY_DOWN);
 	tasta("Jos", GLFW_KEY_DOWN);
 	tasta("Enter: explorare libera", GLFW_KEY_ENTER);
 	verifica("explorarea nu are misiune", []() { return stareJoc == IN_JOC && !modMisiune && santinele.empty(); });
@@ -519,8 +683,7 @@ void scrieProba() {
 	tasta("Jos", GLFW_KEY_DOWN);
 	tasta("Enter: meniul principal", GLFW_KEY_ENTER);
 	verifica("inapoi in meniu", []() { return stareJoc == MENIU && !modJucator; });
-	tasta("Jos", GLFW_KEY_DOWN);
-	tasta("Jos", GLFW_KEY_DOWN);
+	for (int i = 0; i < 3; i++) tasta("Jos", GLFW_KEY_DOWN);
 	tasta("Enter: limba", GLFW_KEY_ENTER);
 	verifica("textele sunt in romana", []() { return limba == 0; });
 	tasta("Jos", GLFW_KEY_DOWN);
@@ -545,6 +708,7 @@ void pasProba() {
 		pozaCeruta = "picat";
 	}
 	else printf("ok   %s [%.1f s, viata %.0f]\n", p.nume.c_str(), timpPasProba, viata.puncte());
+	fflush(stdout);
 	timpPasProba = 0.0f;
 	pasulProbei++;
 	if (!probaPicata && pasulProbei < pasiProba.size()) return;

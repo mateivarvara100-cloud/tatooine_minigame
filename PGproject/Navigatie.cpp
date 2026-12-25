@@ -22,6 +22,13 @@ void Navigatie::construieste(const Lume& lume, glm::vec2 colt0, glm::vec2 colt1,
 	}
 }
 
+void Navigatie::blocheaza(glm::vec2 colt0, glm::vec2 colt1) {
+	for (int c = 0; c < nx_ * nz_; c++) {
+		const glm::vec2 m = mijloc(c);
+		if (m.x >= colt0.x && m.x <= colt1.x && m.y >= colt0.y && m.y <= colt1.y) ocupat_[c] = 1;
+	}
+}
+
 int Navigatie::celula(glm::vec2 p) const {
 	const glm::vec2 d = (p - colt_) / PAS;
 	const int x = (int)std::floor(d.x), z = (int)std::floor(d.y);

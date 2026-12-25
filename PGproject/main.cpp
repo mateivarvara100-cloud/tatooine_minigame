@@ -366,7 +366,7 @@ void keyboardCallback(GLFWwindow* window, int key, int scancode, int action, int
 
 	if (!viata.inViata()) return;
 	if (key == GLFW_KEY_E) apasaE();
-	if (key == GLFW_KEY_B && modJucator) {
+	if (key == GLFW_KEY_B && modJucator && !modAparare) {
 		if (peSpeeder) coboaraDePeSpeeder();
 		else {
 			int i = speederApropiat();
@@ -383,6 +383,7 @@ void keyboardCallback(GLFWwindow* window, int key, int scancode, int action, int
 		&& fabsf(jucPoz.y - lume.inaltimeSol(jucPoz.x, jucPoz.z, jucPoz.y + 0.1f, -1e9f)) < 0.1f) jucVy = 22.0f;
 	if (key == GLFW_KEY_T && !peSpeeder) lanternaOn = !lanternaOn;
 
+	if (modAparare) { tastaInAparare(key); return; }
 	if (modMisiune) return;
 
 	if (key == GLFW_KEY_Q) {
@@ -883,6 +884,7 @@ void coboaraDePeSpeeder() {
 }
 
 #include "lupta.h"
+#include "aparare.h"
 #include "sunete.h"
 
 float etapa(float inceput, float sfarsit) {
@@ -1031,6 +1033,39 @@ void deseneazaDuel(bool normal, glm::mat4& lamaVader, glm::mat4& lamaStarkiller)
 	}
 }
 
+void deseneazaVaderLaPoarta(bool normal, glm::mat4& lamaVader) {
+	if (!vaderSeVede()) return;
+	const VaderLaPoarta& v = vaderPoarta;
+	const float t = (float)timpJoc, gest = glm::smoothstep(0.0f, 0.14f, v.gest) - glm::smoothstep(0.75f, 1.5f, v.gest), pas = sinf(v.faza) * v.mers;
+	const bool inapoi = v.mers > 0.0f && aparare.forte() == 0 && v.gest > 2.5f;
+	const glm::vec3 loc = pozitieVader();
+	const float heading = inapoi ? -90.0f : 90.0f;
+	glm::mat4 m = glm::scale(pozitie(loc.x, loc.y + 0.10f * fabsf(cosf(v.faza)) * v.mers, loc.z, heading + 180.0f), glm::vec3(2.0f));
+	Poza p;
+	p.rot[OS_CORP].x = -3.0f * v.mers - 5.0f * gest + 0.6f * sinf(t * 1.6f);
+	p.rot[OS_CORP].y = -14.0f * gest;
+	p.rot[OS_CAP].y = 14.0f * gest;
+	p.rot[OS_COAPSA_ST].x = 17.0f * pas;
+	p.rot[OS_COAPSA_DR].x = -17.0f * pas;
+	p.rot[OS_BRAT_DR].x = 11.0f * pas + 83.0f * gest;
+	p.rot[OS_BRAT_DR].z = 10.0f * gest;
+	p.rot[OS_ANTEBRAT_DR].x = 10.0f - 20.0f * gest;
+	p.rot[OS_BRAT_ST].x = 8.0f - 7.0f * pas;
+	p.rot[OS_ANTEBRAT_ST].x = 14.0f;
+	glm::mat4 oase[NR_OASE];
+	calculeazaOase(model1, p, oase);
+	const glm::vec3 palma(0.967f, 2.1f, -0.516f), directie = glm::normalize(glm::vec3(0.52f * (inapoi ? -1.0f : 1.0f), 0.55f, 0.42f));
+	const glm::mat4 mana = m * oase[OS_ANTEBRAT_ST];
+	const glm::vec3 centru = glm::vec3(mana * glm::vec4(palma, 1.0f)), axa = glm::normalize(glm::vec3(glm::inverse(mana) * glm::vec4(directie, 0.0f)));
+	oase[OS_GAMBA_ST] = oase[OS_ANTEBRAT_ST] * glm::translate(glm::mat4(1.0f), palma) * aliniaza(glm::vec3(-0.03118f, 0.69708f, -0.71632f), axa) * glm::translate(glm::mat4(1.0f), -palma);
+	deseneazaPersonaj(model1, m, oase, false);
+	trimiteOase(oaseNeutre);
+	if (!normal || v.sabie <= 0.0f) return;
+	lamaVader = glm::translate(glm::mat4(1.0f), centru + directie * 0.57f) * aliniaza(glm::vec3(0.0f, 1.0f, 0.0f), directie);
+	lamaVader = glm::scale(lamaVader, glm::vec3(2.0f, 2.0f * v.sabie, 2.0f));
+	deseneazaLuminos(saberCore, lamaVader, 2.5f);
+}
+
 void deseneazaObiecteMisiune(bool normal) {
 	deseneazaPersonajFix(tehnicianStand, pozitie(OFITER_POZ.x, OFITER_POZ.y, OFITER_POZ.z, OFITER_UNGHI));
 	const glm::mat4 m = matriceReleu();
@@ -1071,7 +1106,8 @@ void deseneazaScena(bool pasUmbra)
 	deseneazaClientiCantina();
 
 	glm::mat4 lamaVader(1), lamaStarkiller(1);
-	deseneazaDuel(normal, lamaVader, lamaStarkiller);
+	if (modAparare) deseneazaVaderLaPoarta(normal, lamaVader);
+	else deseneazaDuel(normal, lamaVader, lamaStarkiller);
 
 	if (normal) {
 		model = glm::translate(glm::mat4(1.0f), glm::vec3(-1700.0f, 3650.0f, -3300.0f) + dsPozitie);
@@ -1101,6 +1137,14 @@ void deseneazaScena(bool pasUmbra)
 			glm::vec3 spre = (peDroizi ? tintaGarzilor : cetateni[0].poz) - poz;
 			unghi = glm::mix(unghi, glm::degrees(atan2f(spre.x, spre.z)), cat);
 			aplicaTintire(p, trooper, cat);
+		}
+		if (modAparare && i < aparare.soldati()) {
+			const SoldatPoarta& s = soldatiPoarta[i];
+			poz = s.poz;
+			unghi = s.unghi;
+			p = Poza();
+			aplicaMers(p, s.faza, s.mers, 26.0f, 12.0f, 0.1f);
+			aplicaTintire(p, trooper, glm::smoothstep(0.0f, 1.0f, s.tinteste));
 		}
 		glm::mat4 oase[NR_OASE];
 		calculeazaOase(trooper, p, oase);
@@ -1215,14 +1259,14 @@ void deseneazaScena(bool pasUmbra)
 		if (peSpeeder) deseneaza(puscaSpate, model * oase[OS_CORP]);
 	}
 
-	if (normal && sabiiOn && timpDuel < 5.32f) {
+	if (normal && (modAparare ? vaderPoarta.sabie > 0.0f && vaderSeVede() : sabiiOn && timpDuel < 5.32f)) {
 		setInt("fixLumina", 1);
 		setVec3("culoareCeata", glm::vec3(0.0f));
 		glEnable(GL_BLEND);
 		glBlendFunc(GL_ONE, GL_ONE);
 		glDepthMask(GL_FALSE);
 		deseneaza(saberGlow, lamaVader);
-		deseneaza(saberGlow, lamaStarkiller);
+		if (!modAparare) deseneaza(saberGlow, lamaStarkiller);
 		glDepthMask(GL_TRUE);
 		glDisable(GL_BLEND);
 		setInt("fixLumina", 0);
@@ -1239,6 +1283,7 @@ void construiesteLumea() {
 	colectezLume = false;
 	lume.construieste();
 	hartaPietei.construieste(lume, COLT_HARTA_0, COLT_HARTA_1, 1.8f, 6.5f);
+	hartaPortii.construieste(lume, COLT_PORTII_0, COLT_PORTII_1, 1.8f, 6.5f);
 	printf("Lumea fizica: %d triunghiuri, grila %d x %d (%.1f s)\n", (int)lume.tri.size() / 3, lume.nx, lume.nz, glfwGetTime() - t0);
 }
 
@@ -1457,6 +1502,7 @@ void ciocnireUsi(glm::vec3& p, float raza) {
 
 void ciocnesteJucator(glm::vec3& p) {
 	impingeDinCurier(p, JUC_RAZA);
+	if (modAparare) impingeDinAparatori(p, JUC_RAZA);
 	impingeDinSantinele(p, JUC_RAZA);
 	if (inCantina(p)) {
 		for (int k = 0; k < 3; k++) {
@@ -1550,7 +1596,7 @@ void actualizeazaJucator(float dt) {
 	bool merge = glm::length(dir) > 0.01f;
 	glm::vec3 inainte = jucPoz;
 	if (merge) {
-		dir = glm::normalize(dir) * (jucAlearga ? (modMisiune ? JUC_VITEZA_MISIUNE : JUC_VITEZA_EXPLORARE) : JUC_VITEZA);
+		dir = glm::normalize(dir) * (jucAlearga ? (inLupta() ? JUC_VITEZA_MISIUNE : JUC_VITEZA_EXPLORARE) : JUC_VITEZA);
 		if (!subAcoperis) dir *= furtuna.incetinire(glm::normalize(dir));
 		dir *= dt;
 		int pasi = (int)ceilf(glm::length(dir) / 0.4f);
@@ -1602,13 +1648,13 @@ glm::mat4 vedereJucator() {
 	}
 	camJucPoz = ochi;
 	const float t = (float)timpJoc, z = zguduire * zguduire;
-	glm::vec3 dir = camJucDir + (dreapta * sinf(t * 71.0f) + glm::vec3(0.0f, 1.0f, 0.0f) * sinf(t * 93.0f + 1.3f)) * 0.03f * z;
+	glm::vec3 dir = camJucDir + (dreapta * sinf(t * 71.0f) + glm::vec3(0.0f, 1.0f, 0.0f) * sinf(t * 93.0f + 1.3f)) * 0.03f * z + glm::vec3(0.0f, 0.009f * impuls * impuls, 0.0f);
 	sus += dreapta * (0.035f * z * sinf(t * 57.0f + 0.7f));
 	return glm::lookAt(ochi, ochi + dir, sus);
 }
 
 void actualizeazaTransformariObiect(float dt) {
-	if (modMisiune) return;
+	if (inLupta()) return;
 	if (pressedKeys[GLFW_KEY_LEFT])      dsPozitie.x -= 600.0f * dt;
 	if (pressedKeys[GLFW_KEY_RIGHT])     dsPozitie.x += 600.0f * dt;
 	if (pressedKeys[GLFW_KEY_UP])        dsPozitie.z -= 600.0f * dt;
@@ -1664,7 +1710,7 @@ void actualizeazaJoc(float dt)
 	timpDuel = std::min(10.65f, timpDuel + dt);
 	actualizeazaTransformariObiect(dt);
 	actualizeazaJucator(dt);
-	actualizeazaCetateni(dt);
+	if (!modAparare) actualizeazaCetateni(dt);
 	actualizeazaPatrule(dt);
 	actualizeazaATST(dt);
 	actualizeazaAnimale(dt);
@@ -1747,7 +1793,7 @@ void renderScene()
 	glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
 	deseneazaEfectele(view);
 	deseneazaBlaster(view);
-	postprocesare.incheie(stralucireOn);
+	postprocesare.incheie(stralucireOn, modAparare && varstaForta < 0.7f ? varstaForta / 0.7f : 1.0f);
 }
 
 void deseneazaCadru(float f)
@@ -1785,15 +1831,16 @@ void incarca(gps::Model3D& obiect, std::string nume) {
 bool citesteArgumente(int argc, const char* argv[]) {
 	if (argc > 2 && std::string(argv[argc - 1]) == "furtuna") { furtunaDeLaInceput = true; argc--; }
 	if (argc < 2) return true;
-	if (std::string(argv[1]) == "--proba" && argc <= 4) {
+	if (std::string(argv[1]) == "--proba" && argc <= 5) {
 		faraFereastra = probaPornita = true;
-		if (argc == 4) cadreProba = std::max(10.0f, (float)atof(argv[3]));
+		if (argc == 5) parteProba = argv[4];
+		if (argc >= 4) cadreProba = std::max(10.0f, (float)atof(argv[3]));
 		if (argc >= 3) probaFolder = std::filesystem::absolute(argv[2]).string();
 		return true;
 	}
 	bool pozitie = argc == 9;
 	if (std::string(argv[1]) != "--captura" || (argc != 3 && argc != 4 && !pozitie)) {
-		fprintf(stderr, "Folosire: PGproject [--captura poza.png [secunde] [x y z rotire inclinare] [furtuna]] [--proba [folder] [cadre pe secunda]]\n");
+		fprintf(stderr, "Folosire: PGproject [--captura poza.png [secunde] [x y z rotire inclinare] [furtuna]] [--proba [folder] [cadre pe secunda] [aparare | misiune | meniu]]\n");
 		return false;
 	}
 	faraFereastra = true;
@@ -1843,7 +1890,7 @@ int main(int argc, const char* argv[]) {
 	myCustomShader.useShaderProgram();
 	initUmbre();
 	for (int i = 0; i < NR_OASE; i++) oaseNeutre[i] = glm::mat4(1.0f);
-	if (!hud.incarca("objects/font_hud/Rajdhani-SemiBold.ttf", "objects/font_hud/Rajdhani-Bold.ttf") || !efecte.incarca() || !nisip.incarca() || !postprocesare.incarca()) { cleanup(); return 1; }
+	if (!hud.incarca("objects/font_hud/Rajdhani-SemiBold.ttf", "objects/font_hud/Rajdhani-Bold.ttf") || !efecte.incarca() || !nisip.incarca() || !scut.incarca() || !postprocesare.incarca()) { cleanup(); return 1; }
 
 	projection = glm::perspective(glm::radians(55.0f), (float)retina_width / (float)retina_height, 0.5f, 6000.0f);
 
@@ -1945,6 +1992,10 @@ int main(int argc, const char* argv[]) {
 	ochiAlbastru.LoadModel("objects/santinela/santinela_ochi_albastru.obj", "objects/santinela/");
 	ochiGalben.LoadModel("objects/santinela/santinela_ochi_galben.obj", "objects/santinela/");
 	ochiRosu.LoadModel("objects/santinela/santinela_ochi_rosu.obj", "objects/santinela/");
+	incarca(droidRapid, "droid_rapid");
+	ochiRapid.LoadModel("objects/droid_rapid/droid_rapid_ochi.obj", "objects/droid_rapid/");
+	incarca(droidGreu, "droid_greu");
+	ochiGreu.LoadModel("objects/droid_greu/droid_greu_ochi.obj", "objects/droid_greu/");
 	incarca(panouRetea, "panou_retea");
 	panouRosu.LoadModel("objects/panou_retea/panou_rosu.obj", "objects/panou_retea/");
 	panouAlbastru.LoadModel("objects/panou_retea/panou_albastru.obj", "objects/panou_retea/");
@@ -1959,7 +2010,7 @@ int main(int argc, const char* argv[]) {
 	if (!faraFereastra) citesteRezultatele();
 	if (capturaFisier.empty()) schimbaStarea(MENIU);
 	else {
-		incepeRunda(false);
+		incepeRunda(M_EXPLORARE);
 		modJucator = !capturaCamera;
 		if (furtunaDeLaInceput) { furtunaOn = true; furtuna.incepe(1.0f); }
 		schimbaStarea(IN_JOC);

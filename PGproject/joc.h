@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Aparare.hpp"
 #include "Arma.hpp"
 #include "Efecte.hpp"
 #include "Furtuna.hpp"
@@ -8,13 +9,17 @@
 #include "Nisip.hpp"
 #include "Postprocesare.hpp"
 #include "Santinela.hpp"
+#include "Scut.hpp"
 #include "Sunet.hpp"
 #include "texte.h"
 
 enum StareJoc { MENIU, IN_JOC, PAUZA, VICTORIE, INFRANGERE };
 StareJoc stareJoc = MENIU;
-bool modMisiune = false;
+enum ModJoc { M_EXPLORARE, M_TUTORIAL, M_APARARE };
+bool modMisiune = false, modAparare = false;
 Misiune misiune;
+Aparare aparare;
+Scut scut;
 Viata viata;
 Arma arma;
 Efecte efecte;
@@ -60,6 +65,7 @@ const float SECUNDE_LA_RELEU = 1.0f, SECUNDE_LA_PANOU = 1.5f;
 
 float timpObiectiv = 0.0f;
 
+bool inLupta() { return modMisiune || modAparare; }
 bool controlJucator() { return modJucator && !dialog && viata.inViata(); }
 
 void apasaE();
@@ -69,6 +75,7 @@ void clickInMeniu();
 void mouseInMeniu();
 void schimbaStarea(StareJoc s);
 void salveazaPunctul();
+void tastaInAparare(int tasta);
 
 glm::mat4 matriceReleu() {
 	glm::mat4 m = glm::translate(glm::mat4(1.0f), RELEU_POZ);

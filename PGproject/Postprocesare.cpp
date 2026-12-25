@@ -98,7 +98,7 @@ void Postprocesare::deseneazaPeste(gps::Shader& shader, GLuint fbo, int latime, 
 	glDrawArrays(GL_TRIANGLES, 0, 3);
 }
 
-void Postprocesare::incheie(bool stralucire) {
+void Postprocesare::incheie(bool stralucire, float unda) {
 	glBindFramebuffer(GL_READ_FRAMEBUFFER, scenaFBO_);
 	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, simplaFBO_);
 	glBlitFramebuffer(0, 0, latime_, inaltime_, 0, 0, latime_, inaltime_, GL_COLOR_BUFFER_BIT, GL_NEAREST);
@@ -123,6 +123,8 @@ void Postprocesare::incheie(bool stralucire) {
 	compune_.useShaderProgram();
 	glUniform1i(glGetUniformLocation(compune_.shaderProgram, "stralucire"), 1);
 	glUniform1f(glGetUniformLocation(compune_.shaderProgram, "tarie"), stralucire ? 0.22f : 0.0f);
+	glUniform1f(glGetUniformLocation(compune_.shaderProgram, "unda"), unda);
+	glUniform1f(glGetUniformLocation(compune_.shaderProgram, "aspect"), (float)latime_ / inaltime_);
 	glActiveTexture(GL_TEXTURE1);
 	glBindTexture(GL_TEXTURE_2D, treptaTextura_[0]);
 	deseneazaPeste(compune_, 0, latime_, inaltime_, simplaTextura_);

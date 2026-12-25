@@ -7,7 +7,7 @@ public:
 	bool incarca();
 	void sterge();
 	void incepe(int latime, int inaltime);
-	void incheie(bool stralucire);
+	void incheie(bool stralucire, float unda = 1.0f);
 
 private:
 	static constexpr int TREPTE = 6;

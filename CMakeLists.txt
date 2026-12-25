@@ -18,6 +18,7 @@ FetchContent_MakeAvailable(glfw glm glew)
 
 add_executable(PGproject
 	PGproject/main.cpp
+	PGproject/Aparare.cpp
 	PGproject/biblioteci_sunet.cpp
 	PGproject/Camera.cpp
 	PGproject/Captura.cpp
@@ -31,6 +32,7 @@ add_executable(PGproject
 	PGproject/Postprocesare.cpp
 	PGproject/Resurse.cpp
 	PGproject/Santinela.cpp
+	PGproject/Scut.cpp
 	PGproject/Shader.cpp
 	PGproject/SkyBox.cpp
 	PGproject/Sunet.cpp
@@ -52,7 +54,8 @@ endif()
 enable_testing()
 add_executable(test_misiune tests/test_misiune.cpp PGproject/Misiune.cpp)
 add_executable(test_lupta tests/test_lupta.cpp PGproject/Navigatie.cpp PGproject/Santinela.cpp)
-foreach(test misiune lupta)
+add_executable(test_aparare tests/test_aparare.cpp PGproject/Aparare.cpp PGproject/Navigatie.cpp PGproject/Santinela.cpp)
+foreach(test misiune lupta aparare)
 	target_compile_features(test_${test} PRIVATE cxx_std_20)
 	target_compile_definitions(test_${test} PRIVATE GLM_ENABLE_EXPERIMENTAL)
 	target_link_libraries(test_${test} PRIVATE glm::glm)

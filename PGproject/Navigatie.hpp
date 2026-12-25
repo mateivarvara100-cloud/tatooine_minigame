@@ -8,6 +8,8 @@ class Navigatie {
 public:
 	void construieste(const Lume& lume, glm::vec2 colt0, glm::vec2 colt1, float raza, float inaltimeMaxima);
 
+	void blocheaza(glm::vec2 colt0, glm::vec2 colt1);
+
 	bool liber(glm::vec2 p) const;
 	float sol(glm::vec2 p) const;
 	bool linieLibera(glm::vec2 a, glm::vec2 b) const;

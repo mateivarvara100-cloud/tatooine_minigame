@@ -31,8 +31,13 @@ void sunetulLumii(float dt) {
 	sunet.bucla(10, Z_FURTUNA, furtuna.suflu() * (1.0f - 0.8f * vantInauntru));
 	const glm::vec3 sala(530.0f, 8.0f, -372.0f);
 	sunet.buclaLa(1, Z_MURMUR, sala, glm::distance(camJucPoz, sala) > 220.0f ? 0.0f : inCantina(jucPoz) ? 1.0f : 0.4f);
+	std::vector<std::pair<float, int>> aproape;
+	for (int i = 0; i < (int)santinele.size(); i++)
+		if (santinele[i].activa() && glm::distance(santinele[i].poz(), camJucPoz) < 120.0f) aproape.push_back({ glm::distance(santinele[i].poz(), camJucPoz), i });
+	std::sort(aproape.begin(), aproape.end());
 	for (int i = 0; i < 8; i++) {
-		const bool canta = i < (int)santinele.size() && santinele[i].activa() && glm::distance(santinele[i].poz(), camJucPoz) < 120.0f;
-		sunet.buclaLa(2 + i, Z_ZUMZET, canta ? santinele[i].poz() : camJucPoz, canta ? 1.0f : 0.0f);
+		const bool canta = i < (int)aproape.size();
+		sunet.buclaLa(2 + i, Z_ZUMZET, canta ? santinele[aproape[i].second].poz() : camJucPoz, canta ? 1.0f : 0.0f);
 	}
+	sunet.buclaLa(11, Z_VADER, pozitieVader() + glm::vec3(0.0f, 6.5f, 0.0f), vaderSeVede() ? 1.0f : 0.0f);
 }

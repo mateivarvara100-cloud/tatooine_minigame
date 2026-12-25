@@ -7,12 +7,20 @@ namespace {
 	const float VITEZA_PATRULARE = 7.0f, VITEZA_CAUTARE = 12.0f, VITEZA_URMARIRE = 21.0f, VITEZA_VANATOARE = 27.0f, VITEZA_LATERALA = 15.0f;
 	const float ACCELERATIE = 48.0f;
 
+	const TiparSantinela TIPARE[] = {
+		{ 100.0f, 1.5f, 5.2f, 21.0f, 15.0f },
+		{ 40.0f, 1.25f, 3.4f, 25.0f, 9.0f },
+		{ 300.0f, 2.9f, 7.4f, 8.0f, 4.5f },
+	};
+
 	glm::vec2 plan(glm::vec3 p) { return glm::vec2(p.x, p.z); }
 	float grade(glm::vec2 d) { return glm::degrees(std::atan2(d.x, d.y)); }
 	float diferenta(float a, float b) { return std::fmod(a - b + 900.0f, 360.0f) - 180.0f; }
 	glm::vec3 piept(glm::vec3 jucator) { return jucator + glm::vec3(0.0f, 3.6f, 0.0f); }
 	glm::vec3 cap(glm::vec3 jucator) { return jucator + glm::vec3(0.0f, 5.2f, 0.0f); }
 }
+
+const TiparSantinela& tiparSantinela(FelSantinela fel) { return TIPARE[(int)fel]; }
 
 void Santinela::incepePatrula(int numar, const std::vector<glm::vec2>& traseu, bool circuit, const Navigatie& harta) {
 	*this = Santinela();
@@ -22,7 +30,7 @@ void Santinela::incepePatrula(int numar, const std::vector<glm::vec2>& traseu, b
 	circuit_ = circuit;
 	urmatorul_ = traseu.size() > 1 ? 1 : 0;
 	urmatoareaPrivire_ = 0.031f * numar;
-	poz_ = pozVeche_ = glm::vec3(traseu[0].x, harta.sol(traseu[0]) + PLUTIRE, traseu[0].y);
+	poz_ = pozVeche_ = glm::vec3(traseu[0].x, harta.sol(traseu[0]) + plutire(), traseu[0].y);
 	if (traseu.size() > 1) unghi_ = unghiVechi_ = grade(traseu[1] - traseu[0]);
 }
 
@@ -33,10 +41,22 @@ void Santinela::incepeVanatoarea(int numar, glm::vec2 loc, glm::vec3 jucator, co
 	vanator_ = true;
 	stare_ = StareSantinela::Coboara;
 	traseu_ = { loc };
-	poz_ = pozVeche_ = glm::vec3(loc.x, harta.sol(loc) + PLUTIRE + 55.0f, loc.y);
+	poz_ = pozVeche_ = glm::vec3(loc.x, harta.sol(loc) + plutire() + 55.0f, loc.y);
 	unghi_ = unghiVechi_ = grade(plan(jucator) - loc);
 	ultimaPozitie_ = jucator;
 	atentie_ = 1.0f;
+}
+
+void Santinela::incepeAsaltul(int numar, unsigned samanta, FelSantinela fel, glm::vec2 loc, glm::vec3 poarta, const Navigatie& harta) {
+	incepeVanatoarea(numar, loc, poarta, harta);
+	zar_.seed(samanta);
+	asalt_ = true;
+	fel_ = fel;
+	viata_ = viataPlina();
+	poz_.y = pozVeche_.y = harta.sol(loc) + plutire() + 55.0f;
+	spreJucator_ = fel == FelSantinela::Rapida || (fel == FelSantinela::Obisnuita && aleator(0.0f, 1.0f) < 0.6f);
+	schimbaTinta_ = aleator(4.0f, 8.0f);
+	tun_ = numar;
 }
 
 glm::vec3 Santinela::directie() const {
@@ -47,6 +67,7 @@ glm::vec3 Santinela::directie() const {
 glm::vec3 Santinela::gura(int tun) const {
 	const glm::vec3 fata = directie();
 	const glm::vec3 dreapta = glm::normalize(glm::cross(fata, glm::vec3(0.0f, 1.0f, 0.0f)));
+	if (fel_ == FelSantinela::Grea) return poz_ + fata * 3.6f + dreapta * (tun % 2 ? 2.75f : -2.75f);
 	return poz_ + fata * 1.7f - glm::cross(dreapta, fata) * 0.88f + dreapta * (tun % 2 ? 0.095f : -0.095f);
 }
 
@@ -104,7 +125,7 @@ void Santinela::misca(glm::vec2 dorita, float dt, const Navigatie& harta) {
 		schimbaSensul_ = aleator(0.8f, 1.6f);
 	}
 	const float sol = harta.sol(nou);
-	const float y = sol > -1e8f ? sol + PLUTIRE : poz_.y;
+	const float y = sol > -1e8f ? sol + plutire() : poz_.y;
 	poz_ = glm::vec3(nou.x, poz_.y + (y - poz_.y) * std::min(1.0f, 5.0f * dt), nou.y);
 	viteza_ = glm::vec3(v.x, 0.0f, v.y);
 	const float u = glm::radians(unghi_);
@@ -121,7 +142,9 @@ void Santinela::intoarce(glm::vec3 spre, float gradePeSecunda, float dt) {
 }
 
 bool Santinela::mergiSpre(glm::vec2 tinta, float viteza, float aproape, float dt, const Navigatie& harta) {
-	if (glm::length(tinta - tintaDrum_) > 4.0f) {
+	pauzaDrum_ -= dt;
+	if (glm::length(tinta - tintaDrum_) > 4.0f && (!asalt_ || pauzaDrum_ <= 0.0f || drum_.empty())) {
+		pauzaDrum_ = 0.25f;
 		drum_ = harta.drum(plan(poz_), tinta);
 		pasDrum_ = 0;
 		tintaDrum_ = tinta;
@@ -222,16 +245,98 @@ void Santinela::ataca(float dt, const Imprejurimi& lume, std::vector<EvenimentSa
 	pauzaFoc_ = std::max(0.0f, pauzaFoc_ - dt);
 	if (cheamaAjutor || avertizare_ > 0.0f || pauzaFoc_ > 0.0f || !vede_ || departe > 75.0f) return;
 	if (std::fabs(diferenta(grade(spre), unghi_)) > 12.0f) return;
-	const glm::vec3 origine = gura(tun_++);
+	const glm::vec3 origine = gura(tun_);
 	glm::vec3 tinta = piept(lume.jucator);
 	tinta += lume.vitezaJucator * (glm::length(tinta - origine) / VITEZA_FOC * aleator(0.4f, 1.0f));
-	glm::vec3 d = glm::normalize(tinta - origine);
-	const glm::vec3 dreapta = glm::normalize(glm::cross(d, glm::vec3(0.0f, 1.0f, 0.0f))), sus = glm::cross(dreapta, d);
-	const float abatere = 0.036f * (1.0f + 0.7f * lume.vant) * std::sqrt(aleator(0.0f, 1.0f)), rotire = aleator(0.0f, 6.2832f);
-	d = glm::normalize(d + dreapta * (abatere * std::cos(rotire)) + sus * (abatere * std::sin(rotire)));
-	e.push_back({ Semnal::Trage, numar_, origine, d });
+	trage(tinta, 0.036f * (1.0f + 0.7f * lume.vant), e);
 	if (--focuriRafala_ > 0) pauzaFoc_ = 0.2f;
 	else { focuriRafala_ = 3; pauzaFoc_ = aleator(0.8f, 1.3f); }
+}
+
+void Santinela::trage(glm::vec3 tinta, float imprastiere, std::vector<EvenimentSantinela>& e) {
+	const glm::vec3 origine = gura(tun_++);
+	glm::vec3 d = glm::normalize(tinta - origine);
+	const glm::vec3 dreapta = glm::normalize(glm::cross(d, glm::vec3(0.0f, 1.0f, 0.0f))), sus = glm::cross(dreapta, d);
+	const float abatere = imprastiere * std::sqrt(aleator(0.0f, 1.0f)), rotire = aleator(0.0f, 6.2832f);
+	d = glm::normalize(d + dreapta * (abatere * std::cos(rotire)) + sus * (abatere * std::sin(rotire)));
+	e.push_back({ Semnal::Trage, numar_, origine, d });
+}
+
+void Santinela::alegePunctul(const Imprejurimi& lume) {
+	punct_ = lume.poarta + glm::vec3(0.0f, aleator(2.5f, 13.0f), aleator(-0.42f, 0.42f) * lume.latimePoarta);
+}
+
+void Santinela::asediaza(float dt, const Imprejurimi& lume, std::vector<EvenimentSantinela>& e) {
+	const bool grea = fel_ == FelSantinela::Grea;
+	avertizare_ = std::max(0.0f, avertizare_ - dt);
+	schimbaTinta_ -= dt;
+	if (schimbaTinta_ <= 0.0f && !grea) { schimbaTinta_ = aleator(4.0f, 8.0f); spreJucator_ = aleator(0.0f, 1.0f) < 0.6f; }
+	const float panaLaJucator = glm::length(plan(lume.jucator) - plan(poz_));
+	if (grea) spreJucator_ = panaLaJucator < 24.0f;
+	const bool laJucator = spreJucator_ && voie_ && lume.jucatorInViata && !lume.jucatorAdapostit;
+	if (punct_ == glm::vec3(0.0f)) alegePunctul(lume);
+	const glm::vec3 tinta = laJucator ? piept(lume.jucator) : punct_;
+	urmatoareaPrivire_ -= dt;
+	if (urmatoareaPrivire_ <= 0.0f) {
+		urmatoareaPrivire_ += 0.12f;
+		vede_ = lume.seVede(poz_, tinta) || (laJucator && lume.seVede(poz_, cap(lume.jucator)));
+		if (!vede_ && !laJucator) alegePunctul(lume);
+	}
+	faraContact_ = vede_ ? 0.0f : faraContact_ + dt;
+	ultimaPozitie_ = lume.jucator;
+	const TiparSantinela& eu = TIPARE[(int)fel_];
+	const float bataie = grea ? 46.0f : laJucator ? 34.0f : 40.0f;
+	const glm::vec2 spre = plan(tinta) - plan(poz_);
+	const float departe = std::max(glm::length(spre), 0.01f);
+	if (faraContact_ > 0.8f || departe > bataie + 22.0f) {
+		if (pasDrum_ < drum_.size()) intoarce(glm::vec3(drum_[pasDrum_].x, poz_.y, drum_[pasDrum_].y), 200.0f, dt);
+		mergiSpre(laJucator ? plan(lume.jucator) : plan(lume.poarta) + glm::vec2(20.0f, 0.0f), eu.vitezaMers, 4.0f, dt, *lume.harta);
+	}
+	else {
+		tintaDrum_ = glm::vec2(1e9f);
+		intoarce(tinta, grea ? 90.0f : 220.0f, dt);
+		schimbaSensul_ -= dt;
+		if (schimbaSensul_ <= 0.0f) { sens_ = -sens_; schimbaSensul_ = aleator(0.6f, 1.6f); }
+		const glm::vec2 fata = spre / departe, lateral(fata.y, -fata.x);
+		glm::vec2 v = lateral * (sens_ * eu.vitezaLaterala);
+		if (departe > bataie) v += fata * (eu.vitezaMers * 0.6f);
+		else if (departe < bataie * 0.45f) v -= fata * eu.vitezaLaterala;
+		misca(v, dt, *lume.harta);
+	}
+
+	pauzaFoc_ = std::max(0.0f, pauzaFoc_ - dt);
+	if (avertizare_ > 0.0f || pauzaFoc_ > 0.0f || !vede_ || departe > 75.0f) return;
+	if (std::fabs(diferenta(grade(spre), unghi_)) > 12.0f) return;
+	glm::vec3 loc = tinta;
+	if (laJucator) loc += lume.vitezaJucator * (glm::length(tinta - poz_) / VITEZA_FOC * aleator(0.4f, 1.0f));
+	trage(loc, (grea ? 0.02f : 0.036f) * (1.0f + 0.7f * lume.vant), e);
+	if (grea) { pauzaFoc_ = aleator(2.3f, 2.9f); alegePunctul(lume); return; }
+	if (--focuriRafala_ > 0) { pauzaFoc_ = 0.2f; return; }
+	focuriRafala_ = 3;
+	pauzaFoc_ = laJucator ? aleator(0.9f, 1.4f) : aleator(1.3f, 2.0f);
+	alegePunctul(lume);
+}
+
+void Santinela::navaleste(float dt, const Imprejurimi& lume, std::vector<EvenimentSantinela>& e) {
+	const bool laJucator = lume.jucatorInViata && !lume.jucatorAdapostit;
+	if (punct_ == glm::vec3(0.0f)) alegePunctul(lume);
+	const glm::vec3 tinta = laJucator ? piept(lume.jucator) : glm::vec3(punct_.x, poz_.y, punct_.z);
+	ultimaPozitie_ = lume.jucator;
+	if (glm::length(tinta - poz_) < RAZA_DETONARE || poz_.x < lume.poarta.x + 3.0f) {
+		stare_ = StareSantinela::Distrusa;
+		timpStare_ = 0.0f;
+		viteza_ = glm::vec3(0.0f);
+		e.push_back({ Semnal::Detoneaza, numar_, poz_, directie() });
+		return;
+	}
+	const glm::vec2 aici = plan(poz_), spre = plan(tinta) - aici;
+	const float departe = std::max(glm::length(spre), 0.01f), viteza = TIPARE[(int)fel_].vitezaMers;
+	intoarce(tinta, 300.0f, dt);
+	if (departe > 9.0f && !lume.harta->linieLibera(aici, plan(tinta))) { mergiSpre(plan(tinta), viteza, 2.0f, dt, *lume.harta); return; }
+	tintaDrum_ = glm::vec2(1e9f);
+	const glm::vec2 fata = spre / departe, lateral(fata.y, -fata.x);
+	const float serpuit = std::sin(timpStare_ * 4.6f + numar_) * TIPARE[(int)fel_].vitezaLaterala * glm::clamp((departe - 8.0f) / 14.0f, 0.0f, 1.0f);
+	misca(fata * viteza + lateral * serpuit, dt, *lume.harta);
 }
 
 void Santinela::cade(float dt, const Navigatie& harta, std::vector<EvenimentSantinela>& e) {
@@ -255,6 +360,7 @@ void Santinela::actualizeaza(float dt, const Imprejurimi& lume, std::vector<Even
 	ruliuVechi_ = ruliu_;
 	timpStare_ += dt;
 	clipire_ = std::max(0.0f, clipire_ - dt);
+	varstaSoc_ += dt;
 	switch (stare_) {
 	case StareSantinela::Distrusa: return;
 	case StareSantinela::Cade: cade(dt, *lume.harta, e); return;
@@ -267,7 +373,7 @@ void Santinela::actualizeaza(float dt, const Imprejurimi& lume, std::vector<Even
 		return;
 	}
 	case StareSantinela::Coboara: {
-		const float sol = lume.harta->sol(plan(poz_)) + PLUTIRE;
+		const float sol = lume.harta->sol(plan(poz_)) + plutire();
 		poz_.y += (sol - poz_.y) * std::min(1.0f, 3.2f * dt);
 		ultimaPozitie_ = lume.jucator;
 		intoarce(piept(lume.jucator), 200.0f, dt);
@@ -280,6 +386,11 @@ void Santinela::actualizeaza(float dt, const Imprejurimi& lume, std::vector<Even
 	default: break;
 	}
 
+	if (asalt_) {
+		if (fel_ == FelSantinela::Rapida) navaleste(dt, lume, e);
+		else asediaza(dt, lume, e);
+		return;
+	}
 	priveste(dt, lume);
 	if ((stare_ == StareSantinela::Patrula || stare_ == StareSantinela::Revine) && atentie_ > 0.4f) {
 		schimba(StareSantinela::Cauta);
@@ -302,7 +413,17 @@ bool Santinela::loveste(float putere, glm::vec3 directie, glm::vec3 jucator) {
 	if (!activa()) return false;
 	viata_ -= putere;
 	clipire_ = 0.14f;
-	viteza_ += glm::vec3(directie.x, 0.0f, directie.z) * 7.0f;
+	viteza_ += glm::vec3(directie.x, 0.0f, directie.z) * (fel_ == FelSantinela::Grea ? 1.5f : 9.0f);
+	if (fel_ != FelSantinela::Grea && varstaSoc_ > 0.9f) pauzaFoc_ = std::max(pauzaFoc_, 0.28f);
+	directieSoc_ = directie;
+	varstaSoc_ = 0.0f;
+	tarieSoc_ = fel_ == FelSantinela::Grea ? 0.35f : 1.0f;
+	if (viata_ <= 0.0f && fel_ == FelSantinela::Rapida) {
+		stare_ = StareSantinela::Distrusa;
+		timpStare_ = 0.0f;
+		viteza_ = glm::vec3(0.0f);
+		return true;
+	}
 	if (viata_ <= 0.0f) {
 		schimba(StareSantinela::Cade);
 		viteza_ = glm::vec3(directie.x, 0.0f, directie.z) * 6.0f + glm::vec3(0.0f, 7.0f, 0.0f);
@@ -312,6 +433,16 @@ bool Santinela::loveste(float putere, glm::vec3 directie, glm::vec3 jucator) {
 	atentie_ = 1.0f;
 	if (stare_ == StareSantinela::Patrula || stare_ == StareSantinela::Revine) schimba(StareSantinela::Cauta);
 	return false;
+}
+
+void Santinela::arunca(glm::vec3 viteza) {
+	if (stare_ == StareSantinela::Cade) viteza_ = viteza;
+	else if (activa()) viteza_ += glm::vec3(viteza.x, 0.0f, viteza.z);
+}
+
+glm::vec3 Santinela::soc() const {
+	const float t = varstaSoc_ / 0.38f;
+	return t >= 1.0f ? glm::vec3(0.0f) : directieSoc_ * (tarieSoc_ * 5.2f * t * (1.0f - t) * (1.0f - t) * (1.0f - t) * 1.8f);
 }
 
 bool Santinela::aude(glm::vec3 loc, float raza) {
