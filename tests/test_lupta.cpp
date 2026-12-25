@@ -21,7 +21,7 @@ static void testArma() {
 		focuri += a.trage();
 		a.actualizeaza(DT);
 	}
-	VERIFICA(focuri == 10 && a.blocata() && !a.poateTrage());
+	VERIFICA(focuri == 15 && a.blocata() && !a.poateTrage());
 	for (float t = 0.0f; t < Arma::SECUNDE_BLOCATA + 0.1f; t += DT) a.actualizeaza(DT);
 	VERIFICA(!a.blocata() && a.poateTrage() && a.caldura() == 0.0f);
 	a.trage();

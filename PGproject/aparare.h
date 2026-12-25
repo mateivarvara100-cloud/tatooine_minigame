@@ -4,7 +4,7 @@ const glm::vec2 COLT_PORTII_0(376.0f, -440.0f), COLT_PORTII_1(520.0f, -226.0f);
 const glm::vec3 START_APARARE(384.0f, 0.0f, -330.0f);
 const glm::vec3 VADER_INAUNTRU(338.0f, 0.0f, -330.0f), VADER_LA_POARTA(365.5f, 0.0f, -330.0f);
 const glm::vec2 POSTURI_SOLDATI[Aparare::SOLDATI_MAXIM] = { { 377.5f, -341.0f }, { 377.5f, -319.0f }, { 382.0f, -346.0f }, { 382.0f, -314.0f } };
-const float RAZA_FORTA = 48.0f, VITEZA_UNDEI = 95.0f, SECUNDE_CADERE = 3.0f;
+const float RAZA_FORTA = 120.0f, VITEZA_UNDEI = 150.0f, SECUNDE_CADERE = 3.0f;
 const float RAZA_EXPLOZIE = 10.0f, PUTERE_EXPLOZIE = 24.0f;
 
 struct SoldatPoarta { glm::vec3 poz; float unghi, faza, mers, tinteste, pauza; glm::vec3 tinta; };
@@ -322,9 +322,9 @@ void deseneazaEfecteleApararii(const glm::mat4& vedere) {
 	scut.deseneaza(vedere, projection, camJucPoz, glm::vec3(SCUT_X, SCUT_Y0, SCUT_Z0), glm::vec3(SCUT_X, SCUT_Y1, SCUT_Z1), aparare.poarta() / Aparare::POARTA_PLINA, cazut, (float)timpJoc);
 	if (!unda.activa) return;
 	const float f = unda.raza / RAZA_FORTA;
-	for (int i = 0; i < 40; i++) {
-		const float u = 6.2832f * i / 40.0f;
+	for (int i = 0; i < 80; i++) {
+		const float u = 6.2832f * i / 80.0f;
 		const glm::vec3 p = unda.centru + glm::vec3(sinf(u), 0.0f, cosf(u)) * unda.raza + glm::vec3(0.0f, -2.6f, 0.0f);
-		efecte.lumina(p, 4.0f + 2.0f * f, glm::vec3(0.55f, 0.75f, 1.0f), 0.32f * (1.0f - f));
+		efecte.lumina(p, 4.0f + 5.0f * f, glm::vec3(0.55f, 0.75f, 1.0f), 0.17f * (1.0f - f));
 	}
 }

@@ -444,7 +444,7 @@ void probaInfrangere() {
 		pozaCeruta = "supraincalzit";
 		return true;
 	}, 6.0f);
-	verifica("blasterul e blocat dupa zece focuri", []() { return misiune.focuri() == 10 && !arma.poateTrage(); });
+	verifica("blasterul e blocat dupa 15 focuri", []() { return misiune.focuri() == 15 && !arma.poateTrage(); });
 	for (int i = 4; i < 8; i++) mergi(DRUM_PROBA[i].x, DRUM_PROBA[i].y);
 	adaugaPas("infrangere: stau in piata fara sa trag", []() {
 		static bool pozaFacuta = false, pozaCadere = false;
@@ -574,7 +574,7 @@ void probaAparare() {
 	respingeValul(2, "val2_", 3);
 	verifica("aparare: valul 2 a adus droizi rapizi", []() { return aparare.val() == 2 && aparare.poarta() > 0.0f; });
 	tasta("2: racire", GLFW_KEY_2);
-	verifica("aparare: blasterul se raceste mai bine", []() { return fabsf(arma.incalzire() - 0.08f) < 0.001f && aparare.val() == 3; });
+	verifica("aparare: blasterul se raceste mai bine", []() { return fabsf(arma.incalzire() - 0.8f * Arma::CALDURA_PE_FOC) < 0.001f && aparare.val() == 3; });
 	respingeValul(3, "val3_", 1);
 	tasta("1: viata", GLFW_KEY_1);
 	verifica("aparare: viata maxima a crescut", []() { return viata.maxim() == 120.0f && viata.puncte() > 118.0f && aparare.val() == 4 && aparare.furtuna(); });

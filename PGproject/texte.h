@@ -106,7 +106,7 @@
 	X(V_ALEGE,          "ALEGE UN BONUS",                      "CHOOSE ONE") \
 	X(V_VAL_TRECUT,     "VAL RESPINS",                         "WAVE CLEARED") \
 	X(B_VIATA,          "Viață maximă",                        "Max health") \
-	X(B_VIATA_D,        "Viața ta maximă crește la",           "Your maximum health goes up to") \
+	X(B_VIATA_D,        "Viața maximă crește la",              "Max health goes up to") \
 	X(B_RACIRE,         "Răcire",                              "Cooling") \
 	X(B_RACIRE_D,       "Blasterul se încălzește cu 20% mai greu", "Your blaster heats up 20% slower") \
 	X(B_SOLDAT,         "Întăriri",                            "Reinforcements") \

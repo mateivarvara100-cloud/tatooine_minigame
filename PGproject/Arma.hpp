@@ -4,7 +4,7 @@
 
 class Arma {
 public:
-	static constexpr float PAUZA = 0.18f, CALDURA_PE_FOC = 0.1f, SECUNDE_BLOCATA = 1.5f;
+	static constexpr float PAUZA = 0.18f, CALDURA_PE_FOC = 0.07f, SECUNDE_BLOCATA = 1.5f;
 	static constexpr float PUTERE = 25.0f;
 
 	void raceste(float cat) { incalzire_ = std::max(0.35f * CALDURA_PE_FOC, incalzire_ * cat); }
