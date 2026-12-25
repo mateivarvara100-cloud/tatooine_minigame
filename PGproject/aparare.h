@@ -8,6 +8,7 @@ const float RAZA_FORTA = 48.0f, VITEZA_UNDEI = 95.0f, SECUNDE_CADERE = 3.0f;
 const float RAZA_EXPLOZIE = 10.0f, PUTERE_EXPLOZIE = 24.0f;
 
 struct SoldatPoarta { glm::vec3 poz; float unghi, faza, mers, tinteste, pauza; glm::vec3 tinta; };
+const float BONUS_VIATA = 20.0f, VIATA_LIMITA = 200.0f;
 SoldatPoarta soldatiPoarta[Aparare::SOLDATI_MAXIM];
 
 struct VaderLaPoarta { float drum = 0.0f, faza = 0.0f, mers = 0.0f, gest = 100.0f, sabie = 0.0f; };
@@ -298,7 +299,7 @@ void alegeBonusul(int care) {
 	if (!viata.inViata() || !aparare.alege(care, ales)) return;
 	sunet.reda(Z_COD);
 	varstaVal = 0.0f;
-	if (ales == Bonus::Viata) viata.creste(20.0f, 200.0f);
+	if (ales == Bonus::Viata) viata.creste(BONUS_VIATA, VIATA_LIMITA);
 	if (ales == Bonus::Racire) arma.raceste(0.8f);
 	if (ales == Bonus::Soldat) arataMesaj(T_S_SOLDAT);
 }

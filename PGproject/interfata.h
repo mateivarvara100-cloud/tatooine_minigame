@@ -740,7 +740,9 @@ void deseneazaApararea() {
 		hud.dreptunghi(cx + 26.0f, sus + 30.0f, 42.0f, 42.0f, NEGRU);
 		hud.text(cx + 47.0f, sus + 62.0f, 32.0f, std::to_string(i + 1), ALB, Hud::CENTRU, Hud::GROS);
 		hud.text(cx + 88.0f, sus + 64.0f, 40.0f, tx(nume[b]), ALB, Hud::STANGA, Hud::GROS);
-		const std::vector<std::string> randuri = hud.randuri(28.0f, tx(ce[b]), lat - 48.0f);
+		std::string descriere = tx(ce[b]);
+		if (nume[b] == T_B_VIATA) descriere += " " + std::to_string((int)std::min(viata.maxim() + BONUS_VIATA, VIATA_LIMITA));
+		const std::vector<std::string> randuri = hud.randuri(28.0f, descriere, lat - 48.0f);
 		for (size_t k = 0; k < randuri.size(); k++) hud.text(cx + 24.0f, sus + 116.0f + 34.0f * k, 28.0f, randuri[k], GRI);
 	}
 }
