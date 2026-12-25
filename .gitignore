@@ -19,6 +19,7 @@
 # Restul raman pe PC. Un model nou se adauga aici, cate un rand cu "!".
 /PGproject/objects/*
 !/PGproject/objects/santinela/
+!/PGproject/objects/maini_fps/
 
 # fisierele .blend pastreaza in ele calea de pe PC-ul pe care au fost salvate
 *.blend

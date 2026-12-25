@@ -146,7 +146,7 @@ gps::Model3D rezervorBacta;     // rezervor cu bacta
 gps::Model3D patOperatie;       // masa de operatie
 gps::Model3D masutaInstrumente; // masuta cu instrumente si trusa medicala
 gps::Model3D trooper;   // stormtrooper (instantiat de multe ori)
-gps::Model3D antebratFPS;
+gps::Model3D mainiFPS;            // mainile care tin arma la persoana intai (in reperul tevii)
 gps::Model3D trooperFaraArma;   // acelasi stormtrooper fara pusca (jucatorul pe speeder)
 gps::Model3D puscaSpate;        // pusca lui, asezata pe spate (pe diagonala)
 gps::Model3D tie;       // TIE fighter
@@ -1814,9 +1814,9 @@ void deseneazaBlaster(const glm::mat4& view) {
 		glDepthRange(0, .05);
 		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(m));
 		trooper.DrawMaterialGroup(*shaderCurent, "e11_");
-		// Manusile si antebratul sunt deja in sistemul local al tevii.
+		// Mainile sunt deja in sistemul local al tevii.
 		glUniformMatrix4fv(modelLoc, 1, GL_FALSE, glm::value_ptr(suport));
-		antebratFPS.Draw(*shaderCurent);
+		mainiFPS.Draw(*shaderCurent);
 		glDepthRange(0, 1);
 		glUniformMatrix4fv(projLoc, 1, GL_FALSE, glm::value_ptr(projection));
 	}
@@ -2080,7 +2080,7 @@ int main(int argc, const char* argv[]) {
 	incarca(paharCantina, "pahar");   // vasul din piata
 	incarca(canaCantina, "cana_cantina");   // canile din cantina (scoase din cantina.obj)
 	incarca(trooper, "stormtrooper");   // stormtrooper SWBF2 cu E-11
-	antebratFPS.LoadModel("objects/stormtrooper/antebrat_fps.obj");
+	incarca(mainiFPS, "maini_fps");
 	incarca(trooperFaraArma, "stormtrooper_fara_arma");
 	incarca(puscaSpate, "pusca_spate");
 	incarca(tie, "tie_fighter");
