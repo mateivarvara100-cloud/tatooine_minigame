@@ -2,7 +2,9 @@
 
 A first-person shooter written from scratch in **C++20 and OpenGL 4.1**, with no game engine. You are a stormtrooper guarding the gate of an Imperial base on Tatooine, and the droids don't stop coming.
 
-![Lord Vader at the gate](docs/gate.jpg)
+[![Gameplay preview](docs/gameplay.webp)](docs/gameplay.mp4)
+
+**[Watch the full gameplay video](docs/gameplay.mp4)** (1:12, with sound)
 
 It started as a scene for a university computer graphics project and grew into a playable game with enemy AI, pathfinding, waves, a tutorial mission, sound, an HDR renderer and automated tests that play the game on their own.
 
@@ -19,6 +21,8 @@ The repository has all the code, shaders and sounds, plus the models I made: the
 ### Defend the Gate
 
 Endless waves. The run ends when the gate shield falls or you go down.
+
+![Lord Vader at the gate](docs/gate.jpg)
 
 | | |
 |---|---|
@@ -207,7 +211,7 @@ The scene uses models by other artists, simplified, re-posed and re-textured in 
 
 | In the game | Original model | Author | License |
 |---|---|---|---|
-| Town buildings, tents, crates and tanks | [Tatooine buildings kitbash](https://chuckcg.gumroad.com/l/pqxjm) | ChuckCG | free download, terms on the product page |
+| Town buildings, tents, crates and tanks | [Tatooine Buildings Asset Pack](https://chuckcg.gumroad.com/l/pqxjm) | ChuckCG | free download, terms on the product page |
 | Town building | [Tatooine building](https://www.cgtrader.com/free-3d-models/exterior/house/tatooine-building-04d5d5f1-98e7-467b-a93d-013eef9c9f75) | jwolf73 | CGTrader Custom License (no AI) |
 | Cantina and its cups | [Mos Eisley Cantina Star Wars](https://sketchfab.com/3d-models/mos-eisley-cantina-star-wars-b7a8cd1783c9403486a216bdd16f3124) | AndreOrla | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Moisture farms | [Tatooine Styled House V2](https://sketchfab.com/3d-models/tatooine-styled-house-v2-66893ef6ad5f434e9db954b1f5496dfc) | haykal12321 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
