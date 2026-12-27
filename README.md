@@ -4,7 +4,7 @@ A first-person shooter written from scratch in **C++20 and OpenGL 4.1**, with no
 
 [![Gameplay preview](docs/gameplay.webp)](docs/gameplay.mp4)
 
-**[Watch the full gameplay video](docs/gameplay.mp4)** (1:12, with sound)
+**[Watch the full gameplay video](docs/gameplay.mp4)** (1:10, 60 fps, with sound)
 
 It started as a scene for a university computer graphics project and grew into a playable game with enemy AI, pathfinding, waves, a tutorial mission, sound, an HDR renderer and automated tests that play the game on their own.
 
