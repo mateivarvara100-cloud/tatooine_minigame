@@ -12,9 +12,9 @@ It started as a scene for a university computer graphics project and grew into a
 
 ## Status
 
-The game is finished and playable, but **a fresh clone builds but does not start**. Most of the 3D models (town, base, characters, vehicles) were made by other artists, and not all of their licenses allow redistribution, so those models and the sky images are not in this repository. Without them the game stops while loading. All the originals are linked in [3D models and credits](#3d-models-and-credits).
+The game is finished and playable. **Everything it needs is in this repository**: clone it, [build it](#building) and start it. The models take about 300 MB, so the clone needs a few minutes.
 
-The repository has all the code, shaders and sounds, plus the models I made: the droids, the relay, the droid network panel, the first-person hands and the courier's backpack. See [ASSETS.md](ASSETS.md).
+Most of the 3D models were made by other artists. They are all listed, with links and licenses, in [3D models and credits](#3d-models-and-credits).
 
 ## Game modes
 
@@ -139,6 +139,7 @@ Names in the code are in Romanian. This table shows where things are.
 | `Santinela.*`, `Navigatie.*` | Droid AI, navigation grid and A* |
 | `lupta.h`, `Arma.hpp`, `Raze.hpp` | Combat, blaster heat, health, ray tests |
 | `lume.h` | Collision world |
+| `Resurse.*` | Finds the game files and reads the model pack |
 | `interfata.h`, `Hud.*`, `texte.h` | Menus, HUD, all on-screen text in both languages |
 | `Postprocesare.*`, `Efecte.*`, `Scut.*`, `Nisip.*`, `Furtuna.hpp` | HDR and bloom, particles and lasers, energy shield, blown sand, storm |
 | `Sunet.*`, `sunete.h` | Audio engine, world sounds |
@@ -151,13 +152,13 @@ Names in the code are in Romanian. This table shows where things are.
 
 ## Tests
 
-The game rules, the droid AI and the navigation don't depend on OpenGL, so they have unit tests that run without the models:
+The game rules, the droid AI and the navigation don't depend on OpenGL, so they have unit tests that run without a window:
 
 ```
 ctest --test-dir build -C Release
 ```
 
-The game can also test itself. It plays in a hidden window by sending key presses: it finishes the tutorial by fighting and by sneaking, survives waves at the gate, loses on purpose and goes through the menus. It exits with code 0 if every step worked and saves screenshots in the given folder. This one needs all the models. The last two arguments are the frame rate and the part to run (`aparare` for the gate, `misiune` for the tutorial, `meniu` for the menus):
+The game can also test itself. It plays in a hidden window by sending key presses: it finishes the tutorial by fighting and by sneaking, survives waves at the gate, loses on purpose and goes through the menus. It exits with code 0 if every step worked and saves screenshots in the given folder. The last two arguments are the frame rate and the part to run (`aparare` for the gate, `misiune` for the tutorial, `meniu` for the menus):
 
 ```
 PGproject --proba output 60 aparare
@@ -173,7 +174,9 @@ PGproject --captura photo.png [seconds] [x y z yaw pitch] [furtuna]
 
 ## 3D models and credits
 
-The scene uses models by other artists, simplified, re-posed and re-textured in Blender. They are not in this repository, so each one is linked to its original page. Thank you to everyone who shared their work.
+The scene uses models by other artists, simplified, re-posed and re-textured in Blender. Each one is linked to its original page. Thank you to everyone who shared their work.
+
+Most models are in `PGproject/objects/`, one folder each, as OBJ, MTL and PNG. The town buildings, the Lars homestead, Thrawn and everything that contains the E-11 blaster come under terms that don't allow sharing them as separate files, so they are packed in `PGproject/objects/modele.pak`, which only the game reads. To use any of these models in your own project, get it from its author's page.
 
 ### Characters and creatures
 

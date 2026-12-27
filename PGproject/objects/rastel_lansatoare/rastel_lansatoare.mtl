@@ -1,0 +1,41 @@
+newmtl arm2_rack_m_armoir
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+map_Kd arm2_rack_m_armoir.png
+
+
+newmtl arm2_rack_m_base
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+map_Kd arm2_rack_m_base.png
+
+
+newmtl arm2_rack_m_lum
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+map_Kd arm2_rack_m_lum.png
+
+
+newmtl arm2_rack_m_socle
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+map_Kd arm2_rack_m_socle.png
+
+
+newmtl arm2_rack_m_support
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+map_Kd arm2_rack_m_support.png
+
+
+newmtl arm2_rocket_x
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+map_Kd arm2_rocket_x.png
+

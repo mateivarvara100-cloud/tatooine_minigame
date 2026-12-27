@@ -1,0 +1,20 @@
+newmtl arm2_ammo_x
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+map_Kd arm2_ammo_x.png
+
+
+newmtl arm2_crate_l_m_crate_large
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+map_Kd arm2_crate_l_m_crate_large.png
+
+
+newmtl arm2_crate_x
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+map_Kd arm2_crate_x.png
+

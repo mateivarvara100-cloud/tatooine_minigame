@@ -1,0 +1,27 @@
+newmtl arm2_crate_x
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+map_Kd arm2_crate_x.png
+
+
+newmtl arm2_detonator_x
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+map_Kd arm2_detonator_x.png
+
+
+newmtl arm2_dlt19_m_dlt_19
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+map_Kd arm2_dlt19_m_dlt_19.png
+
+
+newmtl arm2_dlt19_m_lens
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+map_Kd arm2_dlt19_m_lens.png
+

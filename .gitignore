@@ -25,17 +25,27 @@ CMakeUserPresets.json
 # Written by the game
 /PGproject/rezultate.txt
 
-# Models: only my own work, CC0 or CC-BY goes in, each one listed in ASSETS.md.
-# To add a model, add a "!" line here and a row there.
-/PGproject/objects/*
-!/PGproject/objects/santinela/
-!/PGproject/objects/maini_fps/
-!/PGproject/objects/releu/
-!/PGproject/objects/panou_retea/
-!/PGproject/objects/droid_rapid/
-!/PGproject/objects/droid_greu/
-!/PGproject/objects/curier_rucsac/
-!/PGproject/objects/font_hud/
+# These models come from authors who don't allow separate files, so the game reads them from objects/modele.pak
+/PGproject/objects/arcada/
+/PGproject/objects/casa1a/
+/PGproject/objects/casa1b/
+/PGproject/objects/casa2/
+/PGproject/objects/casa3/
+/PGproject/objects/cilindru/
+/PGproject/objects/coliba/
+/PGproject/objects/cort/
+/PGproject/objects/hala/
+/PGproject/objects/lars/
+/PGproject/objects/lazi/
+/PGproject/objects/mare/
+/PGproject/objects/masa_armurier/
+/PGproject/objects/panou_pistoale/
+/PGproject/objects/pusca_spate/
+/PGproject/objects/rezervor/
+/PGproject/objects/stormtrooper/
+/PGproject/objects/thrawn/
+/PGproject/objects/turn/
+/PGproject/objects/vap/
 
 # Blender files store local paths from the PC they were saved on
 *.blend

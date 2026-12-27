@@ -1,0 +1,3 @@
+newmtl lampa_tavan
+Kd 1 1 1
+map_Kd lampa_tavan.png

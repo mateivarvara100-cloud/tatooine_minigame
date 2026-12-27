@@ -1,6 +1,8 @@
 # Assets
 
-Only my own work and CC0, CC-BY or OFL files are in this repository. Each one has a row here.
+Models by other artists keep their own licenses. They are listed, with authors and links, in [3D models and credits](README.md#3d-models-and-credits). The changes made to them: simplified, re-posed, cut into pieces or with their textures combined into one image. The Death Star is the original mesh, only converted to OBJ with its textures combined. It is licensed CC BY-NC-ND, and the weapon racks CC BY-NC, so they can't be used commercially. The troop transport is shared under the same license as its original, CC BY-SA 4.0. The sky images in `PGproject/objects/skybox/` were rendered in Blender for this game.
+
+The files in the table below are my own work, CC0 or OFL.
 
 | Asset | Folder | Author | License | Source |
 |---|---|---|---|---|
