@@ -1,7 +1,19 @@
 ﻿#include "Model3D.hpp"
-#include <fstream>
+#include "Resurse.hpp"
+#include <sstream>
 
 namespace gps {
+
+	struct CititorMateriale : tinyobj::MaterialReader {
+		std::string folder;
+		bool operator()(const std::string& nume, std::vector<tinyobj::material_t>* materiale, std::map<std::string, int>* harta, std::string* err) override {
+			std::string text;
+			if (!citesteResursa(folder + nume, text) && err) *err += "Cannot open file [" + folder + nume + "]\n";
+			std::istringstream in(text);
+			tinyobj::LoadMtl(harta, materiale, &in);
+			return true;
+		}
+	};
 
     void Model3D::LoadModel(std::string fileName, std::string basePath)	{
 
@@ -38,7 +50,13 @@ namespace gps {
 		int materialId;
 
 		std::string err;
-		bool ret = tinyobj::LoadObj(&attrib, &shapes, &materials, &err, fileName.c_str(), basePath.c_str(), GL_TRUE);
+		CititorMateriale cititor;
+		cititor.folder = basePath;
+		std::string text;
+		bool ret = citesteResursa(fileName, text);
+		if (!ret) err = "Cannot open file [" + fileName + "]\n";
+		std::istringstream obj(text);
+		if (ret) ret = tinyobj::LoadObj(&attrib, &shapes, &materials, &err, &obj, &cititor, GL_TRUE);
 
 		if (!err.empty()) {
 
@@ -53,9 +71,11 @@ namespace gps {
 		std::vector<glm::vec4> skinVarf;
 		{
 			std::string fisSkin = fileName.substr(0, fileName.find_last_of('.')) + ".skin";
-			std::ifstream fs(fisSkin.c_str());
+			std::string textSkin;
+			bool areSkin = citesteResursa(fisSkin, textSkin);
+			std::istringstream fs(textSkin);
 			std::string cuv; int nOase = 0, nVarf = 0;
-			if (fs && (fs >> cuv >> nOase >> nVarf) && cuv == "skin" && nVarf * 3 == (int)attrib.vertices.size()) {
+			if (areSkin && (fs >> cuv >> nOase >> nVarf) && cuv == "skin" && nVarf * 3 == (int)attrib.vertices.size()) {
 				osParinte.assign(nOase, -1); osPivot.assign(nOase, glm::vec3(0.0f));
 				for (int i = 0; i < nOase; i++) {
 					int id, p; float x, y, z; fs >> cuv >> id >> p >> x >> y >> z;
@@ -205,7 +225,10 @@ namespace gps {
 
 		int x, y, n;
 		int force_channels = 4;
-		unsigned char* image_data = stbi_load(file_name, &x, &y, &n, force_channels);
+		std::string date;
+		unsigned char* image_data = NULL;
+		if (citesteResursa(file_name, date))
+			image_data = stbi_load_from_memory((const unsigned char*)date.data(), (int)date.size(), &x, &y, &n, force_channels);
 
 		if (!image_data) {
 			fprintf(stderr, "ERROR: could not load %s\n", file_name);
